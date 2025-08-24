@@ -1,0 +1,100 @@
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { Request } from 'express';
+import { Observable } from 'rxjs';
+import {
+  AUTH_HEADER,
+  IS_PUBLIC,
+  REQUIRED_PERMISSION,
+} from '../constants/constants';
+import { UserRole } from '@/types/common';
+import { RequestContext } from '../requestContext';
+import { ConfigService } from '@nestjs/config';
+import { AppConfig } from '@/configuration/config';
+import { AuthPayload, decodePayload } from '../utils/jwt';
+import { NotAuthorizedException } from '../error/common.errors';
+
+@Injectable()
+export class AuthGuard implements CanActivate {
+  constructor(
+    private reflector: Reflector,
+    private configService: ConfigService<AppConfig, true>,
+  ) {}
+  canActivate(
+    context: ExecutionContext,
+  ): boolean | Promise<boolean> | Observable<boolean> {
+    const req: Request = context.switchToHttp().getRequest();
+
+    const { isPublic, requiredRole } = this.getHandler(context);
+
+    const ctx = new RequestContext<AuthPayload>(
+      context,
+      !isPublic ? this.extractPayload(req) : undefined,
+    );
+
+    if (isPublic) {
+      return true;
+    } else if (!ctx.data) {
+      Logger.error('No auth data found in request', 'AuthGuard');
+      throw new NotAuthorizedException();
+    }
+
+    if (ctx.data.type === UserRole.ADMIN) {
+      return true;
+    }
+
+    if (
+      requiredRole &&
+      requiredRole.length &&
+      requiredRole.includes(ctx.data.type)
+    ) {
+      return true;
+    }
+    Logger.error('User does not have required permissions', 'AuthGuard');
+    throw new NotAuthorizedException();
+  }
+
+  private getHandler(context: ExecutionContext) {
+    const isPublic = this.reflector.get<boolean>(
+      IS_PUBLIC,
+      context.getHandler(),
+    );
+
+    const requiredRole = this.reflector.get<UserRole[]>(
+      REQUIRED_PERMISSION,
+      context.getHandler(),
+    );
+
+    return {
+      isPublic,
+      requiredRole,
+    };
+  }
+
+  private extractPayload(req: Request) {
+    const jwtSecret = this.configService.get('jwtSecret', { infer: true });
+    const [header, headerToken] = req.headers.authorization?.split(' ') || [];
+
+    const cookieToken: string | undefined = req.cookies
+      ? req.cookies[AUTH_HEADER]
+      : undefined;
+
+    const token =
+      header === 'Bearer' && headerToken ? headerToken : cookieToken;
+
+    let data: AuthPayload | undefined = undefined;
+
+    if (token) {
+      const decoded = decodePayload<AuthPayload>(token, jwtSecret);
+      if (decoded.valid) {
+        data = decoded.data;
+      }
+    }
+    return data;
+  }
+}

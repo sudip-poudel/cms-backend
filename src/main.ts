@@ -1,8 +1,63 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { ConfigService } from '@nestjs/config';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { AppConfig } from './configuration/config';
+import { Logger } from 'pino-nestjs';
+import cookieParser from 'cookie-parser';
+import { Logger as NestLogger } from '@nestjs/common';
+import cors from 'cors';
+import { ValidationPipe } from '@nestjs/common';
+import { ValidationException } from './common/error/common.errors';
+import { ResponseInterceptor } from './common/interceptor/response.interceptor';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+  });
+
+  const configService = app.get(ConfigService<AppConfig, true>);
+
+  app.useLogger(app.get(Logger));
+
+  const config = new DocumentBuilder()
+    .setTitle('CMS Api')
+    .addBearerAuth()
+    .build();
+
+  const documentFactory = SwaggerModule.createDocument(app, config);
+
+  SwaggerModule.setup('api', app, documentFactory, {
+    swaggerOptions: {
+      persistAuthorization: true,
+      tagsSorter: 'alpha',
+    },
+  });
+
+  app.use(
+    cors({
+      origin: configService.get('corsOrigin', { infer: true }),
+      credentials: true,
+    }),
+  );
+
+  app.useGlobalInterceptors(new ResponseInterceptor(app.get(Reflector)));
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      whitelist: true,
+      exceptionFactory: (errors) => {
+        NestLogger.error(errors, 'Validation Error');
+        throw new ValidationException(errors);
+      },
+    }),
+  );
+
+  app.use(cookieParser());
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap();
+bootstrap().catch((err) => {
+  console.error('Error during application bootstrap:', err);
+  process.exit(1);
+});

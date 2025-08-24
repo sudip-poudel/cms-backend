@@ -1,12 +1,12 @@
 import { Migrator } from '@mikro-orm/migrations';
 import { defineConfig } from '@mikro-orm/postgresql';
-import dotenv from 'dotenv';
-import path from 'path';
+import * as dotenv from 'dotenv';
+import * as path from 'path';
 
 dotenv.config();
 
 export default defineConfig({
-  dbName: 'renthubnest',
+  dbName: 'cmsdb',
   entities: ['dist/**/*.entity.js'],
   entitiesTs: ['src/**/*.entity.ts'],
   clientUrl: process.env.DB_URL,
