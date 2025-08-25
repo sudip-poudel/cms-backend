@@ -1,55 +1,34 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-} from '@nestjs/common';
+import { Controller, Post, Body, Patch, Param } from '@nestjs/common';
 import { UserService } from './user.service';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { Transactional } from '@mikro-orm/core';
 import { Require } from '@/common/decorators/requiredRole.decorator';
-import { UserRole } from '@/types/common';
 import { ValidateResponse } from '@/common/decorators';
 import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
 import { SUCCESS } from '@/common/constants/successResponse';
-import { AdminRequestContext, Ctx } from '@/common/decorators/ctx.decorator';
+import { Ctx, StaffRequestContext } from '@/common/decorators/ctx.decorator';
+import { CreateManagerDto, UpdateManagerDto } from './dto/user.dto';
+import { PermissionAction, PermissionRecource } from '@/types/permission';
+import { Transactional } from '@mikro-orm/core';
+import { IdDto } from '@/common/dto/idName.dto';
 
 @Controller('user')
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
-  @Post()
-  @Transactional()
-  async create(@Body() createUserDto: CreateUserDto) {
-    const data = await this.userService.create(createUserDto);
-    return {
-      message: 'User created successfully',
-      data,
-    };
-  }
-
-  @Get()
-  findAll() {
-    return this.userService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.userService.findOne(+id);
-  }
-
   @Post('createManager')
-  @Require(UserRole.ADMIN)
+  @Require({
+    recource: PermissionRecource.ADMIN,
+    action: PermissionAction.EDIT,
+  })
   @ValidateResponse(MessageResponseWithIdDataDto)
+  @Transactional()
   async createManager(
-    @Ctx('admin')ctx:  AdminRequestContext
-    @Body() data: { email: string; password: string },
+    @Ctx('admin') ctx: StaffRequestContext,
+    @Body() data: CreateManagerDto,
   ): Promise<MessageResponseWithIdDataDto> {
-    const manager = await this.userService.createManager(data);
+    const manager = await this.userService.createManager(
+      ctx.data.staffId,
+      data,
+    );
     return {
       message: SUCCESS.EntityCreated('Manager'),
       data: {
@@ -58,13 +37,8 @@ export class UserController {
     };
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.userService.update(+id, updateUserDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.userService.remove(+id);
+  @Patch('manager/:id')
+  update(@Param() param: IdDto, @Body() data: UpdateManagerDto) {
+    return this.userService.updateManager(param.id, data);
   }
 }

@@ -6,13 +6,10 @@ import bcrypt from 'bcrypt';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { AppConfig } from '@/configuration/config';
 import { ConfigService } from '@nestjs/config';
-import {
-  AdminPayload,
-  GeneralPayload,
-  ManagerPayload,
-  signPayload,
-} from '@/common/utils/jwt';
+import { signPayload, StaffPayload } from '@/common/utils/jwt';
 import { UserRole } from '@/types/common';
+import { Staff } from '@/entities/staff.entity';
+import { PermissionRecource } from '@/types/permission';
 
 @Injectable()
 export class AuthService {
@@ -22,15 +19,9 @@ export class AuthService {
   ) {}
 
   async login(data: LoginUserRequestDto) {
-    const user = await this.em.findOne(
-      User,
-      {
-        email: data.email,
-      },
-      {
-        populate: ['manager', 'general'],
-      },
-    );
+    const user = await this.em.findOne(User, {
+      email: data.email,
+    });
 
     //FIXME: Add OTP login support
     if (!user || !user.password) {
@@ -39,65 +30,32 @@ export class AuthService {
 
     const secret = this.configService.get('jwtSecret', { infer: true });
 
-    if (data.loginFor === LoginFor.MANAGER && user.manager) {
-      if (!bcrypt.compareSync(data.password, user.password)) {
-        throw new EntityNotFoundException('Manager');
-      }
-      const token = signPayload<ManagerPayload>(
-        {
-          type: UserRole.MANAGER,
-          userId: user.id,
-          managerId: user.manager.id,
-        },
-        secret,
-        '15d',
-      );
-      return {
-        token,
-        user,
-      };
-    } else if (data.loginFor === LoginFor.GENERAL && user.general) {
-      if (!bcrypt.compareSync(data.password, user.password)) {
-        //FIXME: better error
-        throw new EntityNotFoundException('General');
-      }
-      const token = signPayload<GeneralPayload>(
-        {
-          type: UserRole.GENERAL,
-          userId: user.id,
-          generalId: user.general.id,
-        },
-        secret,
-        '15d',
-      );
-
-      return {
-        token,
-        user,
-      };
-    } else if (data.loginFor === LoginFor.ADMIN) {
-      if (!user.isAdmin) {
-        throw new EntityNotFoundException('Admin');
-      }
-
-      const isPasswordValid = bcrypt.compareSync(data.password, user.password);
-      if (!isPasswordValid) {
-        throw new EntityNotFoundException('Admin');
-      }
-      const token = signPayload<AdminPayload>(
-        {
-          type: UserRole.ADMIN,
-          userId: user.id,
-        },
-        secret,
-        '15d',
-      );
-      return {
-        token,
-      };
+    const staff = await this.em.findOne(Staff, {
+      user: { id: user.id },
+      permissions: { recource: PermissionRecource.MANAGER },
+    });
+    if (!staff) {
+      throw new EntityNotFoundException('Manager');
     }
 
-    throw new EntityNotFoundException(data.loginFor);
+    if (!bcrypt.compareSync(data.password, user.password)) {
+      throw new EntityNotFoundException('Manager');
+    }
+
+    const token = signPayload<StaffPayload>(
+      {
+        type: UserRole.STAFF,
+        userId: user.id,
+        staffId: staff.id,
+        permissions: staff.permissions,
+      },
+      secret,
+      '15d',
+    );
+    return {
+      token,
+      user,
+    };
   }
 
   private hashPassword(password: string): string {

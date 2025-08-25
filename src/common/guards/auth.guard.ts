@@ -12,12 +12,13 @@ import {
   IS_PUBLIC,
   REQUIRED_PERMISSION,
 } from '../constants/constants';
-import { UserRole } from '@/types/common';
 import { RequestContext } from '../requestContext';
 import { ConfigService } from '@nestjs/config';
 import { AppConfig } from '@/configuration/config';
 import { AuthPayload, decodePayload } from '../utils/jwt';
 import { NotAuthorizedException } from '../error/common.errors';
+import { RequiredPermission } from '@/types/permission';
+import { checkUserPermission } from '../utils/checkuserPermission';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -30,7 +31,7 @@ export class AuthGuard implements CanActivate {
   ): boolean | Promise<boolean> | Observable<boolean> {
     const req: Request = context.switchToHttp().getRequest();
 
-    const { isPublic, requiredRole } = this.getHandler(context);
+    const { isPublic, requiredPermissions } = this.getHandler(context);
 
     const ctx = new RequestContext<AuthPayload>(
       context,
@@ -44,35 +45,36 @@ export class AuthGuard implements CanActivate {
       throw new NotAuthorizedException();
     }
 
-    if (ctx.data.type === UserRole.ADMIN) {
-      return true;
-    }
+    if (requiredPermissions) {
+      const userPermissions =
+        'permissions' in ctx.data ? ctx.data.permissions : [];
+      const permissionAllowed = checkUserPermission(
+        userPermissions,
+        requiredPermissions,
+      );
 
-    if (
-      requiredRole &&
-      requiredRole.length &&
-      requiredRole.includes(ctx.data.type)
-    ) {
+      if (!permissionAllowed) {
+        Logger.error('User does not have required permissions', 'AuthGuard');
+        throw new NotAuthorizedException();
+      }
       return true;
     }
-    Logger.error('User does not have required permissions', 'AuthGuard');
-    throw new NotAuthorizedException();
+    return false;
   }
-
   private getHandler(context: ExecutionContext) {
     const isPublic = this.reflector.get<boolean>(
       IS_PUBLIC,
       context.getHandler(),
     );
 
-    const requiredRole = this.reflector.get<UserRole[]>(
+    const requiredPermissions = this.reflector.get<RequiredPermission[]>(
       REQUIRED_PERMISSION,
       context.getHandler(),
     );
 
     return {
       isPublic,
-      requiredRole,
+      requiredPermissions,
     };
   }
 

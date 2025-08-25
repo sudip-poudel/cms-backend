@@ -1,5 +1,7 @@
 import { AppConfig } from '@/configuration/config';
 import { AuthMode, User } from '@/entities';
+import { Staff } from '@/entities/staff.entity';
+import { PermissionAction, PermissionRecource } from '@/types/permission';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -14,26 +16,26 @@ export const ensureAdminSeed = async (
     const adminEmail = config.get('admin.email', { infer: true });
     const adminPassword = config.get('admin.password', { infer: true });
 
-    const existingAdmin = await em.find(User, {
-      isAdmin: true,
+    const existingAdmin = await em.findOne(User, {
+      email: adminEmail,
     });
-
-    if (
-      (Array.isArray(existingAdmin) && existingAdmin.length > 1) ||
-      existingAdmin[0].email !== adminEmail
-    ) {
-      Logger.error('Error in seeding admin ', 'Admin Seed');
-      process.exit(1);
-    }
 
     if (!existingAdmin) {
       Logger.log('Seeding admin user...');
-      const newAdmin = em.create(User, {
+      const newUser = em.create(User, {
         fullName: 'Admin',
         email: adminEmail,
         authMode: AuthMode.PASSWORD,
         password: hashPassword(adminPassword),
-        isAdmin: true,
+      });
+      await em.persistAndFlush(newUser);
+      const newAdmin = em.create(Staff, {
+        createdBy: newUser.id,
+        permissions: {
+          recource: PermissionRecource.ADMIN,
+          action: [PermissionAction.VIEW, PermissionAction.EDIT],
+        },
+        user: newUser,
       });
       await em.persistAndFlush(newAdmin);
       return;

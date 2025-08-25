@@ -1,33 +1,51 @@
 import { Injectable } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { EntityManager, Transactional } from '@mikro-orm/core';
-import { User } from '@/entities';
+import { assign, EntityManager } from '@mikro-orm/core';
+import { CreateManagerDto, UpdateManagerDto } from './dto/user.dto';
+import { EntityNotFoundException } from '@/common/error/common.errors';
+import { Staff } from '@/entities/staff.entity';
+import { PermissionAction, PermissionRecource } from '@/types/permission';
 
 @Injectable()
 export class UserService {
   constructor(private em: EntityManager) {}
-  async create(createUserDto: CreateUserDto) {
-    const user = this.em.create(User, {
-      fullName: createUserDto.fullName,
+
+  async createManager(createdByuserId: string, data: CreateManagerDto) {
+    const manager = this.em.create(Staff, {
+      user: {
+        fullName: data.fullName,
+        email: data.email,
+        authMode: data.authMode,
+      },
+      createdBy: createdByuserId,
+      permissions: {
+        action: [PermissionAction.VIEW, PermissionAction.EDIT],
+        recource: PermissionRecource.MANAGER,
+      },
     });
     await this.em.flush();
-    await this.findAll();
+    return manager;
   }
 
-  async findAll() {
-    await this.em.getRepository(User).findOneOrFail({
-      id: 'fljasl',
-    });
-  }
+  async updateManager(managerId: string, data: UpdateManagerDto) {
+    const manager = await this.em.findOne(
+      Staff,
+      { id: managerId },
+      { populate: ['user'] },
+    );
+    if (!manager) {
+      throw new EntityNotFoundException('Manager');
+    }
 
-  async findOne(id: number) {}
-
-  update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} user`;
+    assign(
+      manager,
+      {
+        user: {
+          fullName: data.fullName,
+          password: data.password,
+        },
+      },
+      { ignoreUndefined: true },
+    );
+    await this.em.flush();
   }
 }

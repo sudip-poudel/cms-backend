@@ -1,7 +1,12 @@
-import { Entity, Enum, OneToOne, Opt, Property } from '@mikro-orm/postgresql';
+import {
+  Collection,
+  Entity,
+  Enum,
+  OneToMany,
+  Property,
+} from '@mikro-orm/postgresql';
 import { BaseEntity } from './base.entity';
-import { Manager } from './manager.entity';
-import { General } from './general.entity';
+import { Staff } from './staff.entity';
 
 export enum AuthMode {
   OTP = 'Otp',
@@ -19,15 +24,9 @@ export class User extends BaseEntity {
   @Enum({ items: () => AuthMode, default: AuthMode.PASSWORD })
   authMode: AuthMode;
 
+  @OneToMany(() => Staff, (s) => s.user)
+  staffs = new Collection<Staff>(this);
+
   @Property({ type: 'string', nullable: true })
   password: string | null;
-
-  @OneToOne(() => Manager, { nullable: true })
-  manager: Manager | null;
-
-  @OneToOne(() => General, { nullable: true })
-  general: General | null;
-
-  @Property({ type: 'boolean', default: false })
-  isAdmin: boolean & Opt = false;
 }
