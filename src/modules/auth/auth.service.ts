@@ -1,15 +1,14 @@
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
-import { LoginFor, LoginUserRequestDto } from './auth.dto';
+import { LoginUserRequestDto } from './auth.dto';
 import { User } from '@/entities';
-import bcrypt from 'bcrypt';
+import * as bcrypt from 'bcrypt';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { AppConfig } from '@/configuration/config';
 import { ConfigService } from '@nestjs/config';
 import { signPayload, StaffPayload } from '@/common/utils/jwt';
 import { UserRole } from '@/types/common';
 import { Staff } from '@/entities/staff.entity';
-import { PermissionRecource } from '@/types/permission';
 
 @Injectable()
 export class AuthService {
@@ -32,14 +31,14 @@ export class AuthService {
 
     const staff = await this.em.findOne(Staff, {
       user: { id: user.id },
-      permissions: { recource: PermissionRecource.MANAGER },
     });
+
     if (!staff) {
-      throw new EntityNotFoundException('Manager');
+      throw new EntityNotFoundException('Staff');
     }
 
     if (!bcrypt.compareSync(data.password, user.password)) {
-      throw new EntityNotFoundException('Manager');
+      throw new EntityNotFoundException(data.loginFor);
     }
 
     const token = signPayload<StaffPayload>(
@@ -58,10 +57,15 @@ export class AuthService {
     };
   }
 
-  private hashPassword(password: string): string {
-    return bcrypt.hashSync(
-      password,
-      this.configService.get('bcryptSalt', { infer: true }),
+  async getMe(userId: string) {
+    const user = await this.em.findOne(
+      User,
+      { id: userId },
+      { populate: ['staffs'] },
     );
+    if (!user) {
+      throw new EntityNotFoundException('User');
+    }
+    return user;
   }
 }

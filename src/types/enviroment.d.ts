@@ -4,7 +4,7 @@ declare global {
       PORT?: string;
       DB_URL: string;
       JWT_SECRET: string;
-      BCRYPT_SALT: string;
+      BCRYPT_SALT: number;
       REDIS_URL?: string;
       REDIS_PORT?: string;
       REDIS_PASSWORD?: string;
@@ -12,6 +12,9 @@ declare global {
       CORS_ALLOWED_DOMAINS: string;
       ADMIN_EMAIL: string;
       ADMIN_PASSWORD: string;
+      CLOUDINARY_CLOUD_NAME: string;
+      CLOUDINARY_API_KEY: string;
+      CLOUDINARY_API_SECRET: string;
     }
   }
 }

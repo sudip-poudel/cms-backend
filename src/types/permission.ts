@@ -1,4 +1,4 @@
-export enum PermissionRecource {
+export enum PermissionResource {
   ALL = 'All',
 
   GENERAL = 'General',
@@ -15,11 +15,11 @@ export enum PermissionAction {
 }
 
 export type Permission = {
-  recource: PermissionRecource;
+  recource: PermissionResource;
   action: PermissionAction[];
 };
 
 export type RequiredPermission = {
-  recource: PermissionRecource;
+  recource: PermissionResource;
   action: PermissionAction;
 };

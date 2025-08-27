@@ -6,6 +6,7 @@ import { UserModule } from './modules/user/user.module';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { LoggerModule } from 'pino-nestjs';
 import { AuthModule } from './modules/auth/auth.module';
+import { AssetModule } from './modules/asset/asset.module';
 import config from './configuration/config';
 
 @Global()
@@ -39,6 +40,7 @@ import config from './configuration/config';
     MikroOrmModule.forRoot(),
     UserModule,
     AuthModule,
+    AssetModule,
   ],
   controllers: [AppController],
   providers: [AppService],

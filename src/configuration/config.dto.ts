@@ -1,5 +1,6 @@
-import { IsOptional, IsString } from 'class-validator';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
 import { NestedDto } from '../common/decorators';
+import { Transform } from 'class-transformer';
 
 class ConfigUrlDto {
   @IsString()
@@ -22,6 +23,17 @@ class AdminConfigDto {
   password: string;
 }
 
+class CloudinaryConfig {
+  @IsString()
+  cloudName: string;
+
+  @IsString()
+  apiKey: string;
+
+  @IsString()
+  apiSecret: string;
+}
+
 export class ConfigDto {
   @NestedDto(ConfigUrlDto)
   url: ConfigUrlDto;
@@ -29,11 +41,17 @@ export class ConfigDto {
   @IsString()
   jwtSecret: string;
 
-  @IsString()
-  bcryptSalt: string;
+  @Transform(({ value }) =>
+    typeof value === 'string' ? parseInt(value, 10) : value,
+  )
+  @IsNumber()
+  bcryptSalt: number;
 
   @IsString({ each: true })
   corsOrigin: string[];
+
+  @NestedDto(CloudinaryConfig)
+  cloudinary: CloudinaryConfig;
 
   @NestedDto(AdminConfigDto)
   admin: AdminConfigDto;

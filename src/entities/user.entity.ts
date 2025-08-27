@@ -3,10 +3,12 @@ import {
   Entity,
   Enum,
   OneToMany,
+  OneToOne,
   Property,
 } from '@mikro-orm/postgresql';
 import { BaseEntity } from './base.entity';
 import { Staff } from './staff.entity';
+import { Asset } from './asset.entity';
 
 export enum AuthMode {
   OTP = 'Otp',
@@ -29,4 +31,7 @@ export class User extends BaseEntity {
 
   @Property({ type: 'string', nullable: true })
   password: string | null;
+
+  @OneToOne(() => Asset, { nullable: true })
+  image: Asset | null;
 }
