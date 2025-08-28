@@ -1,4 +1,14 @@
-import { Controller, Post, Body, Patch, Param } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Patch,
+  Param,
+  UseInterceptors,
+  UploadedFile,
+  Delete,
+  Get,
+} from '@nestjs/common';
 import { UserService } from './user.service';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import { ValidateResponse } from '@/common/decorators';
@@ -13,12 +23,29 @@ import {
 } from './dto/user.dto';
 import { PermissionAction, PermissionResource } from '@/types/permission';
 import { IdDto } from '@/common/dto/idName.dto';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiConsumes, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 ApiTags('User');
 @Controller('user')
 export class UserController {
   constructor(private readonly userService: UserService) {}
+
+  @Get('managers')
+  @Require({
+    recource: PermissionResource.ADMIN,
+    action: PermissionAction.VIEW,
+  })
+  async getManagers(@Ctx('staff') ctx: StaffRequestContext): Promise<any> {
+    const managers = await this.userService.getManagers();
+    return managers.map((manager) => ({
+      message: SUCCESS.EntityFetched('Managers'),
+      data: {
+        id: manager.id,
+        name: manager.user.fullName,
+      },
+    }));
+  }
 
   /**
    * Create a new manager user.
@@ -28,15 +55,17 @@ export class UserController {
     recource: PermissionResource.ADMIN,
     action: PermissionAction.EDIT,
   })
+  @ApiConsumes('multipart/form-data')
+  @ApiConsumes('application/json')
+  @UseInterceptors(FileInterceptor('photo'))
   @ValidateResponse(MessageResponseWithIdDataDto)
   async createManager(
-    @Ctx('admin') ctx: StaffRequestContext,
-    @Body() data: CreateManagerDto,
+    @Ctx('staff') ctx: StaffRequestContext,
+    @Body() body: CreateManagerDto,
+    @UploadedFile() photo: Express.Multer.File,
   ): Promise<MessageResponseWithIdDataDto> {
-    const manager = await this.userService.createManager(
-      ctx.data.staffId,
-      data,
-    );
+    body.photo = photo;
+    const manager = await this.userService.createManager(ctx.data.userId, body);
     return {
       message: SUCCESS.EntityCreated('Manager'),
       data: {
@@ -53,12 +82,21 @@ export class UserController {
     recource: PermissionResource.ADMIN,
     action: PermissionAction.EDIT,
   })
+  @UseInterceptors(FileInterceptor('photo'))
   @ValidateResponse(MessageResponseWithIdDataDto)
   async update(
+    @Ctx('staff') ctx: StaffRequestContext,
     @Param() param: IdDto,
-    @Body() data: UpdateManagerDto,
+    @Body() body: UpdateManagerDto,
+    @UploadedFile() photo?: Express.Multer.File,
   ): Promise<MessageResponseWithIdDataDto> {
-    const manager = await this.userService.updateManager(param.id, data);
+    body.photo = photo;
+
+    const manager = await this.userService.updateManager(
+      ctx.data.userId,
+      param.id,
+      body,
+    );
 
     return {
       message: SUCCESS.EntityUpdated('Manager'),
@@ -78,7 +116,7 @@ export class UserController {
   })
   @ValidateResponse(MessageResponseWithIdDataDto)
   async createGeneral(
-    @Ctx('admin') ctx: StaffRequestContext,
+    @Ctx('staff') ctx: StaffRequestContext,
     @Body() data: CreateGeneralDto,
   ): Promise<MessageResponseWithIdDataDto> {
     const manager = await this.userService.createGeneral(
@@ -112,6 +150,28 @@ export class UserController {
       message: SUCCESS.EntityUpdated('General'),
       data: {
         id: manager.id,
+      },
+    };
+  }
+
+  /**
+   * Delete a manager user.
+   */
+  @Delete('manager/:id')
+  @Require({
+    recource: PermissionResource.ADMIN,
+    action: PermissionAction.EDIT,
+  })
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async deleteManager(
+    @Ctx('staff') ctx: StaffRequestContext,
+    @Param() param: IdDto,
+  ): Promise<MessageResponseWithIdDataDto> {
+    await this.userService.deleteManager(ctx.data.userId, param.id);
+    return {
+      message: SUCCESS.EntityDeleted('Manager'),
+      data: {
+        id: param.id,
       },
     };
   }

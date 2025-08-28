@@ -1,5 +1,6 @@
 import { ExecutionContext } from '@nestjs/common';
 import { Request } from 'express';
+import { REQUEST_CONTEXT_KEY } from './constants/constants';
 
 export class RequestContext<AuthPayload = any> {
   private readonly _req: Request | undefined = undefined;
@@ -13,11 +14,20 @@ export class RequestContext<AuthPayload = any> {
   constructor(contextOrReq: Request | ExecutionContext, data?: AuthPayload) {
     if (this.isExecutionContext(contextOrReq)) {
       const context = contextOrReq;
-      this._req = context.switchToHttp().getRequest();
+      const req: Request = context.switchToHttp().getRequest();
+      if ((req as any)[REQUEST_CONTEXT_KEY]) {
+        return (req as any)[REQUEST_CONTEXT_KEY];
+      } else {
+        this._req = req;
+      }
     } else {
       this._req = contextOrReq;
     }
     this._data = data as any;
+
+    if (this._req) {
+      (this._req as any)[REQUEST_CONTEXT_KEY] = this;
+    }
   }
 
   get req(): Request | undefined {

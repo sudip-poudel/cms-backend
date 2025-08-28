@@ -8,6 +8,9 @@ import { LoggerModule } from 'pino-nestjs';
 import { AuthModule } from './modules/auth/auth.module';
 import { AssetModule } from './modules/asset/asset.module';
 import config from './configuration/config';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { AuthGuard } from './common/guards/auth.guard';
 
 @Global()
 @Module({
@@ -43,6 +46,16 @@ import config from './configuration/config';
     AssetModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: AuthGuard,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: GlobalExceptionFilter,
+    },
+    AppService,
+  ],
 })
 export class AppModule {}

@@ -1,5 +1,6 @@
 import { SoftDelete } from '@/common/decorators';
-import { Index, Opt, PrimaryKey, Property } from '@mikro-orm/core';
+import { Index, ManyToOne, Opt, PrimaryKey, Property } from '@mikro-orm/core';
+import { User } from './user.entity';
 
 @SoftDelete({
   field: 'deletedAt',
@@ -22,4 +23,7 @@ export abstract class BaseEntity {
   @Index()
   @Property({ type: 'timestamp with time zone', nullable: true })
   deletedAt?: Date | null;
+
+  @ManyToOne(() => User, { nullable: true })
+  deletedBy?: User | null;
 }

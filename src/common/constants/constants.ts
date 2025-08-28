@@ -11,3 +11,7 @@ export const RESPONSE_DTO = '___response_dto___';
 export const REQUIRED_PERMISSION = '___required_permission___';
 
 export const AUTH_HEADER = 'cmstoken';
+
+export const FILTERS = {
+  softDeleted: 'softDelete',
+};

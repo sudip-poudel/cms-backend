@@ -1,4 +1,4 @@
-import { Entity, Enum, ManyToOne, Property } from '@mikro-orm/postgresql';
+import { Entity, Enum, ManyToOne, Property, Rel } from '@mikro-orm/postgresql';
 import { User } from './user.entity';
 import { BaseEntity } from './base.entity';
 
@@ -24,12 +24,12 @@ export class Asset extends BaseEntity {
   @Property()
   publicId!: string;
 
-  @Enum(() => AssetType)
+  @Enum({ items: () => AssetType, nativeEnumName: 'asset_type' })
   assetType!: AssetType;
 
-  @Enum(() => AssetFor)
+  @Enum({ items: () => AssetFor, nativeEnumName: 'asset_for' })
   assetFor!: AssetFor;
 
   @ManyToOne(() => User, { nullable: true })
-  user: User | null;
+  user: Rel<User> | null;
 }

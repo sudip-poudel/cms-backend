@@ -60,13 +60,20 @@ export class AssetService {
     return assets;
   }
 
-  async delete(id: string) {
+  /**
+   * Soft delete an asset
+   * @param userId - ID of the user performing the deletion.
+   * @param id - ID of the asset to be deleted.
+   */
+  async delete(userId: string, id: string) {
     const asset = await this.em.findOne(Asset, { id });
     if (!asset) {
       throw new EntityNotFoundException('Asset');
     }
-    await this.cloudinary.delete(asset.publicId);
-    await this.em.removeAndFlush(asset);
+    // await this.cloudinary.delete(asset.publicId);
+    asset.deletedAt = new Date();
+    asset.deletedBy = this.em.getReference(User, userId);
+    await this.em.flush();
     return asset;
   }
 }

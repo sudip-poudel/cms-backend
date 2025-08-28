@@ -5,14 +5,15 @@ import {
   OneToMany,
   OneToOne,
   Property,
+  Rel,
 } from '@mikro-orm/postgresql';
 import { BaseEntity } from './base.entity';
 import { Staff } from './staff.entity';
 import { Asset } from './asset.entity';
 
 export enum AuthMode {
-  OTP = 'Otp',
-  PASSWORD = 'Password',
+  PASSWORD = 'password',
+  OTP = 'otp',
 }
 
 @Entity()
@@ -23,7 +24,11 @@ export class User extends BaseEntity {
   @Property({ type: 'text', unique: true })
   email!: string;
 
-  @Enum({ items: () => AuthMode, default: AuthMode.PASSWORD })
+  @Enum({
+    items: () => AuthMode,
+    default: AuthMode.PASSWORD,
+    nativeEnumName: 'auth_mode',
+  })
   authMode: AuthMode;
 
   @OneToMany(() => Staff, (s) => s.user)
@@ -33,5 +38,5 @@ export class User extends BaseEntity {
   password: string | null;
 
   @OneToOne(() => Asset, { nullable: true })
-  image: Asset | null;
+  image: Rel<Asset> | null;
 }

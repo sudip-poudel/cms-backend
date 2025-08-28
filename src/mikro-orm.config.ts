@@ -2,6 +2,7 @@ import { Migrator } from '@mikro-orm/migrations';
 import { defineConfig } from '@mikro-orm/postgresql';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
+import { SoftDeleteHandler } from './common/softdelete';
 
 dotenv.config();
 
@@ -25,5 +26,5 @@ export default defineConfig({
     glob: '!(*.d).{js,ts}',
     emit: 'ts',
   },
-  extensions: [Migrator],
+  extensions: [Migrator, SoftDeleteHandler],
 });

@@ -30,6 +30,14 @@ export class EntityNotFoundException implements BaseException {
   public readonly statusCode = HttpStatus.NOT_FOUND;
 }
 
+export class EntityAlreadyExistsException implements BaseException {
+  constructor(public readonly entity: string) {
+    this.message = `${this.entity} already exists`;
+  }
+  public readonly message: string;
+  public readonly statusCode = HttpStatus.CONFLICT;
+}
+
 export class ValidationException implements BaseException {
   public readonly statusCode = HttpStatus.NOT_ACCEPTABLE;
 

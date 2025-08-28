@@ -4,7 +4,7 @@ import { AuthPayload, StaffPayload, UserPayload } from '../utils/jwt';
 import { NotAuthorizedException } from '../error/common.errors';
 
 export const Ctx = createParamDecorator(
-  (type: 'user' | 'admin' | 'manager' | undefined, ctx: ExecutionContext) => {
+  (type: 'user' | 'staff' | undefined, ctx: ExecutionContext) => {
     const requestContext = new RequestContext<AuthPayload>(ctx);
 
     if (type && !requestContext.data) {
