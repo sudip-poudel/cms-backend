@@ -16,12 +16,6 @@ export class InvalidCredentialsException implements BaseException {
   public readonly statusCode = HttpStatus.UNAUTHORIZED;
 }
 
-export class UserAlreadyExistsException implements BaseException {
-  public readonly message = 'User already exists';
-  constructor() {}
-  public readonly statusCode = HttpStatus.FORBIDDEN;
-}
-
 export class EntityNotFoundException implements BaseException {
   constructor(public readonly entity: string) {
     this.message = `${this.entity} Not Found`;
@@ -36,6 +30,11 @@ export class EntityAlreadyExistsException implements BaseException {
   }
   public readonly message: string;
   public readonly statusCode = HttpStatus.CONFLICT;
+}
+
+export class GeneralException implements BaseException {
+  constructor(public readonly message: string) {}
+  public readonly statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
 }
 
 export class ValidationException implements BaseException {

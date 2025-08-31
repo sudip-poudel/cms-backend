@@ -157,19 +157,19 @@ export class UserController {
   /**
    * Delete a manager user.
    */
-  @Delete('manager/:id')
+  @Delete('/:id')
   @Require({
     recource: PermissionResource.ADMIN,
     action: PermissionAction.EDIT,
   })
   @ValidateResponse(MessageResponseWithIdDataDto)
-  async deleteManager(
+  async deleteUser(
     @Ctx('staff') ctx: StaffRequestContext,
     @Param() param: IdDto,
   ): Promise<MessageResponseWithIdDataDto> {
-    await this.userService.deleteManager(ctx.data.userId, param.id);
+    await this.userService.deleteUser(ctx.data.userId, param.id);
     return {
-      message: SUCCESS.EntityDeleted('Manager'),
+      message: SUCCESS.EntityDeleted('User'),
       data: {
         id: param.id,
       },

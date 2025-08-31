@@ -9,6 +9,7 @@ import {
 import {
   EntityAlreadyExistsException,
   EntityNotFoundException,
+  GeneralException,
 } from '@/common/error/common.errors';
 import { Staff } from '@/entities/staff.entity';
 import * as bcrypt from 'bcrypt';
@@ -33,7 +34,6 @@ export class UserService {
       {},
       {
         populate: ['user'], //linebreak
-        // filters: { [FILTERS.softDeleted]: false },
       },
     );
   }
@@ -60,7 +60,7 @@ export class UserService {
       },
     );
     if (managerExists && !managerExists.deletedAt) {
-      throw new EntityAlreadyExistsException('Manager already exists');
+      throw new EntityAlreadyExistsException('Manager');
     }
 
     if (managerExists && managerExists.deletedAt) {
@@ -187,20 +187,37 @@ export class UserService {
     return manager;
   }
 
-  async deleteManager(userId: string, managerId: string) {
-    const manager = await this.em.findOne(Staff, {
-      id: managerId,
-      permissions: { recource: PermissionResource.MANAGER },
-    });
-    if (!manager) {
-      throw new EntityNotFoundException('Manager');
+  async deleteUser(currUserId: string, userId: string) {
+    if (currUserId === userId) {
+      throw new GeneralException('You cannot delete yourself');
     }
-    manager.deletedAt = new Date();
-    manager.deletedBy = this.em.getReference(User, userId);
 
-    await this.em.flush();
+    const user = await this.em.findOne(User, {
+      id: userId,
+    });
 
-    return;
+    const staffs = await this.em.find(Staff, {
+      user: {
+        id: userId,
+      },
+    });
+
+    if (!user) {
+      throw new EntityNotFoundException('User');
+    }
+
+    if (staffs.length) {
+      for (const staff of staffs) {
+        if (staff.deletedAt) continue;
+        staff.deletedAt = new Date();
+        staff.deletedBy = this.em.getReference(User, currUserId);
+      }
+    }
+
+    user.deletedAt = new Date();
+    user.deletedBy = this.em.getReference(User, currUserId);
+
+    return await this.em.flush();
   }
 
   private hashPassword(password: string): string {
