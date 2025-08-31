@@ -25,7 +25,7 @@ fi
 
 # pull the latest code from the repository
 log "Pulling latest code from repository..."
-git pull origin master || error_exit "Failed to pull latest code from repository"
+git pull origin main || error_exit "Failed to pull latest code from repository"
 
 # Load nvm
 # shellcheck disable=SC1091
