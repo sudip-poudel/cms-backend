@@ -7,9 +7,9 @@ import {
   Property,
   Rel,
 } from '@mikro-orm/postgresql';
-import { BaseEntity } from './base.entity';
 import { Staff } from './staff.entity';
 import { Asset } from './asset.entity';
+import { SoftDeletableEntity } from './softDeletable.entity';
 
 export enum AuthMode {
   PASSWORD = 'password',
@@ -17,7 +17,7 @@ export enum AuthMode {
 }
 
 @Entity()
-export class User extends BaseEntity {
+export class User extends SoftDeletableEntity {
   @Property({ type: 'text' })
   fullName!: string;
 

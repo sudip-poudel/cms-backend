@@ -1,6 +1,7 @@
 import { Entity, Enum, ManyToOne, Property, Rel } from '@mikro-orm/postgresql';
 import { User } from './user.entity';
 import { BaseEntity } from './base.entity';
+import { CheckListSows } from './checklistSow.entity';
 
 export enum AssetType {
   IMAGE = 'image',
@@ -32,4 +33,7 @@ export class Asset extends BaseEntity {
 
   @ManyToOne(() => User, { nullable: true })
   user: Rel<User> | null;
+
+  @ManyToOne(() => CheckListSows, { nullable: true })
+  checklistSow: Rel<CheckListSows> | null;
 }

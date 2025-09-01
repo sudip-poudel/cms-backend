@@ -1,12 +1,5 @@
-import { SoftDelete } from '@/common/decorators';
-import { Index, ManyToOne, Opt, PrimaryKey, Property } from '@mikro-orm/core';
-import { User } from './user.entity';
+import { Opt, PrimaryKey, Property } from '@mikro-orm/postgresql';
 
-@SoftDelete({
-  field: 'deletedAt',
-  defaultIsDeleted: false,
-  enabled: true,
-})
 export abstract class BaseEntity {
   @PrimaryKey({
     type: 'uuid',
@@ -19,11 +12,4 @@ export abstract class BaseEntity {
 
   @Property({ type: 'timestamp with time zone', onUpdate: () => new Date() })
   updatedAt: Date & Opt = new Date();
-
-  @Index()
-  @Property({ type: 'timestamp with time zone', nullable: true })
-  deletedAt?: Date | null;
-
-  @ManyToOne(() => User, { nullable: true })
-  deletedBy?: User | null;
 }

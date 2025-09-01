@@ -1,7 +1,8 @@
-import { Collection, OneToMany, Property } from '@mikro-orm/postgresql';
+import { Collection, Entity, OneToMany, Property } from '@mikro-orm/postgresql';
 import { BaseEntity } from './base.entity';
 import { ScopeOfWork } from './ScopeOfWork.entity';
 
+@Entity()
 export class SOWGroup extends BaseEntity {
   @Property({ type: 'string' })
   title!: string;
