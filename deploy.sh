@@ -49,7 +49,7 @@ fi
 
 # Install only production dependencies
 log "Installing production dependencies..."
-NODE_ENV=production yarn install --frozen-lockfile
+yarn install --frozen-lockfile
 
 pm2 delete "$APP_NAME" || true
 
