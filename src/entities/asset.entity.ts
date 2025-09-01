@@ -1,7 +1,7 @@
 import { Entity, Enum, ManyToOne, Property, Rel } from '@mikro-orm/postgresql';
 import { User } from './user.entity';
-import { BaseEntity } from './base.entity';
 import { CheckListSows } from './checklistSow.entity';
+import { SoftDeletableEntity } from './softDeletable.entity';
 
 export enum AssetType {
   IMAGE = 'image',
@@ -15,7 +15,7 @@ export enum AssetFor {
 }
 
 @Entity()
-export class Asset extends BaseEntity {
+export class Asset extends SoftDeletableEntity {
   @Property()
   name!: string;
 

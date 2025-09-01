@@ -1439,6 +1439,25 @@
           "length": 6,
           "mappedType": "datetime"
         },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "length": 6,
+          "mappedType": "datetime"
+        },
+        "deleted_by_id": {
+          "name": "deleted_by_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "mappedType": "uuid"
+        },
         "name": {
           "name": "name",
           "type": "varchar(255)",
@@ -1514,6 +1533,14 @@
       "schema": "public",
       "indexes": [
         {
+          "columnNames": ["deleted_at"],
+          "composite": false,
+          "keyName": "asset_deleted_at_index",
+          "constraint": false,
+          "primary": false,
+          "unique": false
+        },
+        {
           "keyName": "asset_pkey",
           "columnNames": ["id"],
           "composite": false,
@@ -1524,6 +1551,15 @@
       ],
       "checks": [],
       "foreignKeys": {
+        "asset_deleted_by_id_foreign": {
+          "constraintName": "asset_deleted_by_id_foreign",
+          "columnNames": ["deleted_by_id"],
+          "localTableName": "public.asset",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.user",
+          "deleteRule": "set null",
+          "updateRule": "cascade"
+        },
         "asset_user_id_foreign": {
           "constraintName": "asset_user_id_foreign",
           "columnNames": ["user_id"],
