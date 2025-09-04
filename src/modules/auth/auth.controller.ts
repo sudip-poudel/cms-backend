@@ -36,7 +36,7 @@ export class AuthController {
     const user = await this.authService.getMe(ctx.data.userId);
 
     return {
-      message: SUCCESS.EntityCreated('User'),
+      message: SUCCESS.EntityFetched('User'),
       data: {
         id: user.id,
         fullName: user.fullName,
