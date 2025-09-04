@@ -1,4 +1,4 @@
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsNumber, IsOptional, IsString } from 'class-validator';
 import { NestedDto } from '../common/decorators';
 import { Transform } from 'class-transformer';
 
@@ -35,6 +35,9 @@ class CloudinaryConfig {
 }
 
 export class ConfigDto {
+  @IsIn(['dev', 'production', 'test'])
+  nodeEnv: 'dev' | 'production' | 'test';
+
   @NestedDto(ConfigUrlDto)
   url: ConfigUrlDto;
 

@@ -12,7 +12,7 @@ export default defineConfig({
   entitiesTs: ['src/**/*.entity.ts'],
   clientUrl: process.env.DB_URL,
   ignoreUndefinedInQuery: true,
-  debug: true,
+  debug: process.env.NODE_ENV !== 'production',
   migrations: {
     path: path.join(__dirname, '..', 'dist', 'migrations'),
     pathTs: path.join(__dirname, 'migrations'),

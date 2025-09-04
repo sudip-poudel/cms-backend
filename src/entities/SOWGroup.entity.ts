@@ -8,7 +8,7 @@ export class SOWGroup extends BaseEntity {
   title!: string;
 
   @Property({ type: 'string', nullable: true })
-  description?: string | null;
+  description: string | null;
 
   @OneToMany(() => ScopeOfWork, (sow) => sow.sowGroup)
   scopesOfWork = new Collection<ScopeOfWork>(this);

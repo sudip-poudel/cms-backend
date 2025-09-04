@@ -1,6 +1,7 @@
 declare global {
   namespace NodeJS {
     interface ProcessEnv {
+      NODE_ENV: 'dev' | 'production' | 'test';
       PORT?: string;
       DB_URL: string;
       JWT_SECRET: string;
