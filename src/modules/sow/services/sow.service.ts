@@ -1,13 +1,18 @@
 import { ScopeOfWork, SOWGroup, User } from '@/entities';
-import { EntityManager } from '@mikro-orm/postgresql';
+import { assign, EntityManager, Transactional } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
-import { CreateScopeOfWorkRequestDto, ListSOWQueryDto } from '../dto/sow.dto';
+import {
+  CreateScopeOfWorkRequestDto,
+  ListSOWQueryDto,
+  UpdateScopeOfWorkRequestDto,
+} from '../dto/sow.dto';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 
 @Injectable()
 export class SowService {
   constructor(private readonly em: EntityManager) {}
 
+  @Transactional()
   async create(userId: string, data: CreateScopeOfWorkRequestDto) {
     if (data.sowGroupId) {
       const sowGroup = await this.em.findOne(SOWGroup, { id: data.sowGroupId });
@@ -51,6 +56,28 @@ export class SowService {
     return sow;
   }
 
+  @Transactional()
+  async update(id: string, data: UpdateScopeOfWorkRequestDto) {
+    const sow = await this.em.findOne(ScopeOfWork, { id });
+
+    if (!sow) {
+      throw new EntityNotFoundException('Scope of Work');
+    }
+
+    if (data.sowGroupId) {
+      const sow = await this.em.findOne(SOWGroup, { id });
+      if (!sow) {
+        throw new EntityNotFoundException('Scope Of Work Group');
+      }
+    }
+
+    assign(sow, data, { ignoreUndefined: true });
+    await this.em.flush();
+
+    return sow;
+  }
+
+  @Transactional()
   async delete(id: string) {
     const sow = await this.em.findOne(ScopeOfWork, { id });
     if (!sow) {

@@ -5,7 +5,7 @@ import {
   PaginationResponseDTO,
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
-import { IntersectionType } from '@nestjs/swagger';
+import { IntersectionType, PartialType } from '@nestjs/swagger';
 import { IsString, IsUUID } from 'class-validator';
 
 export class CreateScopeOfWorkRequestDto {
@@ -50,3 +50,15 @@ export class ListSOWResponseDto {
   @NestedDto(PaginationResponseDTO)
   pagination: PaginationResponseDTO;
 }
+
+export class GetSOWResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(ListSOWDto)
+  data: ListSOWDto;
+}
+
+export class UpdateScopeOfWorkRequestDto extends PartialType(
+  CreateScopeOfWorkRequestDto,
+) {}
