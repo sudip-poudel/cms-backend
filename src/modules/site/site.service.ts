@@ -37,7 +37,7 @@ export class SiteService {
   }
 
   async findOne(id: string) {
-    return this.em.findOne(
+    const site = await this.em.findOne(
       Site,
       {
         id,
@@ -46,6 +46,11 @@ export class SiteService {
         populate: ['location'],
       },
     );
+    if (!site) {
+      throw new EntityNotFoundException('Site');
+    }
+
+    return site;
   }
 
   async findMany(filters: ListSiteQueryDto) {
@@ -55,6 +60,7 @@ export class SiteService {
         title: filters.search ? { $ilike: `%${filters.search}%` } : undefined,
       },
       {
+        populate: ['location', 'belongsTo.user', 'createdBy'],
         limit: filters.take,
         offset: (filters.page || 0) * (filters.take || 0),
       },
