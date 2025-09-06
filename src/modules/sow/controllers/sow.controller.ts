@@ -1,8 +1,17 @@
-import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import { PermissionAction, PermissionResource } from '@/types/permission';
 import { ValidateResponse } from '@/common/decorators';
 import {
+  CreateScopeOfWorkRequestDto,
   GetSOWResponseDto,
   ListSOWQueryDto,
   ListSOWResponseDto,
@@ -13,6 +22,7 @@ import { SowService } from '../services/sow.service';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
 import { IdDto } from '@/common/dto/idName.dto';
 import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
+import { Ctx, StaffRequestContext } from '@/common/decorators/ctx.decorator';
 
 @Controller('sow')
 export class SowController {
@@ -60,6 +70,26 @@ export class SowController {
         group: sow.sowGroup
           ? { id: sow.sowGroup.id, name: sow.sowGroup.title }
           : null,
+      },
+    };
+  }
+
+  @Post('')
+  @Require({
+    recource: PermissionResource.ADMIN,
+    action: PermissionAction.EDIT,
+  })
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async create(
+    @Ctx('staff') ctx: StaffRequestContext,
+    @Body() body: CreateScopeOfWorkRequestDto,
+  ): Promise<MessageResponseWithIdDataDto> {
+    const sow = await this.sowService.create(ctx.data.userId, body);
+
+    return {
+      message: SUCCESS.EntityCreated('Scope Of Work'),
+      data: {
+        id: sow.id,
       },
     };
   }

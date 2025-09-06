@@ -111,7 +111,7 @@ export class UserService {
     const manager = await this.em.findOne(
       Staff,
       { id: managerId, permissions: { recource: PermissionResource.GENERAL } },
-      { populate: ['user'] },
+      { populate: ['user', 'user.image'] },
     );
     if (!manager) {
       throw new EntityNotFoundException('Manager');

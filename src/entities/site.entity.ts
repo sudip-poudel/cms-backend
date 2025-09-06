@@ -13,7 +13,7 @@ export class Site extends SoftDeletableEntity {
   @Property({ type: String, nullable: true })
   description?: string | null;
 
-  @OneToOne(() => Location, (l) => l.site)
+  @OneToOne(() => Location, (l) => l.site, { owner: true })
   location: Location;
 
   @ManyToOne(() => Staff)

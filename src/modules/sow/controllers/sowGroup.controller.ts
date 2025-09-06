@@ -30,10 +30,16 @@ export class SowGroupController {
   constructor(private readonly sowGroupService: SowGroupService) {}
 
   @Get('')
-  @Require({
-    recource: PermissionResource.MANAGER,
-    action: PermissionAction.VIEW,
-  })
+  @Require(
+    {
+      recource: PermissionResource.MANAGER,
+      action: PermissionAction.VIEW,
+    },
+    {
+      recource: PermissionResource.ADMIN,
+      action: PermissionAction.VIEW,
+    },
+  )
   @ValidateResponse(ListSOWGroupResponseDto)
   async sows(
     @Query() query: ListSOWGroupQueryDto,
@@ -55,10 +61,16 @@ export class SowGroupController {
   }
 
   @Post('')
-  @Require({
-    recource: PermissionResource.ADMIN,
-    action: PermissionAction.EDIT,
-  })
+  @Require(
+    {
+      recource: PermissionResource.MANAGER,
+      action: PermissionAction.EDIT,
+    },
+    {
+      recource: PermissionResource.ADMIN,
+      action: PermissionAction.EDIT,
+    },
+  )
   @ValidateResponse(MessageResponseDto)
   async create(
     @Body() body: CreateScopeOfWorkGroupRequestDto,
@@ -70,10 +82,16 @@ export class SowGroupController {
   }
 
   @Patch('/:id')
-  @Require({
-    recource: PermissionResource.MANAGER,
-    action: PermissionAction.VIEW,
-  })
+  @Require(
+    {
+      recource: PermissionResource.MANAGER,
+      action: PermissionAction.EDIT,
+    },
+    {
+      recource: PermissionResource.ADMIN,
+      action: PermissionAction.EDIT,
+    },
+  )
   @ValidateResponse(MessageResponseWithIdDataDto)
   async update(
     @Param() param: IdDto,

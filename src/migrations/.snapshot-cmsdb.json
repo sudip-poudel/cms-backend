@@ -119,109 +119,6 @@
           "length": 6,
           "mappedType": "datetime"
         },
-        "title": {
-          "name": "title",
-          "type": "varchar(255)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "length": 255,
-          "mappedType": "string"
-        },
-        "description": {
-          "name": "description",
-          "type": "varchar(255)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "length": 255,
-          "mappedType": "string"
-        },
-        "sow_group_id": {
-          "name": "sow_group_id",
-          "type": "uuid",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "mappedType": "uuid"
-        }
-      },
-      "name": "scope_of_work",
-      "schema": "public",
-      "indexes": [
-        {
-          "keyName": "scope_of_work_pkey",
-          "columnNames": ["id"],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "scope_of_work_sow_group_id_foreign": {
-          "constraintName": "scope_of_work_sow_group_id_foreign",
-          "columnNames": ["sow_group_id"],
-          "localTableName": "public.scope_of_work",
-          "referencedColumnNames": ["id"],
-          "referencedTableName": "public.sowgroup",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {
-        "auth_mode": {
-          "name": "auth_mode",
-          "schema": "public",
-          "items": ["password", "otp"]
-        },
-        "asset_type": {
-          "name": "asset_type",
-          "schema": "public",
-          "items": ["image", "video", "document", "other"]
-        },
-        "asset_for": {
-          "name": "asset_for",
-          "schema": "public",
-          "items": ["user"]
-        }
-      }
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "default": "gen_random_uuid()",
-          "mappedType": "uuid"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamptz",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "length": 6,
-          "mappedType": "datetime"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamptz",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "length": 6,
-          "mappedType": "datetime"
-        },
         "deleted_at": {
           "name": "deleted_at",
           "type": "timestamptz",
@@ -587,25 +484,6 @@
           "length": 6,
           "mappedType": "datetime"
         },
-        "deleted_at": {
-          "name": "deleted_at",
-          "type": "timestamptz",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "length": 6,
-          "mappedType": "datetime"
-        },
-        "deleted_by_id": {
-          "name": "deleted_by_id",
-          "type": "uuid",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "mappedType": "uuid"
-        },
         "title": {
           "name": "title",
           "type": "varchar(255)",
@@ -626,13 +504,13 @@
           "length": 255,
           "mappedType": "string"
         },
-        "belongs_to_id": {
-          "name": "belongs_to_id",
+        "sow_group_id": {
+          "name": "sow_group_id",
           "type": "uuid",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": false,
+          "nullable": true,
           "mappedType": "uuid"
         },
         "created_by_id": {
@@ -645,19 +523,11 @@
           "mappedType": "uuid"
         }
       },
-      "name": "site",
+      "name": "scope_of_work",
       "schema": "public",
       "indexes": [
         {
-          "columnNames": ["deleted_at"],
-          "composite": false,
-          "keyName": "site_deleted_at_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "site_pkey",
+          "keyName": "scope_of_work_pkey",
           "columnNames": ["id"],
           "composite": false,
           "constraint": true,
@@ -667,27 +537,19 @@
       ],
       "checks": [],
       "foreignKeys": {
-        "site_deleted_by_id_foreign": {
-          "constraintName": "site_deleted_by_id_foreign",
-          "columnNames": ["deleted_by_id"],
-          "localTableName": "public.site",
+        "scope_of_work_sow_group_id_foreign": {
+          "constraintName": "scope_of_work_sow_group_id_foreign",
+          "columnNames": ["sow_group_id"],
+          "localTableName": "public.scope_of_work",
           "referencedColumnNames": ["id"],
-          "referencedTableName": "public.user",
+          "referencedTableName": "public.sowgroup",
           "deleteRule": "set null",
           "updateRule": "cascade"
         },
-        "site_belongs_to_id_foreign": {
-          "constraintName": "site_belongs_to_id_foreign",
-          "columnNames": ["belongs_to_id"],
-          "localTableName": "public.site",
-          "referencedColumnNames": ["id"],
-          "referencedTableName": "public.staff",
-          "updateRule": "cascade"
-        },
-        "site_created_by_id_foreign": {
-          "constraintName": "site_created_by_id_foreign",
+        "scope_of_work_created_by_id_foreign": {
+          "constraintName": "scope_of_work_created_by_id_foreign",
           "columnNames": ["created_by_id"],
-          "localTableName": "public.site",
+          "localTableName": "public.scope_of_work",
           "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "updateRule": "cascade"
@@ -851,15 +713,6 @@
           "nullable": false,
           "default": "100",
           "mappedType": "integer"
-        },
-        "site_id": {
-          "name": "site_id",
-          "type": "uuid",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "mappedType": "uuid"
         }
       },
       "name": "location",
@@ -872,14 +725,6 @@
           "constraint": false,
           "primary": false,
           "unique": false
-        },
-        {
-          "columnNames": ["site_id"],
-          "composite": false,
-          "keyName": "location_site_id_unique",
-          "constraint": true,
-          "primary": false,
-          "unique": true
         },
         {
           "keyName": "location_pkey",
@@ -900,14 +745,186 @@
           "referencedTableName": "public.user",
           "deleteRule": "set null",
           "updateRule": "cascade"
+        }
+      },
+      "nativeEnums": {
+        "auth_mode": {
+          "name": "auth_mode",
+          "schema": "public",
+          "items": ["password", "otp"]
         },
-        "location_site_id_foreign": {
-          "constraintName": "location_site_id_foreign",
-          "columnNames": ["site_id"],
-          "localTableName": "public.location",
+        "asset_type": {
+          "name": "asset_type",
+          "schema": "public",
+          "items": ["image", "video", "document", "other"]
+        },
+        "asset_for": {
+          "name": "asset_for",
+          "schema": "public",
+          "items": ["user"]
+        }
+      }
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "mappedType": "uuid"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "length": 6,
+          "mappedType": "datetime"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "length": 6,
+          "mappedType": "datetime"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "length": 6,
+          "mappedType": "datetime"
+        },
+        "deleted_by_id": {
+          "name": "deleted_by_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "mappedType": "uuid"
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "length": 255,
+          "mappedType": "string"
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "length": 255,
+          "mappedType": "string"
+        },
+        "location_id": {
+          "name": "location_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "mappedType": "uuid"
+        },
+        "belongs_to_id": {
+          "name": "belongs_to_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "mappedType": "uuid"
+        },
+        "created_by_id": {
+          "name": "created_by_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "mappedType": "uuid"
+        }
+      },
+      "name": "site",
+      "schema": "public",
+      "indexes": [
+        {
+          "columnNames": ["deleted_at"],
+          "composite": false,
+          "keyName": "site_deleted_at_index",
+          "constraint": false,
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": ["location_id"],
+          "composite": false,
+          "keyName": "site_location_id_unique",
+          "constraint": true,
+          "primary": false,
+          "unique": true
+        },
+        {
+          "keyName": "site_pkey",
+          "columnNames": ["id"],
+          "composite": false,
+          "constraint": true,
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "site_deleted_by_id_foreign": {
+          "constraintName": "site_deleted_by_id_foreign",
+          "columnNames": ["deleted_by_id"],
+          "localTableName": "public.site",
           "referencedColumnNames": ["id"],
-          "referencedTableName": "public.site",
+          "referencedTableName": "public.user",
           "deleteRule": "set null",
+          "updateRule": "cascade"
+        },
+        "site_location_id_foreign": {
+          "constraintName": "site_location_id_foreign",
+          "columnNames": ["location_id"],
+          "localTableName": "public.site",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.location",
+          "updateRule": "cascade"
+        },
+        "site_belongs_to_id_foreign": {
+          "constraintName": "site_belongs_to_id_foreign",
+          "columnNames": ["belongs_to_id"],
+          "localTableName": "public.site",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.staff",
+          "updateRule": "cascade"
+        },
+        "site_created_by_id_foreign": {
+          "constraintName": "site_created_by_id_foreign",
+          "columnNames": ["created_by_id"],
+          "localTableName": "public.site",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.user",
           "updateRule": "cascade"
         }
       },

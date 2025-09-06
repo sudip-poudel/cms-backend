@@ -36,7 +36,7 @@ export class UserController {
     recource: PermissionResource.ADMIN,
     action: PermissionAction.VIEW,
   })
-  async getManagers(@Ctx('staff') ctx: StaffRequestContext): Promise<any> {
+  async getManagers(@Ctx('staff') _ctx: StaffRequestContext): Promise<any> {
     const managers = await this.userService.getManagers();
     return managers.map((manager) => ({
       message: SUCCESS.EntityFetched('Managers'),
