@@ -13,6 +13,7 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { AuthGuard } from './common/guards/auth.guard';
 import { SowModule } from './modules/sow/sow.module';
+import { SiteModule } from './modules/site/site.module';
 
 @Global()
 @Module({
@@ -70,6 +71,7 @@ import { SowModule } from './modules/sow/sow.module';
     AuthModule,
     AssetModule,
     SowModule,
+    SiteModule,
   ],
   controllers: [AppController],
   providers: [

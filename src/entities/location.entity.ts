@@ -31,6 +31,6 @@ export class Location extends SoftDeletableEntity {
   @Property({ type: Number, default: 100 })
   tolorableRadius: number & Opt = 100; // in meters
 
-  @OneToOne(() => Site, (s) => s.location, { owner: true, nullable: true })
+  @OneToOne(() => Site, (s) => s.location, { owner: false, nullable: true })
   site: Rel<Site> | null;
 }
