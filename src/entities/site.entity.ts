@@ -11,7 +11,7 @@ export class Site extends SoftDeletableEntity {
   title!: string;
 
   @Property({ type: String, nullable: true })
-  description?: string | null;
+  description: string | null;
 
   @OneToOne(() => Location, (l) => l.site, { owner: true })
   location: Location;
