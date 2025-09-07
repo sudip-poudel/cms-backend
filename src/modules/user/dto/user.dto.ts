@@ -1,8 +1,10 @@
-import { EnumProperty } from '@/common/decorators';
+import { EnumProperty, NestedDto } from '@/common/decorators';
+import { AssetDto } from '@/common/dto/assset.dto';
+import { IdNameDto } from '@/common/dto/idName.dto';
 import { AuthMode } from '@/entities';
 import { Optional } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString } from 'class-validator';
+import { IsDateString, IsString } from 'class-validator';
 
 export class CreateManagerDto {
   @IsString()
@@ -67,4 +69,32 @@ export class UpdateGeneralDto {
   @IsString()
   @Optional()
   password: string;
+}
+
+class ListManagerDto {
+  @IsString()
+  id: string;
+
+  @IsString()
+  email: string;
+
+  @IsString()
+  fullName: string;
+
+  @IsDateString()
+  createdAt: Date;
+
+  @NestedDto(IdNameDto)
+  createdBy: IdNameDto;
+
+  @NestedDto(AssetDto, { optional: true })
+  image: AssetDto | null;
+}
+
+export class ListManagerResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(ListManagerDto, { isArray: true })
+  data: ListManagerDto[];
 }

@@ -18,6 +18,7 @@ import { Ctx, StaffRequestContext } from '@/common/decorators/ctx.decorator';
 import {
   CreateGeneralDto,
   CreateManagerDto,
+  ListManagerResponseDto,
   UpdateGeneralDto,
   UpdateManagerDto,
 } from './dto/user.dto';
@@ -36,15 +37,32 @@ export class UserController {
     recource: PermissionResource.ADMIN,
     action: PermissionAction.VIEW,
   })
-  async getManagers(@Ctx('staff') _ctx: StaffRequestContext): Promise<any> {
+  @ValidateResponse(ListManagerResponseDto)
+  async getManagers(
+    @Ctx('staff') _ctx: StaffRequestContext,
+  ): Promise<ListManagerResponseDto> {
     const managers = await this.userService.getManagers();
-    return managers.map((manager) => ({
+
+    return {
       message: SUCCESS.EntityFetched('Managers'),
-      data: {
+      data: managers.map((manager) => ({
         id: manager.id,
-        name: manager.user.fullName,
-      },
-    }));
+        fullName: manager.user.fullName,
+        email: manager.user.email,
+        image: manager.user.image
+          ? {
+              id: manager.user.image.id,
+              url: manager.user.image.url,
+              name: manager.user.image.name,
+            }
+          : null,
+        createdAt: manager.createdAt,
+        createdBy: {
+          id: manager.createdBy.id,
+          name: manager.createdBy.fullName,
+        },
+      })),
+    };
   }
 
   /**
