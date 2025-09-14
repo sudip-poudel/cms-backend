@@ -1,10 +1,10 @@
 import { EnumProperty, NestedDto } from '@/common/decorators';
 import { AssetDto } from '@/common/dto/assset.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
-import { AuthMode } from '@/entities';
+import { AuthMode, ScopeOfWorkStatus } from '@/entities';
 import { Optional } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsString } from 'class-validator';
+import { IsDateString, IsString, IsUUID } from 'class-validator';
 
 export class CreateManagerDto {
   @IsString()
@@ -82,7 +82,7 @@ class ListManagerDto {
   fullName: string;
 
   @IsDateString()
-  createdAt: Date;
+  createdAt: string;
 
   @NestedDto(IdNameDto)
   createdBy: IdNameDto;
@@ -97,4 +97,20 @@ export class ListManagerResponseDto {
 
   @NestedDto(ListManagerDto, { isArray: true })
   data: ListManagerDto[];
+}
+
+export class UpdateChecklistSowRequestDto {
+  @IsUUID()
+  id: string;
+
+  @EnumProperty(ScopeOfWorkStatus)
+  @Optional()
+  status?: ScopeOfWorkStatus;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    required: false,
+  })
+  attachments?: Express.Multer.File[];
 }

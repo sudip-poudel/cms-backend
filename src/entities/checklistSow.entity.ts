@@ -1,4 +1,11 @@
-import { Entity, Enum, ManyToOne, OneToMany } from '@mikro-orm/postgresql';
+import {
+  Collection,
+  Entity,
+  Enum,
+  ManyToOne,
+  OneToMany,
+  Opt,
+} from '@mikro-orm/postgresql';
 import { Checklist } from './checklist.entity';
 import { ScopeOfWork } from './ScopeOfWork.entity';
 import { BaseEntity } from './base.entity';
@@ -17,11 +24,11 @@ export class CheckListSows extends BaseEntity {
   checklist!: Checklist;
 
   @Enum({ items: () => ScopeOfWorkStatus, default: ScopeOfWorkStatus.PENDING })
-  status: ScopeOfWorkStatus = ScopeOfWorkStatus.PENDING;
+  status: ScopeOfWorkStatus & Opt = ScopeOfWorkStatus.PENDING;
 
   @ManyToOne(() => ScopeOfWork, { eager: true })
   scopeOfWork!: ScopeOfWork;
 
   @OneToMany(() => Asset, (asset) => asset.checklistSow, { nullable: true })
-  attachments!: Asset[];
+  attachments = new Collection<Asset>(this);
 }

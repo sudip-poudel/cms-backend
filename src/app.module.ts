@@ -14,6 +14,7 @@ import { GlobalExceptionFilter } from './common/filters/global-exception.filter'
 import { AuthGuard } from './common/guards/auth.guard';
 import { SowModule } from './modules/sow/sow.module';
 import { SiteModule } from './modules/site/site.module';
+import { JobModule } from './modules/job/job.module';
 
 @Global()
 @Module({
@@ -72,6 +73,7 @@ import { SiteModule } from './modules/site/site.module';
     AssetModule,
     SowModule,
     SiteModule,
+    JobModule,
   ],
   controllers: [AppController],
   providers: [

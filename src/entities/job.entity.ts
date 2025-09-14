@@ -1,4 +1,11 @@
-import { Entity, ManyToOne, OneToOne, Property, Rel } from '@mikro-orm/core';
+import {
+  Entity,
+  ManyToOne,
+  OneToOne,
+  Opt,
+  Property,
+  Rel,
+} from '@mikro-orm/core';
 import { Checklist } from './checklist.entity';
 import { User } from './user.entity';
 import { Site } from './site.entity';
@@ -10,10 +17,10 @@ export class Job extends SoftDeletableEntity {
   title!: string;
 
   @Property({ type: String, nullable: true })
-  description?: string | null;
+  description: string | null;
 
-  @Property({ type: Number, default: 0 })
-  jobNumber!: number;
+  @Property({ type: Number, default: 0, autoincrement: true })
+  jobNumber!: number & Opt;
 
   @OneToOne(() => Checklist, (c) => c.job)
   checklist: Checklist;

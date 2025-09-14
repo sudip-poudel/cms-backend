@@ -56,7 +56,7 @@ export class UserController {
               name: manager.user.image.name,
             }
           : null,
-        createdAt: manager.createdAt,
+        createdAt: manager.createdAt.toISOString(),
         createdBy: {
           id: manager.createdBy.id,
           name: manager.createdBy.fullName,
