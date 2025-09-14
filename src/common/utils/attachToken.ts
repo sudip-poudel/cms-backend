@@ -5,6 +5,7 @@ export const cookieOptions: CookieOptions = {
   httpOnly: true,
   secure: true,
   sameSite: 'none',
+  path: '/',
   maxAge: FIFTEEN_DAYS_IN_MS,
 };
 
