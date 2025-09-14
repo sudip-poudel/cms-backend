@@ -10,7 +10,6 @@ export const cookieOptions: CookieOptions = {
 };
 
 export const attachTokenResponse = (res: Response, token: string) => {
-  res.setHeader(AUTH_HEADER, token);
   res.cookie(AUTH_HEADER, token, cookieOptions);
   return;
 };
