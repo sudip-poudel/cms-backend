@@ -83,7 +83,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user"]
+          "items": ["user", "checklist_sow"]
         }
       }
     },
@@ -259,7 +259,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user"]
+          "items": ["user", "checklist_sow"]
         }
       }
     },
@@ -448,7 +448,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user"]
+          "items": ["user", "checklist_sow"]
         }
       }
     },
@@ -569,7 +569,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user"]
+          "items": ["user", "checklist_sow"]
         }
       }
     },
@@ -761,7 +761,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user"]
+          "items": ["user", "checklist_sow"]
         }
       }
     },
@@ -942,7 +942,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user"]
+          "items": ["user", "checklist_sow"]
         }
       }
     },
@@ -1019,9 +1019,9 @@
         },
         "job_number": {
           "name": "job_number",
-          "type": "int",
-          "unsigned": false,
-          "autoincrement": false,
+          "type": "serial",
+          "unsigned": true,
+          "autoincrement": true,
           "primary": false,
           "nullable": false,
           "default": "0",
@@ -1155,7 +1155,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user"]
+          "items": ["user", "checklist_sow"]
         }
       }
     },
@@ -1309,7 +1309,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user"]
+          "items": ["user", "checklist_sow"]
         }
       }
     },
@@ -1420,7 +1420,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user"]
+          "items": ["user", "checklist_sow"]
         }
       }
     },
@@ -1524,7 +1524,7 @@
           "primary": false,
           "nullable": false,
           "nativeEnumName": "asset_for",
-          "enumItems": ["user"],
+          "enumItems": ["user", "checklist_sow"],
           "mappedType": "enum"
         },
         "user_id": {
@@ -1610,7 +1610,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user"]
+          "items": ["user", "checklist_sow"]
         }
       }
     }
@@ -1629,7 +1629,7 @@
     "asset_for": {
       "name": "asset_for",
       "schema": "public",
-      "items": ["user"]
+      "items": ["user", "checklist_sow"]
     }
   }
 }
