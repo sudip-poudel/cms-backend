@@ -36,7 +36,7 @@ class CreateSiteLocationDto {
 
   @IsString()
   @Optional()
-  lineTwo?: string | null;
+  lineTwo?: string;
 }
 
 export class CreateSiteRequestDto {

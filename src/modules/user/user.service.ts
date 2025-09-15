@@ -120,7 +120,7 @@ export class UserService {
   ) {
     const manager = await this.em.findOne(
       Staff,
-      { id: managerId, permissions: { recource: PermissionResource.GENERAL } },
+      { id: managerId, permissions: { recource: PermissionResource.MANAGER } },
       { populate: ['user', 'user.image'] },
     );
     if (!manager) {
