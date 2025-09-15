@@ -47,7 +47,7 @@ export class ValidationException implements BaseException {
 
   constructor(private data: ClassValidatorError[]) {}
 
-  formatMsg() {
+  message() {
     const formattedError: { [key: string]: string[] } = {};
 
     function flatten(err: ClassValidatorError, key = '') {
@@ -69,6 +69,4 @@ export class ValidationException implements BaseException {
 
     return formattedError;
   }
-
-  message = this.formatMsg();
 }

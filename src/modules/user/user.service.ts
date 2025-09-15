@@ -43,7 +43,7 @@ export class UserService {
       {
         limit: filters.take,
         offset: (filters.page || 0) * (filters.take || 0),
-        populate: ['user', 'user.image'], //linebreak
+        populate: ['user', 'user.image', 'createdBy.fullName'], //linebreak
       },
     );
   }

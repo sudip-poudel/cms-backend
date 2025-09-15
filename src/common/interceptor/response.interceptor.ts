@@ -37,7 +37,7 @@ export class ResponseInterceptor implements NestInterceptor {
 
         if (errors.length > 0) {
           const exception = new ValidationException(errors);
-          Logger.warn(exception.message, 'Response Validator');
+          Logger.warn(exception.message(), 'Response Validator');
 
           throw new InternalServerErrorException();
         }
