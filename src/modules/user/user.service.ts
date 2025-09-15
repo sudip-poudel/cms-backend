@@ -38,6 +38,7 @@ export class UserService {
             ? { $ilike: `%${filters.search}%` }
             : undefined,
         },
+        permissions: { recource: PermissionResource.MANAGER },
       },
       {
         limit: filters.take,
