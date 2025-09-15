@@ -3,6 +3,7 @@ import { assign, EntityManager, Transactional } from '@mikro-orm/core';
 import {
   CreateGeneralDto,
   CreateManagerDto,
+  ListManagerQueryDto,
   UpdateGeneralDto,
   UpdateManagerDto,
 } from './dto/user.dto';
@@ -28,12 +29,20 @@ export class UserService {
     private configService: ConfigService<AppConfig, true>,
   ) {}
 
-  getManagers() {
+  getManagers(filters: ListManagerQueryDto) {
     return this.em.find(
       Staff,
-      {},
       {
-        populate: ['user'], //linebreak
+        user: {
+          fullName: filters.search
+            ? { $ilike: `%${filters.search}%` }
+            : undefined,
+        },
+      },
+      {
+        limit: filters.take,
+        offset: (filters.page || 0) * (filters.take || 0),
+        populate: ['user', 'user.image'], //linebreak
       },
     );
   }

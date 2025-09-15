@@ -8,6 +8,7 @@ import {
   UploadedFile,
   Delete,
   Get,
+  Query,
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { Require } from '@/common/decorators/requiredRole.decorator';
@@ -18,6 +19,7 @@ import { Ctx, StaffRequestContext } from '@/common/decorators/ctx.decorator';
 import {
   CreateGeneralDto,
   CreateManagerDto,
+  ListManagerQueryDto,
   ListManagerResponseDto,
   UpdateGeneralDto,
   UpdateManagerDto,
@@ -40,8 +42,9 @@ export class UserController {
   @ValidateResponse(ListManagerResponseDto)
   async getManagers(
     @Ctx('staff') _ctx: StaffRequestContext,
+    @Query() query: ListManagerQueryDto,
   ): Promise<ListManagerResponseDto> {
-    const managers = await this.userService.getManagers();
+    const managers = await this.userService.getManagers(query);
 
     return {
       message: SUCCESS.EntityFetched('Managers'),

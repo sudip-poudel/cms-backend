@@ -1,9 +1,11 @@
 import { EnumProperty, NestedDto } from '@/common/decorators';
 import { AssetDto } from '@/common/dto/assset.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
+import { PaginationParamDTO } from '@/common/dto/pagination.dto';
+import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { AuthMode, ScopeOfWorkStatus } from '@/entities';
 import { Optional } from '@nestjs/common';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, IntersectionType } from '@nestjs/swagger';
 import { IsDateString, IsString, IsUUID } from 'class-validator';
 
 export class CreateManagerDto {
@@ -114,3 +116,8 @@ export class UpdateChecklistSowRequestDto {
   })
   attachments?: Express.Multer.File[];
 }
+
+export class ListManagerQueryDto extends IntersectionType(
+  PaginationParamDTO,
+  SearchParamDTO,
+) {}
