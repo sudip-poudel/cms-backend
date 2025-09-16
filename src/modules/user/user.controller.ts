@@ -136,10 +136,15 @@ export class UserController {
     action: PermissionAction.EDIT,
   })
   @ValidateResponse(MessageResponseWithIdDataDto)
+  @UseInterceptors(FileInterceptor('photo'))
+  @ApiConsumes('multipart/form-data', 'application/json')
   async createGeneral(
     @Ctx('staff') ctx: StaffRequestContext,
     @Body() data: CreateGeneralDto,
+    @UploadedFile() photo?: Express.Multer.File,
   ): Promise<MessageResponseWithIdDataDto> {
+    if (photo) data.photo = photo;
+
     const manager = await this.userService.createGeneral(
       ctx.data.staffId,
       data,

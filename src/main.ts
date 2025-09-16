@@ -49,14 +49,15 @@ async function bootstrap() {
       transform: true,
       whitelist: true,
       exceptionFactory: (errors) => {
-        NestLogger.error(errors, 'Validation Error');
+        const validationErrors = new ValidationException(errors);
+        NestLogger.error(validationErrors.message(), 'Validation Error');
         throw new ValidationException(errors);
       },
     }),
   );
 
   app.use(cookieParser());
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 }
 bootstrap().catch((err) => {
   console.error('Error during application bootstrap:', err);
