@@ -61,6 +61,13 @@ export class CreateGeneralDto {
 
   @EnumProperty(AuthMode)
   authMode: AuthMode;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    required: false,
+  })
+  photo?: Express.Multer.File;
 }
 
 export class UpdateGeneralDto {
@@ -71,6 +78,14 @@ export class UpdateGeneralDto {
   @IsString()
   @Optional()
   password: string;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    required: false,
+  })
+  @Optional()
+  photo?: Express.Multer.File;
 }
 
 class ListManagerDto {

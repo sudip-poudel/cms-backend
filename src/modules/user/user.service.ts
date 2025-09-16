@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { assign, EntityManager, Transactional } from '@mikro-orm/core';
+import { assign, EntityManager, Transactional, wrap } from '@mikro-orm/core';
 import {
   CreateGeneralDto,
   CreateManagerDto,
@@ -20,6 +20,7 @@ import { AppConfig } from '@/configuration/config';
 import { AssetService } from '../asset/asset.service';
 import { AssetFor, AssetType, User } from '@/entities';
 import { FILTERS } from '@/common/constants/constants';
+import { logAndRethrow } from '@/common/utils/logAndRethrow';
 
 @Injectable()
 export class UserService {
@@ -75,6 +76,7 @@ export class UserService {
 
     if (managerExists && managerExists.deletedAt) {
       assign(managerExists, {
+        id: managerExists.id,
         deletedAt: null,
         deletedById: null,
         createdBy: createdByuserId,
@@ -84,6 +86,7 @@ export class UserService {
         },
       });
       assign(managerExists.user, {
+        id: managerExists.user.id,
         fullName: data.fullName,
         email: data.email,
         authMode: data.authMode,
@@ -138,10 +141,11 @@ export class UserService {
       });
     }
 
-    assign(
-      manager,
+    wrap(manager).assign(
       {
+        id: managerId,
         user: {
+          id: manager.user.id,
           fullName: data.fullName,
           image: asset,
           password: data.password,
@@ -155,7 +159,52 @@ export class UserService {
   }
 
   async createGeneral(createdByuserId: string, data: CreateGeneralDto) {
-    const manager = this.em.create(Staff, {
+    const file = data.photo;
+    const asset = file
+      ? await this.assetService.create({
+          assetFor: AssetFor.USER,
+          assetType: AssetType.IMAGE,
+          file,
+        })
+      : null;
+    const generalExists = await this.em.findOne(
+      Staff,
+      {
+        user: { email: data.email },
+      },
+      {
+        populate: ['user'],
+        filters: { [FILTERS.softDeleted]: false },
+      },
+    );
+    if (generalExists && !generalExists.deletedAt) {
+      throw new EntityAlreadyExistsException('General');
+    }
+
+    if (generalExists && generalExists.deletedAt) {
+      assign(generalExists, {
+        id: generalExists.id,
+        deletedAt: null,
+        deletedById: null,
+        createdBy: createdByuserId,
+        permissions: {
+          action: [PermissionAction.VIEW, PermissionAction.EDIT],
+          recource: PermissionResource.GENERAL,
+        },
+      });
+      assign(generalExists.user, {
+        id: generalExists.user.id,
+        fullName: data.fullName,
+        email: data.email,
+        authMode: data.authMode,
+        password: this.hashPassword(data.password),
+        image: asset,
+      });
+      await this.em.flush();
+      return generalExists;
+    }
+
+    const general = this.em.create(Staff, {
       user: {
         fullName: data.fullName,
         email: data.email,
@@ -169,23 +218,36 @@ export class UserService {
       },
     });
     await this.em.flush();
-    return manager;
+    return general;
   }
 
   async updateGeneral(generalId: string, data: UpdateGeneralDto) {
-    const manager = await this.em.findOne(
+    const general = await this.em.findOne(
       Staff,
       { id: generalId, permissions: { recource: PermissionResource.GENERAL } },
       { populate: ['user'] },
     );
-    if (!manager) {
+    if (!general) {
       throw new EntityNotFoundException('General');
     }
 
+    let asset = general.user.image;
+
+    if (data.photo) {
+      if (asset) await this.assetService.delete(generalId, asset.id);
+      asset = await this.assetService.create({
+        assetFor: AssetFor.USER,
+        assetType: AssetType.IMAGE,
+        file: data.photo,
+      });
+    }
+
     assign(
-      manager,
+      general,
       {
+        id: generalId,
         user: {
+          id: general.user.id,
           fullName: data.fullName,
           password: this.hashPassword(data.password),
         },
@@ -194,7 +256,7 @@ export class UserService {
     );
     await this.em.flush();
 
-    return manager;
+    return general;
   }
 
   async deleteUser(currUserId: string, userId: string) {
