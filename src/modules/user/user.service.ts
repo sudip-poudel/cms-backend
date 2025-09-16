@@ -3,6 +3,7 @@ import { assign, EntityManager, Transactional, wrap } from '@mikro-orm/core';
 import {
   CreateGeneralDto,
   CreateManagerDto,
+  ListGeneralsQueryDto,
   ListManagerQueryDto,
   UpdateGeneralDto,
   UpdateManagerDto,
@@ -20,7 +21,6 @@ import { AppConfig } from '@/configuration/config';
 import { AssetService } from '../asset/asset.service';
 import { AssetFor, AssetType, User } from '@/entities';
 import { FILTERS } from '@/common/constants/constants';
-import { logAndRethrow } from '@/common/utils/logAndRethrow';
 
 @Injectable()
 export class UserService {
@@ -31,7 +31,7 @@ export class UserService {
   ) {}
 
   getManagers(filters: ListManagerQueryDto) {
-    return this.em.find(
+    return this.em.findAndCount(
       Staff,
       {
         user: {
@@ -40,6 +40,25 @@ export class UserService {
             : undefined,
         },
         permissions: { recource: PermissionResource.MANAGER },
+      },
+      {
+        limit: filters.take,
+        offset: (filters.page || 0) * (filters.take || 0),
+        populate: ['user', 'user.image', 'createdBy.fullName'], //linebreak
+      },
+    );
+  }
+
+  getGenerals(filters: ListGeneralsQueryDto) {
+    return this.em.findAndCount(
+      Staff,
+      {
+        user: {
+          fullName: filters.search
+            ? { $ilike: `%${filters.search}%` }
+            : undefined,
+        },
+        permissions: { recource: PermissionResource.GENERAL },
       },
       {
         limit: filters.take,

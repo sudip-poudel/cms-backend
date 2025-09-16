@@ -1,7 +1,10 @@
 import { EnumProperty, NestedDto } from '@/common/decorators';
 import { AssetDto } from '@/common/dto/assset.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
-import { PaginationParamDTO } from '@/common/dto/pagination.dto';
+import {
+  PaginationParamDTO,
+  PaginationResponseDTO,
+} from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { AuthMode, ScopeOfWorkStatus } from '@/entities';
 import { Optional } from '@nestjs/common';
@@ -114,6 +117,40 @@ export class ListManagerResponseDto {
 
   @NestedDto(ListManagerDto, { isArray: true })
   data: ListManagerDto[];
+
+  @NestedDto(PaginationResponseDTO)
+  pagination: PaginationResponseDTO;
+}
+
+class ListGeneralDto {
+  @IsString()
+  id: string;
+
+  @IsString()
+  email: string;
+
+  @IsString()
+  fullName: string;
+
+  @IsDateString()
+  createdAt: string;
+
+  @NestedDto(IdNameDto)
+  createdBy: IdNameDto;
+
+  @NestedDto(AssetDto, { optional: true })
+  image: AssetDto | null;
+}
+
+export class ListGeneralResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(ListGeneralDto, { isArray: true })
+  data: ListGeneralDto[];
+
+  @NestedDto(PaginationResponseDTO)
+  pagination: PaginationResponseDTO;
 }
 
 export class UpdateChecklistSowRequestDto {
@@ -133,6 +170,11 @@ export class UpdateChecklistSowRequestDto {
 }
 
 export class ListManagerQueryDto extends IntersectionType(
+  PaginationParamDTO,
+  SearchParamDTO,
+) {}
+
+export class ListGeneralsQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
 ) {}

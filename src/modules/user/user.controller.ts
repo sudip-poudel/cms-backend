@@ -19,6 +19,7 @@ import { Ctx, StaffRequestContext } from '@/common/decorators/ctx.decorator';
 import {
   CreateGeneralDto,
   CreateManagerDto,
+  ListGeneralResponseDto,
   ListManagerQueryDto,
   ListManagerResponseDto,
   UpdateGeneralDto,
@@ -28,6 +29,7 @@ import { PermissionAction, PermissionResource } from '@/types/permission';
 import { IdDto } from '@/common/dto/idName.dto';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { getPaginationResponse } from '@/common/utils/pagination.util';
 
 ApiTags('User');
 @Controller('user')
@@ -44,7 +46,7 @@ export class UserController {
     @Ctx('staff') _ctx: StaffRequestContext,
     @Query() query: ListManagerQueryDto,
   ): Promise<ListManagerResponseDto> {
-    const managers = await this.userService.getManagers(query);
+    const [managers, total] = await this.userService.getManagers(query);
 
     return {
       message: SUCCESS.EntityFetched('Managers'),
@@ -65,6 +67,46 @@ export class UserController {
           name: manager.createdBy.fullName,
         },
       })),
+
+      pagination: getPaginationResponse(managers, total, query),
+    };
+  }
+
+  /**
+   * List all generals.
+   */
+  @Get('general')
+  @Require({
+    recource: PermissionResource.ADMIN,
+    action: PermissionAction.VIEW,
+  })
+  @ValidateResponse(ListGeneralResponseDto)
+  async getGenerals(
+    @Ctx('staff') _ctx: StaffRequestContext,
+    @Query() query: ListManagerQueryDto,
+  ): Promise<ListGeneralResponseDto> {
+    const [generals, total] = await this.userService.getGenerals(query);
+
+    return {
+      message: SUCCESS.EntityFetched('Managers'),
+      data: generals.map((manager) => ({
+        id: manager.id,
+        fullName: manager.user.fullName,
+        email: manager.user.email,
+        image: manager.user.image
+          ? {
+              id: manager.user.image.id,
+              url: manager.user.image.url,
+              name: manager.user.image.name,
+            }
+          : null,
+        createdAt: manager.createdAt.toISOString(),
+        createdBy: {
+          id: manager.createdBy.id,
+          name: manager.createdBy.fullName,
+        },
+      })),
+      pagination: getPaginationResponse(generals, total, query),
     };
   }
 
@@ -105,7 +147,7 @@ export class UserController {
   })
   @UseInterceptors(FileInterceptor('photo'))
   @ValidateResponse(MessageResponseWithIdDataDto)
-  async update(
+  async updateManager(
     @Ctx('staff') ctx: StaffRequestContext,
     @Param() param: IdDto,
     @Body() body: UpdateManagerDto,
@@ -145,10 +187,7 @@ export class UserController {
   ): Promise<MessageResponseWithIdDataDto> {
     if (photo) data.photo = photo;
 
-    const manager = await this.userService.createGeneral(
-      ctx.data.staffId,
-      data,
-    );
+    const manager = await this.userService.createGeneral(ctx.data.userId, data);
     return {
       message: SUCCESS.EntityCreated('General'),
       data: {
