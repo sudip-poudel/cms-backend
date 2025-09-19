@@ -9,8 +9,8 @@ import {
 } from '@mikro-orm/postgresql';
 import { BaseEntity } from './base.entity';
 import { SOWGroup } from './SOWGroup.entity';
-import { CheckListSows } from './checklistSow.entity';
 import { User } from './user.entity';
+import { Checklist } from './checklist.entity';
 
 @Entity()
 export class ScopeOfWork extends BaseEntity {
@@ -23,14 +23,10 @@ export class ScopeOfWork extends BaseEntity {
   @ManyToOne(() => SOWGroup, { nullable: true })
   sowGroup: Rel<SOWGroup> | null;
 
-  @OneToMany(
-    () => CheckListSows,
-    (checklistSows) => checklistSows.scopeOfWork,
-    {
-      cascade: [Cascade.ALL],
-    },
-  )
-  checkListSows = new Collection<CheckListSows>(this);
+  @OneToMany(() => Checklist, (checklist) => checklist.scopeOfWork, {
+    cascade: [Cascade.PERSIST, Cascade.REMOVE],
+  })
+  checklist = new Collection<Checklist>(this);
 
   @ManyToOne(() => User)
   createdBy: Rel<User>;

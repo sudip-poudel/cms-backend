@@ -179,6 +179,7 @@ export class UserService {
 
   async createGeneral(createdByuserId: string, data: CreateGeneralDto) {
     const file = data.photo;
+
     const asset = file
       ? await this.assetService.create({
           assetFor: AssetFor.USER,
@@ -186,6 +187,7 @@ export class UserService {
           file,
         })
       : null;
+
     const generalExists = await this.em.findOne(
       Staff,
       {
@@ -236,6 +238,7 @@ export class UserService {
         recource: PermissionResource.GENERAL,
       },
     });
+
     await this.em.flush();
     return general;
   }

@@ -1,11 +1,11 @@
-import { EntityManager } from '@mikro-orm/core';
+import { Collection, EntityManager } from '@mikro-orm/core';
 import { Injectable } from '@nestjs/common';
 import { CreateJobRequestDto, ListJobQuery } from './job.dto';
 import { unique } from '@/common/utils/unique';
 import {
   AssetFor,
   AssetType,
-  CheckListSows,
+  Checklist,
   Job,
   ScopeOfWork,
   Site,
@@ -15,6 +15,7 @@ import {
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { UpdateChecklistSowRequestDto } from '../user/dto/user.dto';
 import { AssetService } from '../asset/asset.service';
+import { JobStatus } from '@/entities/types';
 
 @Injectable()
 export class JobService {
@@ -24,7 +25,7 @@ export class JobService {
   ) {}
 
   async create(userId: string, data: CreateJobRequestDto) {
-    const sowIds = unique(data.checklist.sowIds);
+    const sowIds = unique(data.checklists.map((s) => s.sowId));
 
     const sows = await this.em.find(ScopeOfWork, { id: { $in: sowIds } });
 
@@ -50,22 +51,13 @@ export class JobService {
       title: data.title,
       description: data.description,
       site,
+      checklists: data.checklists.map((c) => ({
+        scopeOfWork: this.em.getReference(ScopeOfWork, c.sowId),
+        remarks: c.remarks,
+        attachments: [],
+      })),
       startAt: data.startAt,
       createdBy: this.em.getReference(User, userId),
-      checklist: {
-        name: data.checklist.title,
-        createdBy: this.em.getReference(User, userId),
-        checklistSows: [],
-      },
-    });
-
-    sows.forEach((sow) => {
-      const checklistSow = this.em.create(CheckListSows, {
-        scopeOfWork: sow,
-        attachments: [],
-        checklist: job.checklist,
-      });
-      job.checklist.checklistSows.add(checklistSow);
     });
 
     await this.em.persistAndFlush(job);
@@ -93,13 +85,7 @@ export class JobService {
       Job,
       { id },
       {
-        populate: [
-          'site',
-          'site.belongsTo',
-          'checklist',
-          'checklist.checklistSows',
-          'checklist.checklistSows.scopeOfWork',
-        ],
+        populate: ['site', 'site.belongsTo'],
       },
     );
     if (!job) {
@@ -108,10 +94,20 @@ export class JobService {
     return job;
   }
 
-  async updateChecklistSow(id: string, data: UpdateChecklistSowRequestDto) {
+  async updateChecklist(
+    id: string,
+    staffId: string,
+    data: UpdateChecklistSowRequestDto,
+  ) {
     const checklistSow = await this.em.findOne(
-      CheckListSows,
-      { id },
+      Checklist,
+      {
+        id,
+        job: {
+          assignedTo: this.em.getReference(Staff, staffId),
+          status: JobStatus.IN_PROGRESS,
+        },
+      },
       { populate: ['attachments'] },
     );
     if (!checklistSow) {

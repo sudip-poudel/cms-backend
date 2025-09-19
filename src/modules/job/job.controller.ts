@@ -98,19 +98,16 @@ export class JobController {
               city: job.site.location.city,
             }
           : null,
-        checklist: {
-          id: job.checklist.id,
-          name: job.checklist.name,
-          checklistSows: job.checklist.checklistSows.getItems().map((i) => ({
-            id: i.id,
-            status: i.status,
-            name: i.scopeOfWork.title,
-            description: i.scopeOfWork.description,
-            assets: i.attachments
-              .getItems()
-              .map((a) => ({ id: a.id, url: a.url, name: a.name })),
+        checklists: job.checklists.getItems().map((c) => ({
+          id: c.id,
+          name: c.scopeOfWork.title,
+          status: c.status,
+          attachments: c.attachments.map((a) => ({
+            id: a.id,
+            url: a.url,
+            name: a.name,
           })),
-        },
+        })),
       },
     };
   }
@@ -146,6 +143,7 @@ export class JobController {
   @UseInterceptors(FilesInterceptor('attachments'))
   @ValidateResponse(MessageResponseWithIdDataDto)
   async updateChecklistSow(
+    @Ctx('staff') ctx: StaffRequestContext,
     @Body() body: UpdateChecklistSowRequestDto,
     @Param() param: IdDto,
     @UploadedFiles() files: Express.Multer.File[],
@@ -153,7 +151,7 @@ export class JobController {
     if (files && files.length > 0) {
       body.attachments = files;
     }
-    await this.jobService.updateChecklistSow(param.id, body);
+    await this.jobService.updateChecklist(param.id, ctx.data.staffId, body);
     return {
       message: SUCCESS.EntityUpdated('Checklist Sow'),
       data: { id: param.id },

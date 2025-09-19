@@ -1,6 +1,10 @@
 import {
+  Cascade,
+  Collection,
   Entity,
+  Enum,
   ManyToOne,
+  OneToMany,
   OneToOne,
   Opt,
   Property,
@@ -10,6 +14,8 @@ import { Checklist } from './checklist.entity';
 import { User } from './user.entity';
 import { Site } from './site.entity';
 import { SoftDeletableEntity } from './softDeletable.entity';
+import { JobStatus } from './types/job';
+import { Staff } from './staff.entity';
 
 @Entity()
 export class Job extends SoftDeletableEntity {
@@ -22,8 +28,13 @@ export class Job extends SoftDeletableEntity {
   @Property({ type: Number, default: 0, autoincrement: true })
   jobNumber!: number & Opt;
 
-  @OneToOne(() => Checklist, (c) => c.job)
-  checklist: Checklist;
+  @Enum({ items: () => JobStatus, default: JobStatus.SCHEDULED })
+  status: JobStatus & Opt = JobStatus.SCHEDULED;
+
+  @OneToMany(() => Checklist, (checklist) => checklist.job, {
+    cascade: [Cascade.PERSIST],
+  })
+  checklists = new Collection<Checklist>(this);
 
   @OneToOne(() => Site, (s) => s.job, { owner: true, nullable: true })
   site: Rel<Site> | null;
@@ -33,6 +44,9 @@ export class Job extends SoftDeletableEntity {
 
   @ManyToOne(() => User)
   createdBy!: User;
+
+  @ManyToOne(() => Staff, { nullable: true })
+  assignedTo?: Staff | null;
 
   @Property({ type: 'timestamptz', nullable: true })
   endedAt?: Date | null;

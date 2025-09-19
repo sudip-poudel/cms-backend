@@ -5,7 +5,7 @@ import {
   PaginationResponseDTO,
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
-import { ScopeOfWorkStatus } from '@/entities';
+import { ScopeOfWorkStatus } from '@/entities/types';
 import { Optional } from '@nestjs/common';
 import { IntersectionType } from '@nestjs/swagger';
 import {
@@ -18,14 +18,11 @@ import {
 
 class CreateJobChecklistDto {
   @IsString()
-  title: string;
-
-  @IsString()
   @Optional()
-  description?: string;
+  remarks?: string;
 
-  @IsUUID(undefined, { each: true })
-  sowIds: string[];
+  @IsUUID()
+  sowId: string;
 }
 
 export class CreateJobRequestDto {
@@ -42,8 +39,8 @@ export class CreateJobRequestDto {
   @IsDate()
   startAt: Date;
 
-  @NestedDto(CreateJobChecklistDto)
-  checklist: CreateJobChecklistDto;
+  @NestedDto(CreateJobChecklistDto, { isArray: true })
+  checklists: CreateJobChecklistDto[];
 
   @IsUUID()
   clientId: string;
@@ -91,8 +88,11 @@ export class GetJobChecklistDto {
   @IsString()
   name!: string;
 
-  @NestedDto(GetJobChecklistSowDto, { isArray: true })
-  checklistSows!: GetJobChecklistSowDto[];
+  @EnumProperty(ScopeOfWorkStatus)
+  status!: ScopeOfWorkStatus;
+
+  @NestedDto(AssetDto, { isArray: true })
+  attachments!: AssetDto[];
 }
 
 class GetJobSiteDto {
@@ -129,8 +129,8 @@ export class GetJobDto {
   @NestedDto(GetJobSiteDto, { optional: true })
   site?: GetJobSiteDto | null;
 
-  @NestedDto(GetJobChecklistDto)
-  checklist!: GetJobChecklistDto;
+  @NestedDto(GetJobChecklistDto, { isArray: true })
+  checklists!: GetJobChecklistDto[];
 }
 
 export class GetJobResponseDto {

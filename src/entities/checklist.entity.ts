@@ -1,27 +1,33 @@
 import {
+  Cascade,
   Collection,
   Entity,
+  Enum,
   ManyToOne,
   OneToMany,
-  OneToOne,
+  Opt,
   Property,
 } from '@mikro-orm/postgresql';
-import { User } from './user.entity';
-import { CheckListSows } from './checklistSow.entity';
 import { Job } from './job.entity';
 import { SoftDeletableEntity } from './softDeletable.entity';
+import { ScopeOfWork } from './ScopeOfWork.entity';
+import { Asset } from './asset.entity';
+import { ScopeOfWorkStatus } from './types/checkList';
 
 @Entity()
 export class Checklist extends SoftDeletableEntity {
-  @Property({ type: String })
-  name!: string;
+  @Enum({ items: () => ScopeOfWorkStatus, default: ScopeOfWorkStatus.PENDING })
+  status: ScopeOfWorkStatus & Opt = ScopeOfWorkStatus.PENDING;
 
-  @OneToMany(() => CheckListSows, (checklistSows) => checklistSows.checklist)
-  checklistSows = new Collection<CheckListSows>(this);
+  @Property({ type: String, nullable: true })
+  remarks: string | null;
 
-  @ManyToOne(() => User)
-  createdBy!: User;
+  @ManyToOne(() => ScopeOfWork, { eager: true, deleteRule: 'cascade' })
+  scopeOfWork!: ScopeOfWork;
 
-  @OneToOne(() => Job, (j) => j.checklist, { owner: true })
+  @OneToMany(() => Asset, (asset) => asset.checklistSow, { nullable: true })
+  attachments = new Collection<Asset>(this);
+
+  @ManyToOne(() => Job)
   job: Job;
 }
