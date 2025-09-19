@@ -6,7 +6,8 @@ import {
   PaginationResponseDTO,
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
-import { AuthMode, ScopeOfWorkStatus } from '@/entities';
+import { AuthMode } from '@/entities';
+import { ScopeOfWorkStatus } from '@/entities/types';
 import { Optional } from '@nestjs/common';
 import { ApiProperty, IntersectionType } from '@nestjs/swagger';
 import { IsDateString, IsString, IsUUID } from 'class-validator';
