@@ -261,6 +261,7 @@ export class UserService {
         assetFor: AssetFor.USER,
         assetType: AssetType.IMAGE,
         file: data.photo,
+        userId: general.user.id,
       });
     }
 

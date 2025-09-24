@@ -27,12 +27,10 @@ class CreateSiteLocationDto {
   placeId?: string;
 
   @IsString()
-  @Optional()
-  latitude?: string;
+  latitude: string;
 
   @IsString()
-  @Optional()
-  longitude?: string;
+  longitude: string;
 
   @IsString()
   @Optional()

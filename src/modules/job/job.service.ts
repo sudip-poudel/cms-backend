@@ -174,7 +174,10 @@ export class JobService {
       longitude: job.site.location.longitude,
     };
 
-    const distance = locationDistance(staffLocation, siteLocation);
+    const distance = locationDistance(staffLocation, {
+      latitude: +siteLocation.latitude,
+      longitude: +siteLocation.longitude,
+    });
 
     if (distance > job.site.location.tolorableRadius) {
       throw new GeneralException('You are not within the job location radius');

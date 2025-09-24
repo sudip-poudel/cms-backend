@@ -74,4 +74,6 @@ export class ValidationException implements BaseException {
 
     return formattedError;
   }
+
+  public error = this.message();
 }
