@@ -696,13 +696,13 @@
         },
         "longitude": {
           "name": "longitude",
-          "type": "point",
+          "type": "double precision",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": false,
           "default": "0",
-          "mappedType": "unknown"
+          "mappedType": "double"
         },
         "tolorable_radius": {
           "name": "tolorable_radius",
