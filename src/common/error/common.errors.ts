@@ -33,8 +33,13 @@ export class EntityAlreadyExistsException implements BaseException {
 }
 
 export class GeneralException implements BaseException {
-  constructor(public readonly message: string) {}
-  public readonly statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
+  constructor(
+    public readonly message: string,
+    private code?: number,
+  ) {
+    this.statusCode = this.code || HttpStatus.INTERNAL_SERVER_ERROR;
+  }
+  public readonly statusCode: number;
 }
 
 export class ValidationException implements BaseException {

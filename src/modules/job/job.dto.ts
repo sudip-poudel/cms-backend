@@ -175,3 +175,17 @@ export class ListJobResponseDto {
   @NestedDto(PaginationResponseDTO)
   pagination!: PaginationResponseDTO;
 }
+
+export class StartJobRequestDto {
+  @IsUUID()
+  jobId!: string;
+
+  @IsNumber()
+  latitude!: number;
+
+  @IsNumber()
+  longitude!: number;
+
+  @IsDateString()
+  startedAt!: Date;
+}

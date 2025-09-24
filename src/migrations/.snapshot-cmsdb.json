@@ -686,23 +686,23 @@
         },
         "latitude": {
           "name": "latitude",
-          "type": "varchar(255)",
+          "type": "double precision",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": true,
-          "length": 255,
-          "mappedType": "string"
+          "nullable": false,
+          "default": "0",
+          "mappedType": "double"
         },
         "longitude": {
           "name": "longitude",
-          "type": "varchar(255)",
+          "type": "point",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": true,
-          "length": 255,
-          "mappedType": "string"
+          "nullable": false,
+          "default": "0",
+          "mappedType": "unknown"
         },
         "tolorable_radius": {
           "name": "tolorable_radius",
@@ -842,7 +842,7 @@
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": false,
+          "nullable": true,
           "mappedType": "uuid"
         },
         "belongs_to_id": {
@@ -909,6 +909,7 @@
           "localTableName": "public.site",
           "referencedColumnNames": ["id"],
           "referencedTableName": "public.location",
+          "deleteRule": "cascade",
           "updateRule": "cascade"
         },
         "site_belongs_to_id_foreign": {

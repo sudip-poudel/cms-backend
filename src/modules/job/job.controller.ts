@@ -17,6 +17,7 @@ import {
   GetJobResponseDto,
   ListJobQuery,
   ListJobResponseDto,
+  StartJobRequestDto,
 } from './job.dto';
 import { SUCCESS } from '@/common/constants/successResponse';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
@@ -155,6 +156,23 @@ export class JobController {
     return {
       message: SUCCESS.EntityUpdated('Checklist Sow'),
       data: { id: param.id },
+    };
+  }
+
+  @Post('start')
+  @Require({
+    recource: PermissionResource.GENERAL,
+    action: PermissionAction.EDIT,
+  })
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async startJob(
+    @Ctx('staff') ctx: StaffRequestContext,
+    @Body() body: StartJobRequestDto,
+  ): Promise<MessageResponseWithIdDataDto> {
+    await this.jobService.startJob(ctx.data.staffId, body);
+    return {
+      message: SUCCESS.EntityUpdated('Job Started'),
+      data: { id: body.jobId },
     };
   }
 }

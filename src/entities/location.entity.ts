@@ -22,11 +22,11 @@ export class Location extends SoftDeletableEntity {
   @Property({ type: String, nullable: true })
   placeId?: string;
 
-  @Property({ type: String, nullable: true })
-  latitude?: string;
+  @Property({ type: 'double', default: 0 })
+  latitude: string;
 
-  @Property({ type: String, nullable: true })
-  longitude?: string;
+  @Property({ type: 'double', default: 0 })
+  longitude: string;
 
   @Property({ type: Number, default: 100 })
   tolorableRadius: number & Opt = 100; // in meters

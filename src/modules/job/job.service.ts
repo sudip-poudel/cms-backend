@@ -1,6 +1,10 @@
 import { Collection, EntityManager } from '@mikro-orm/core';
 import { Injectable } from '@nestjs/common';
-import { CreateJobRequestDto, ListJobQuery } from './job.dto';
+import {
+  CreateJobRequestDto,
+  ListJobQuery,
+  StartJobRequestDto,
+} from './job.dto';
 import { unique } from '@/common/utils/unique';
 import {
   AssetFor,
@@ -12,10 +16,15 @@ import {
   Staff,
   User,
 } from '@/entities';
-import { EntityNotFoundException } from '@/common/error/common.errors';
+import {
+  EntityNotFoundException,
+  GeneralException,
+} from '@/common/error/common.errors';
 import { UpdateChecklistSowRequestDto } from '../user/dto/user.dto';
 import { AssetService } from '../asset/asset.service';
-import { JobStatus } from '@/entities/types';
+import { JobStatus, ScopeOfWorkStatus } from '@/entities/types';
+import { dateFilter } from '@/common/utils/dateFilter';
+import { locationDistance } from '@/common/utils/locationDistance';
 
 @Injectable()
 export class JobService {
@@ -85,7 +94,7 @@ export class JobService {
       Job,
       { id },
       {
-        populate: ['site', 'site.belongsTo'],
+        populate: ['site.belongsTo', 'checklists.attachments'],
       },
     );
     if (!job) {
@@ -134,5 +143,82 @@ export class JobService {
 
     await this.em.persistAndFlush(checklistSow);
     return checklistSow;
+  }
+
+  async startJob(staffId: string, data: StartJobRequestDto) {
+    const job = await this.em.findOne(
+      Job,
+      {
+        id: data.jobId,
+        assignedTo: this.em.getReference(Staff, staffId),
+        status: JobStatus.SCHEDULED,
+        startAt: dateFilter(undefined, data.startedAt),
+      },
+      { populate: ['site', 'site.location'] },
+    );
+    if (!job) {
+      throw new EntityNotFoundException('Job');
+    }
+
+    if (!job.site) {
+      throw new EntityNotFoundException('Job Site');
+    }
+
+    const staffLocation = {
+      latitude: data.latitude,
+      longitude: data.longitude,
+    };
+
+    const siteLocation = {
+      latitude: job.site.location.latitude,
+      longitude: job.site.location.longitude,
+    };
+
+    const distance = locationDistance(staffLocation, siteLocation);
+
+    if (distance > job.site.location.tolorableRadius) {
+      throw new GeneralException('You are not within the job location radius');
+    }
+
+    job.status = JobStatus.IN_PROGRESS;
+
+    await this.em.persistAndFlush(job);
+    return job;
+  }
+
+  async completeJob(staffId: string, jobId: string) {
+    const job = await this.em.findOne(
+      Job,
+      {
+        id: jobId,
+        assignedTo: this.em.getReference(Staff, staffId),
+        status: JobStatus.IN_PROGRESS,
+      },
+      {
+        populate: ['checklists'],
+      },
+    );
+
+    if (!job) {
+      throw new EntityNotFoundException('Job');
+    }
+
+    const allChecklistProcessed = job.checklists
+      .getItems()
+      .reduce(
+        (a, curr) =>
+          (a =
+            [ScopeOfWorkStatus.CANCELLED, ScopeOfWorkStatus.COMPLETED].includes(
+              curr.status,
+            ) && a),
+        true,
+      );
+
+    if (!allChecklistProcessed) {
+      throw new GeneralException('Some Checklists not processed');
+    }
+    job.status = JobStatus.COMPLETED;
+
+    await this.em.persistAndFlush(job);
   }
 }

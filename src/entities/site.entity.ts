@@ -1,4 +1,10 @@
-import { Entity, ManyToOne, OneToOne, Property } from '@mikro-orm/postgresql';
+import {
+  Cascade,
+  Entity,
+  ManyToOne,
+  OneToOne,
+  Property,
+} from '@mikro-orm/postgresql';
 import { Location } from './location.entity';
 import { User } from './user.entity';
 import { Staff } from './staff.entity';
@@ -13,7 +19,10 @@ export class Site extends SoftDeletableEntity {
   @Property({ type: String, nullable: true })
   description: string | null;
 
-  @OneToOne(() => Location, (l) => l.site, { owner: true })
+  @OneToOne(() => Location, (l) => l.site, {
+    owner: true,
+    cascade: [Cascade.ALL],
+  })
   location: Location;
 
   @ManyToOne(() => Staff)
