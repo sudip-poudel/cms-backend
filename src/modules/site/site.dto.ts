@@ -7,7 +7,7 @@ import {
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { Optional } from '@nestjs/common';
 import { IntersectionType, PartialType } from '@nestjs/swagger';
-import { IsString, IsUUID } from 'class-validator';
+import { IsNumber, IsString, IsUUID } from 'class-validator';
 
 class CreateSiteLocationDto {
   @IsString()
@@ -26,11 +26,11 @@ class CreateSiteLocationDto {
   @Optional()
   placeId?: string;
 
-  @IsString()
-  latitude: string;
+  @IsNumber()
+  latitude: number;
 
-  @IsString()
-  longitude: string;
+  @IsNumber()
+  longitude: number;
 
   @IsString()
   @Optional()
@@ -108,13 +108,11 @@ class GetSiteLocationDto {
   @Optional()
   placeId?: string;
 
-  @IsString()
-  @Optional()
-  latitude?: string;
+  @IsNumber()
+  latitude: number;
 
-  @IsString()
-  @Optional()
-  longitude?: string;
+  @IsNumber()
+  longitude: number;
 
   @IsString()
   @Optional()
