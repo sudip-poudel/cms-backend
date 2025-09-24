@@ -5,7 +5,11 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppConfig } from './configuration/config';
 import { Logger } from 'pino-nestjs';
 import * as cookieParser from 'cookie-parser';
-import { Logger as NestLogger } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Logger as NestLogger,
+} from '@nestjs/common';
 import * as cors from 'cors';
 import * as multer from 'multer';
 import { ValidationPipe } from '@nestjs/common';
@@ -51,7 +55,14 @@ async function bootstrap() {
       exceptionFactory: (errors) => {
         const validationErrors = new ValidationException(errors);
         NestLogger.error(validationErrors.message(), 'Validation Error');
-        throw new ValidationException(errors);
+
+        throw new HttpException(
+          {
+            statusCode: HttpStatus.NOT_ACCEPTABLE,
+            message: validationErrors.message(),
+          },
+          HttpStatus.NOT_ACCEPTABLE,
+        );
       },
     }),
   );
