@@ -12,6 +12,13 @@ export default async (): Promise<ConfigDto> => {
       redisUrl: process.env.REDIS_URL,
       redisPort: process.env.REDIS_PORT,
     },
+    mailConfig: {
+      host: process.env.SMTP_HOST,
+      port: process.env.SMTP_PORT,
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+      senderMail: process.env.SENDER_EMAIL,
+    },
     bcryptSalt: process.env.BCRYPT_SALT,
     jwtSecret: process.env.JWT_SECRET,
     corsOrigin: JSON.parse(process.env.CORS_ALLOWED_DOMAINS),

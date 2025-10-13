@@ -1,5 +1,5 @@
 import { IsIn, IsNumber, IsOptional, IsString } from 'class-validator';
-import { NestedDto } from '../common/decorators';
+import { FormDataProperty, NestedDto } from '../common/decorators';
 import { Transform } from 'class-transformer';
 
 class ConfigUrlDto {
@@ -34,12 +34,33 @@ class CloudinaryConfig {
   apiSecret: string;
 }
 
+class MailConfigDto {
+  @IsString()
+  host: string;
+
+  @FormDataProperty('number')
+  @IsNumber()
+  port: number;
+
+  @IsString()
+  user: string;
+
+  @IsString()
+  pass: string;
+
+  @IsString()
+  senderMail: string;
+}
+
 export class ConfigDto {
   @IsIn(['dev', 'production', 'test'])
   nodeEnv: 'dev' | 'production' | 'test';
 
   @NestedDto(ConfigUrlDto)
   url: ConfigUrlDto;
+
+  @NestedDto(MailConfigDto)
+  mailConfig: MailConfigDto;
 
   @IsString()
   jwtSecret: string;

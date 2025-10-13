@@ -15,6 +15,8 @@ import { AuthGuard } from './common/guards/auth.guard';
 import { SowModule } from './modules/sow/sow.module';
 import { SiteModule } from './modules/site/site.module';
 import { JobModule } from './modules/job/job.module';
+import { MailerModule } from '@nestjs-modules/mailer';
+import { RedisProvider } from './redis.provider';
 
 @Global()
 @Module({
@@ -67,6 +69,21 @@ import { JobModule } from './modules/job/job.module';
       },
       inject: [ConfigService],
     }),
+    MailerModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService<AppConfig, true>) => ({
+        transport: {
+          host: configService.get('mailConfig.host', { infer: true }),
+          port: configService.get('mailConfig.port', { infer: true }),
+          secure: false,
+          auth: {
+            user: configService.get('mailConfig.user', { infer: true }),
+            pass: configService.get('mailConfig.user', { infer: true }),
+          },
+        },
+      }),
+      inject: [ConfigService],
+    }),
     MikroOrmModule.forRoot(),
     UserModule,
     AuthModule,
@@ -86,6 +103,8 @@ import { JobModule } from './modules/job/job.module';
       useClass: GlobalExceptionFilter,
     },
     AppService,
+    RedisProvider,
   ],
+  exports: [RedisProvider],
 })
 export class AppModule {}
