@@ -1,4 +1,4 @@
-import { Collection, EntityManager } from '@mikro-orm/core';
+import { EntityManager } from '@mikro-orm/core';
 import { Injectable } from '@nestjs/common';
 import {
   CreateJobRequestDto,
@@ -13,7 +13,6 @@ import {
   Job,
   ScopeOfWork,
   Site,
-  Staff,
   User,
 } from '@/entities';
 import {
@@ -25,6 +24,7 @@ import { AssetService } from '../asset/asset.service';
 import { JobStatus, ScopeOfWorkStatus } from '@/entities/types';
 import { dateFilter } from '@/common/utils/dateFilter';
 import { locationDistance } from '@/common/utils/locationDistance';
+import { Customer } from '@/entities/customer.entity';
 
 @Injectable()
 export class JobService {
@@ -42,14 +42,14 @@ export class JobService {
       throw new EntityNotFoundException('Scope of Work');
     }
 
-    const client = await this.em.findOne(Staff, { id: data.clientId });
-    if (!client) {
+    const customer = await this.em.findOne(Customer, { id: data.customerId });
+    if (!customer) {
       throw new EntityNotFoundException('Client');
     }
 
     const site = await this.em.findOne(Site, {
       id: data.siteId,
-      belongsTo: client,
+      customerId: customer.id,
     });
 
     if (!site) {
@@ -81,7 +81,7 @@ export class JobService {
         title: filters.search ? { $like: `%${filters.search}%` } : undefined,
       },
       {
-        populate: ['site', 'site.belongsTo', 'createdBy'],
+        populate: ['site', 'site.customer', 'createdBy'],
         orderBy: { createdAt: 'DESC' },
         limit: filters.take,
         offset: (filters.take || 0) * (filters.page || 0),
@@ -94,7 +94,7 @@ export class JobService {
       Job,
       { id },
       {
-        populate: ['site.belongsTo', 'checklists.attachments'],
+        populate: ['site.customer', 'checklists.attachments'],
       },
     );
     if (!job) {
@@ -113,7 +113,7 @@ export class JobService {
       {
         id,
         job: {
-          assignedTo: this.em.getReference(Staff, staffId),
+          assignedTo: this.em.getReference(User, staffId),
           status: JobStatus.IN_PROGRESS,
         },
       },
@@ -150,7 +150,7 @@ export class JobService {
       Job,
       {
         id: data.jobId,
-        assignedTo: this.em.getReference(Staff, staffId),
+        assignedTo: this.em.getReference(User, staffId),
         status: JobStatus.SCHEDULED,
         startAt: dateFilter(undefined, data.startedAt),
       },
@@ -194,7 +194,7 @@ export class JobService {
       Job,
       {
         id: jobId,
-        assignedTo: this.em.getReference(Staff, staffId),
+        assignedTo: this.em.getReference(User, staffId),
         status: JobStatus.IN_PROGRESS,
       },
       {

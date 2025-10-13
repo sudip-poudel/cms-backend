@@ -1,15 +1,7 @@
-import {
-  Collection,
-  Entity,
-  Enum,
-  OneToMany,
-  OneToOne,
-  Property,
-  Rel,
-} from '@mikro-orm/postgresql';
-import { Staff } from './staff.entity';
+import { Entity, Enum, OneToOne, Property, Rel } from '@mikro-orm/postgresql';
 import { Asset } from './asset.entity';
 import { SoftDeletableEntity } from './softDeletable.entity';
+import { UserRole } from './types/user';
 
 export enum AuthMode {
   PASSWORD = 'password',
@@ -26,16 +18,19 @@ export class User extends SoftDeletableEntity {
 
   @Enum({
     items: () => AuthMode,
-    default: AuthMode.PASSWORD,
+    default: AuthMode.OTP,
     nativeEnumName: 'auth_mode',
   })
   authMode: AuthMode;
 
-  @OneToMany(() => Staff, (s) => s.user)
-  staffs = new Collection<Staff>(this);
-
   @Property({ type: 'string', nullable: true })
   password: string | null;
+
+  @Enum({
+    items: () => UserRole,
+    nativeEnumName: 'user_role',
+  })
+  role: UserRole;
 
   @OneToOne(() => Asset, { nullable: true })
   image: Rel<Asset> | null;

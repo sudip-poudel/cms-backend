@@ -15,7 +15,6 @@ import { User } from './user.entity';
 import { Site } from './site.entity';
 import { SoftDeletableEntity } from './softDeletable.entity';
 import { JobStatus } from './types/job';
-import { Staff } from './staff.entity';
 
 @Entity()
 export class Job extends SoftDeletableEntity {
@@ -36,17 +35,26 @@ export class Job extends SoftDeletableEntity {
   })
   checklists = new Collection<Checklist>(this);
 
-  @OneToOne(() => Site, (s) => s.job, { owner: true, nullable: true })
+  @ManyToOne(() => Site, { nullable: true, joinColumn: 'siteId' })
   site: Rel<Site> | null;
+
+  @Property({ type: String, nullable: true })
+  siteId: string | null;
 
   @Property({ type: 'timestamptz' })
   startAt!: Date;
 
-  @ManyToOne(() => User)
+  @ManyToOne(() => User, { joinColumn: 'createdById' })
   createdBy!: User;
 
-  @ManyToOne(() => Staff, { nullable: true })
-  assignedTo?: Staff | null;
+  @Property({ type: String })
+  createdById!: string & Opt;
+
+  @ManyToOne(() => User, { nullable: true, joinColumn: 'assignedToId' })
+  assignedTo?: User | null;
+
+  @Property({ type: String, nullable: true })
+  assignedToId?: string | null;
 
   @Property({ type: 'timestamptz', nullable: true })
   endedAt?: Date | null;

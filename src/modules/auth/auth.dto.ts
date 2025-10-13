@@ -4,7 +4,7 @@ import {
   PermissionAction,
   PermissionResource,
 } from '@/types/permission';
-import { IsString } from 'class-validator';
+import { IsString, IsUUID } from 'class-validator';
 
 export enum LoginFor {
   ADMIN = 'admin',
@@ -31,9 +31,23 @@ export class LoginUserRequestDto {
   loginFor: LoginFor;
 }
 
+class LoginUserUserDto {
+  @IsUUID()
+  id: string;
+
+  @IsString()
+  fullName: string;
+
+  @IsString()
+  email: string;
+}
+
 export class LoginUserDto {
   @IsString()
   token: string;
+
+  @NestedDto(LoginUserUserDto)
+  user: LoginUserUserDto;
 }
 
 export class LoginUserResponseDto {
@@ -44,13 +58,13 @@ export class LoginUserResponseDto {
   data: LoginUserDto;
 }
 
-class GetMeStaffDto {
-  @IsString()
-  id: string;
-
-  @NestedDto(PermissionDTO, { isArray: true })
-  permissions: Permission[];
-}
+// class GetMeStaffDto {
+//   @IsString()
+//   id: string;
+//
+//   @NestedDto(PermissionDTO, { isArray: true })
+//   permissions: Permission[];
+// }
 
 class GetMeDto {
   @IsString()
@@ -61,9 +75,6 @@ class GetMeDto {
 
   @IsString()
   email: string;
-
-  @NestedDto(GetMeStaffDto, { isArray: true })
-  staff: GetMeStaffDto[];
 }
 
 export class GetMeResponseDto {
@@ -72,4 +83,12 @@ export class GetMeResponseDto {
 
   @NestedDto(GetMeDto)
   data: GetMeDto;
+}
+
+export class VerrifyOtpDto {
+  @IsString()
+  otp: string;
+
+  @IsString()
+  email: string;
 }

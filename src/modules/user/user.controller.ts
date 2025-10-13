@@ -15,7 +15,11 @@ import { Require } from '@/common/decorators/requiredRole.decorator';
 import { ValidateResponse } from '@/common/decorators';
 import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
 import { SUCCESS } from '@/common/constants/successResponse';
-import { Ctx, StaffRequestContext } from '@/common/decorators/ctx.decorator';
+import {
+  Ctx,
+  CustomerRequestContext,
+  UserRequestContext,
+} from '@/common/decorators/ctx.decorator';
 import {
   CreateGeneralDto,
   CreateManagerDto,
@@ -37,13 +41,10 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Get('managers')
-  @Require({
-    recource: PermissionResource.ADMIN,
-    action: PermissionAction.VIEW,
-  })
+  @Require('admin', 'staff')
   @ValidateResponse(ListManagerResponseDto)
   async getManagers(
-    @Ctx('staff') _ctx: StaffRequestContext,
+    @Ctx('user') _ctx: UserRequestContext,
     @Query() query: ListManagerQueryDto,
   ): Promise<ListManagerResponseDto> {
     const [managers, total] = await this.userService.getManagers(query);
@@ -52,13 +53,13 @@ export class UserController {
       message: SUCCESS.EntityFetched('Managers'),
       data: managers.map((manager) => ({
         id: manager.id,
-        fullName: manager.user.fullName,
-        email: manager.user.email,
-        image: manager.user.image
+        fullName: manager.fullName,
+        email: manager.email,
+        image: manager.image
           ? {
-              id: manager.user.image.id,
-              url: manager.user.image.url,
-              name: manager.user.image.name,
+              id: manager.image.id,
+              url: manager.image.url,
+              name: manager.image.name,
             }
           : null,
         createdAt: manager.createdAt.toISOString(),
@@ -76,13 +77,10 @@ export class UserController {
    * List all generals.
    */
   @Get('general')
-  @Require({
-    recource: PermissionResource.ADMIN,
-    action: PermissionAction.VIEW,
-  })
+  @Require('admin')
   @ValidateResponse(ListGeneralResponseDto)
   async getGenerals(
-    @Ctx('staff') _ctx: StaffRequestContext,
+    @Ctx('user') _ctx: UserRequestContext,
     @Query() query: ListManagerQueryDto,
   ): Promise<ListGeneralResponseDto> {
     const [generals, total] = await this.userService.getGenerals(query);
@@ -91,20 +89,16 @@ export class UserController {
       message: SUCCESS.EntityFetched('Managers'),
       data: generals.map((manager) => ({
         id: manager.id,
-        fullName: manager.user.fullName,
-        email: manager.user.email,
-        image: manager.user.image
+        fullName: manager.fullName,
+        email: manager.email,
+        image: manager.image
           ? {
-              id: manager.user.image.id,
-              url: manager.user.image.url,
-              name: manager.user.image.name,
+              id: manager.image.id,
+              url: manager.image.url,
+              name: manager.image.name,
             }
           : null,
         createdAt: manager.createdAt.toISOString(),
-        createdBy: {
-          id: manager.createdBy.id,
-          name: manager.createdBy.fullName,
-        },
       })),
       pagination: getPaginationResponse(generals, total, query),
     };
@@ -114,16 +108,13 @@ export class UserController {
    * Create a new manager user.
    */
   @Post('createManager')
-  @Require({
-    recource: PermissionResource.ADMIN,
-    action: PermissionAction.EDIT,
-  })
+  @Require('admin')
   @ApiConsumes('multipart/form-data')
   @ApiConsumes('application/json')
   @UseInterceptors(FileInterceptor('photo'))
   @ValidateResponse(MessageResponseWithIdDataDto)
   async createManager(
-    @Ctx('staff') ctx: StaffRequestContext,
+    @Ctx('user') ctx: UserRequestContext,
     @Body() body: CreateManagerDto,
     @UploadedFile() photo: Express.Multer.File,
   ): Promise<MessageResponseWithIdDataDto> {
@@ -141,14 +132,11 @@ export class UserController {
    * Update a manager .
    */
   @Patch('manager/:id')
-  @Require({
-    recource: PermissionResource.ADMIN,
-    action: PermissionAction.EDIT,
-  })
+  @Require('admin')
   @UseInterceptors(FileInterceptor('photo'))
   @ValidateResponse(MessageResponseWithIdDataDto)
   async updateManager(
-    @Ctx('staff') ctx: StaffRequestContext,
+    @Ctx('user') ctx: UserRequestContext,
     @Param() param: IdDto,
     @Body() body: UpdateManagerDto,
     @UploadedFile() photo?: Express.Multer.File,
@@ -173,15 +161,12 @@ export class UserController {
    * Create a new general user.
    */
   @Post('createGeneral')
-  @Require({
-    recource: PermissionResource.ADMIN,
-    action: PermissionAction.EDIT,
-  })
+  @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
   @UseInterceptors(FileInterceptor('photo'))
   @ApiConsumes('multipart/form-data', 'application/json')
   async createGeneral(
-    @Ctx('staff') ctx: StaffRequestContext,
+    @Ctx('user') ctx: UserRequestContext,
     @Body() data: CreateGeneralDto,
     @UploadedFile() photo?: Express.Multer.File,
   ): Promise<MessageResponseWithIdDataDto> {
@@ -200,10 +185,7 @@ export class UserController {
    * Update a general user.
    */
   @Patch('general/:id')
-  @Require({
-    recource: PermissionResource.ADMIN,
-    action: PermissionAction.EDIT,
-  })
+  @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async updateGeneral(
     @Param() param: IdDto,
@@ -223,13 +205,10 @@ export class UserController {
    * Delete a manager user.
    */
   @Delete('/:id')
-  @Require({
-    recource: PermissionResource.ADMIN,
-    action: PermissionAction.EDIT,
-  })
+  @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async deleteUser(
-    @Ctx('staff') ctx: StaffRequestContext,
+    @Ctx('user') ctx: UserRequestContext,
     @Param() param: IdDto,
   ): Promise<MessageResponseWithIdDataDto> {
     await this.userService.deleteUser(ctx.data.userId, param.id);

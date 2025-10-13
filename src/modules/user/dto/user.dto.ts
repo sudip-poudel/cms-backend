@@ -1,4 +1,4 @@
-import { EnumProperty, NestedDto } from '@/common/decorators';
+import { EnumProperty, FormDataProperty, NestedDto } from '@/common/decorators';
 import { AssetDto } from '@/common/dto/assset.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
@@ -21,10 +21,7 @@ export class CreateManagerDto {
   fullName: string;
 
   @IsString()
-  password: string;
-
-  @EnumProperty(AuthMode)
-  authMode: AuthMode;
+  customerId: string;
 
   @ApiProperty({
     type: 'string',
@@ -49,7 +46,8 @@ export class UpdateManagerDto {
     required: false,
   })
   @Optional()
-  photo?: Express.Multer.File;
+  @FormDataProperty('any', true)
+  photo?: Express.Multer.File | null;
 }
 
 export class CreateGeneralDto {
@@ -81,7 +79,7 @@ export class UpdateGeneralDto {
 
   @IsString()
   @Optional()
-  password: string;
+  email: string;
 
   @ApiProperty({
     type: 'string',
@@ -136,8 +134,8 @@ class ListGeneralDto {
   @IsDateString()
   createdAt: string;
 
-  @NestedDto(IdNameDto)
-  createdBy: IdNameDto;
+  // @NestedDto(IdNameDto)
+  // createdBy: IdNameDto;
 
   @NestedDto(AssetDto, { optional: true })
   image: AssetDto | null;
@@ -173,7 +171,11 @@ export class UpdateChecklistSowRequestDto {
 export class ListManagerQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
-) {}
+) {
+  @IsUUID()
+  @Optional()
+  customerId?: string;
+}
 
 export class ListGeneralsQueryDto extends IntersectionType(
   PaginationParamDTO,

@@ -1,8 +1,9 @@
 import { Migration } from '@mikro-orm/migrations';
 
-export class Migration20250924163141_newmigration extends Migration {
+export class Migration20251013135700_new_setup extends Migration {
   override async up(): Promise<void> {
     this.addSql(`create type "auth_mode" as enum ('password', 'otp');`);
+    this.addSql(`create type "user_role" as enum ('admin', 'staff');`);
     this.addSql(
       `create type "asset_type" as enum ('image', 'video', 'document', 'other');`,
     );
@@ -12,7 +13,7 @@ export class Migration20250924163141_newmigration extends Migration {
     );
 
     this.addSql(
-      `create table "user" ("id" uuid not null default gen_random_uuid(), "created_at" timestamptz not null, "updated_at" timestamptz not null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "full_name" text not null, "email" text not null, "auth_mode" "auth_mode" not null default 'password', "password" varchar(255) null, "image_id" uuid null, constraint "user_pkey" primary key ("id"));`,
+      `create table "user" ("id" uuid not null default gen_random_uuid(), "created_at" timestamptz not null, "updated_at" timestamptz not null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "full_name" text not null, "email" text not null, "auth_mode" "auth_mode" not null default 'otp', "password" varchar(255) null, "role" "user_role" not null, "image_id" uuid null, constraint "user_pkey" primary key ("id"));`,
     );
     this.addSql(
       `create index "user_deleted_at_index" on "user" ("deleted_at");`,
@@ -22,19 +23,6 @@ export class Migration20250924163141_newmigration extends Migration {
     );
     this.addSql(
       `alter table "user" add constraint "user_image_id_unique" unique ("image_id");`,
-    );
-
-    this.addSql(
-      `create table "staff" ("id" uuid not null default gen_random_uuid(), "created_at" timestamptz not null, "updated_at" timestamptz not null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "created_by_id" uuid not null, "ended_by_id" uuid null, "ended_at" timestamptz null, "user_id" uuid not null, "permissions" jsonb not null, constraint "staff_pkey" primary key ("id"));`,
-    );
-    this.addSql(
-      `create index "staff_deleted_at_index" on "staff" ("deleted_at");`,
-    );
-    this.addSql(
-      `alter table "staff" add constraint "staff_ended_by_id_unique" unique ("ended_by_id");`,
-    );
-    this.addSql(
-      `alter table "staff" add constraint "staff_user_id_unique" unique ("user_id");`,
     );
 
     this.addSql(
@@ -49,7 +37,14 @@ export class Migration20250924163141_newmigration extends Migration {
     );
 
     this.addSql(
-      `create table "site" ("id" uuid not null default gen_random_uuid(), "created_at" timestamptz not null, "updated_at" timestamptz not null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "title" varchar(255) not null, "description" varchar(255) null, "location_id" uuid null, "belongs_to_id" uuid not null, "created_by_id" uuid not null, constraint "site_pkey" primary key ("id"));`,
+      `create table "customer" ("id" uuid not null default gen_random_uuid(), "created_at" timestamptz not null, "updated_at" timestamptz not null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "name" varchar(255) not null, "email" varchar(255) null, "created_by_id" uuid not null, constraint "customer_pkey" primary key ("id"));`,
+    );
+    this.addSql(
+      `create index "customer_deleted_at_index" on "customer" ("deleted_at");`,
+    );
+
+    this.addSql(
+      `create table "site" ("id" uuid not null default gen_random_uuid(), "created_at" timestamptz not null, "updated_at" timestamptz not null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "title" varchar(255) not null, "description" varchar(255) null, "location_id" uuid null, "customerId" uuid not null, "customer_id" varchar(255) not null, "created_by_id" uuid not null, constraint "site_pkey" primary key ("id"));`,
     );
     this.addSql(
       `create index "site_deleted_at_index" on "site" ("deleted_at");`,
@@ -59,12 +54,9 @@ export class Migration20250924163141_newmigration extends Migration {
     );
 
     this.addSql(
-      `create table "job" ("id" uuid not null default gen_random_uuid(), "created_at" timestamptz not null, "updated_at" timestamptz not null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "title" varchar(255) not null, "description" varchar(255) null, "job_number" serial, "status" text check ("status" in ('scheduled', 'In Progress', 'Completed', 'Cancelled')) not null default 'scheduled', "site_id" uuid null, "start_at" timestamptz not null, "created_by_id" uuid not null, "assigned_to_id" uuid null, "ended_at" timestamptz null, "ended_by_id" uuid null, constraint "job_pkey" primary key ("id"));`,
+      `create table "job" ("id" uuid not null default gen_random_uuid(), "created_at" timestamptz not null, "updated_at" timestamptz not null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "title" varchar(255) not null, "description" varchar(255) null, "job_number" serial, "status" text check ("status" in ('scheduled', 'In Progress', 'Completed', 'Cancelled')) not null default 'scheduled', "siteId" uuid null, "site_id" varchar(255) null, "start_at" timestamptz not null, "createdById" uuid not null, "created_by_id" varchar(255) not null, "assignedToId" uuid null, "assigned_to_id" varchar(255) null, "ended_at" timestamptz null, "ended_by_id" uuid null, constraint "job_pkey" primary key ("id"));`,
     );
     this.addSql(`create index "job_deleted_at_index" on "job" ("deleted_at");`);
-    this.addSql(
-      `alter table "job" add constraint "job_site_id_unique" unique ("site_id");`,
-    );
 
     this.addSql(
       `create table "checklist" ("id" uuid not null default gen_random_uuid(), "created_at" timestamptz not null, "updated_at" timestamptz not null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "status" text check ("status" in ('Pending', 'Ongoing', 'Completed', 'Cancelled')) not null default 'Pending', "remarks" varchar(255) null, "scope_of_work_id" uuid not null, "job_id" uuid not null, constraint "checklist_pkey" primary key ("id"));`,
@@ -81,23 +73,23 @@ export class Migration20250924163141_newmigration extends Migration {
     );
 
     this.addSql(
+      `create table "customer_user" ("id" uuid not null default gen_random_uuid(), "created_at" timestamptz not null, "updated_at" timestamptz not null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "full_name" varchar(255) not null, "email" varchar(255) not null, "ended_by_id" uuid null, "ended_at" timestamptz null, "customerId" uuid not null, "customer_id" varchar(255) not null, "createdById" uuid not null, "created_by_id" varchar(255) not null, "image_id" uuid null, constraint "customer_user_pkey" primary key ("id"));`,
+    );
+    this.addSql(
+      `create index "customer_user_deleted_at_index" on "customer_user" ("deleted_at");`,
+    );
+    this.addSql(
+      `alter table "customer_user" add constraint "customer_user_ended_by_id_unique" unique ("ended_by_id");`,
+    );
+    this.addSql(
+      `alter table "customer_user" add constraint "customer_user_image_id_unique" unique ("image_id");`,
+    );
+
+    this.addSql(
       `alter table "user" add constraint "user_deleted_by_id_foreign" foreign key ("deleted_by_id") references "user" ("id") on update cascade on delete set null;`,
     );
     this.addSql(
       `alter table "user" add constraint "user_image_id_foreign" foreign key ("image_id") references "asset" ("id") on update cascade on delete set null;`,
-    );
-
-    this.addSql(
-      `alter table "staff" add constraint "staff_deleted_by_id_foreign" foreign key ("deleted_by_id") references "user" ("id") on update cascade on delete set null;`,
-    );
-    this.addSql(
-      `alter table "staff" add constraint "staff_created_by_id_foreign" foreign key ("created_by_id") references "user" ("id") on update cascade;`,
-    );
-    this.addSql(
-      `alter table "staff" add constraint "staff_ended_by_id_foreign" foreign key ("ended_by_id") references "user" ("id") on update cascade on delete set null;`,
-    );
-    this.addSql(
-      `alter table "staff" add constraint "staff_user_id_foreign" foreign key ("user_id") references "user" ("id") on update cascade;`,
     );
 
     this.addSql(
@@ -112,13 +104,20 @@ export class Migration20250924163141_newmigration extends Migration {
     );
 
     this.addSql(
+      `alter table "customer" add constraint "customer_deleted_by_id_foreign" foreign key ("deleted_by_id") references "user" ("id") on update cascade on delete set null;`,
+    );
+    this.addSql(
+      `alter table "customer" add constraint "customer_created_by_id_foreign" foreign key ("created_by_id") references "user" ("id") on update cascade;`,
+    );
+
+    this.addSql(
       `alter table "site" add constraint "site_deleted_by_id_foreign" foreign key ("deleted_by_id") references "user" ("id") on update cascade on delete set null;`,
     );
     this.addSql(
       `alter table "site" add constraint "site_location_id_foreign" foreign key ("location_id") references "location" ("id") on update cascade on delete cascade;`,
     );
     this.addSql(
-      `alter table "site" add constraint "site_belongs_to_id_foreign" foreign key ("belongs_to_id") references "staff" ("id") on update cascade;`,
+      `alter table "site" add constraint "site_customerId_foreign" foreign key ("customerId") references "customer" ("id") on update cascade;`,
     );
     this.addSql(
       `alter table "site" add constraint "site_created_by_id_foreign" foreign key ("created_by_id") references "user" ("id") on update cascade;`,
@@ -128,13 +127,13 @@ export class Migration20250924163141_newmigration extends Migration {
       `alter table "job" add constraint "job_deleted_by_id_foreign" foreign key ("deleted_by_id") references "user" ("id") on update cascade on delete set null;`,
     );
     this.addSql(
-      `alter table "job" add constraint "job_site_id_foreign" foreign key ("site_id") references "site" ("id") on update cascade on delete set null;`,
+      `alter table "job" add constraint "job_siteId_foreign" foreign key ("siteId") references "site" ("id") on update cascade on delete set null;`,
     );
     this.addSql(
-      `alter table "job" add constraint "job_created_by_id_foreign" foreign key ("created_by_id") references "user" ("id") on update cascade;`,
+      `alter table "job" add constraint "job_createdById_foreign" foreign key ("createdById") references "user" ("id") on update cascade;`,
     );
     this.addSql(
-      `alter table "job" add constraint "job_assigned_to_id_foreign" foreign key ("assigned_to_id") references "staff" ("id") on update cascade on delete set null;`,
+      `alter table "job" add constraint "job_assignedToId_foreign" foreign key ("assignedToId") references "user" ("id") on update cascade on delete set null;`,
     );
     this.addSql(
       `alter table "job" add constraint "job_ended_by_id_foreign" foreign key ("ended_by_id") references "user" ("id") on update cascade on delete set null;`,
@@ -159,6 +158,22 @@ export class Migration20250924163141_newmigration extends Migration {
     this.addSql(
       `alter table "asset" add constraint "asset_checklist_sow_id_foreign" foreign key ("checklist_sow_id") references "checklist" ("id") on update cascade on delete set null;`,
     );
+
+    this.addSql(
+      `alter table "customer_user" add constraint "customer_user_deleted_by_id_foreign" foreign key ("deleted_by_id") references "user" ("id") on update cascade on delete set null;`,
+    );
+    this.addSql(
+      `alter table "customer_user" add constraint "customer_user_ended_by_id_foreign" foreign key ("ended_by_id") references "user" ("id") on update cascade on delete set null;`,
+    );
+    this.addSql(
+      `alter table "customer_user" add constraint "customer_user_customerId_foreign" foreign key ("customerId") references "customer" ("id") on update cascade;`,
+    );
+    this.addSql(
+      `alter table "customer_user" add constraint "customer_user_createdById_foreign" foreign key ("createdById") references "user" ("id") on update cascade;`,
+    );
+    this.addSql(
+      `alter table "customer_user" add constraint "customer_user_image_id_foreign" foreign key ("image_id") references "asset" ("id") on update cascade on delete set null;`,
+    );
   }
 
   override async down(): Promise<void> {
@@ -171,25 +186,19 @@ export class Migration20250924163141_newmigration extends Migration {
     );
 
     this.addSql(
-      `alter table "staff" drop constraint "staff_deleted_by_id_foreign";`,
-    );
-
-    this.addSql(
-      `alter table "staff" drop constraint "staff_created_by_id_foreign";`,
-    );
-
-    this.addSql(
-      `alter table "staff" drop constraint "staff_ended_by_id_foreign";`,
-    );
-
-    this.addSql(`alter table "staff" drop constraint "staff_user_id_foreign";`);
-
-    this.addSql(
       `alter table "scope_of_work" drop constraint "scope_of_work_created_by_id_foreign";`,
     );
 
     this.addSql(
       `alter table "location" drop constraint "location_deleted_by_id_foreign";`,
+    );
+
+    this.addSql(
+      `alter table "customer" drop constraint "customer_deleted_by_id_foreign";`,
+    );
+
+    this.addSql(
+      `alter table "customer" drop constraint "customer_created_by_id_foreign";`,
     );
 
     this.addSql(
@@ -204,8 +213,10 @@ export class Migration20250924163141_newmigration extends Migration {
       `alter table "job" drop constraint "job_deleted_by_id_foreign";`,
     );
 
+    this.addSql(`alter table "job" drop constraint "job_createdById_foreign";`);
+
     this.addSql(
-      `alter table "job" drop constraint "job_created_by_id_foreign";`,
+      `alter table "job" drop constraint "job_assignedToId_foreign";`,
     );
 
     this.addSql(`alter table "job" drop constraint "job_ended_by_id_foreign";`);
@@ -221,11 +232,15 @@ export class Migration20250924163141_newmigration extends Migration {
     this.addSql(`alter table "asset" drop constraint "asset_user_id_foreign";`);
 
     this.addSql(
-      `alter table "site" drop constraint "site_belongs_to_id_foreign";`,
+      `alter table "customer_user" drop constraint "customer_user_deleted_by_id_foreign";`,
     );
 
     this.addSql(
-      `alter table "job" drop constraint "job_assigned_to_id_foreign";`,
+      `alter table "customer_user" drop constraint "customer_user_ended_by_id_foreign";`,
+    );
+
+    this.addSql(
+      `alter table "customer_user" drop constraint "customer_user_createdById_foreign";`,
     );
 
     this.addSql(
@@ -236,7 +251,15 @@ export class Migration20250924163141_newmigration extends Migration {
       `alter table "site" drop constraint "site_location_id_foreign";`,
     );
 
-    this.addSql(`alter table "job" drop constraint "job_site_id_foreign";`);
+    this.addSql(
+      `alter table "site" drop constraint "site_customerId_foreign";`,
+    );
+
+    this.addSql(
+      `alter table "customer_user" drop constraint "customer_user_customerId_foreign";`,
+    );
+
+    this.addSql(`alter table "job" drop constraint "job_siteId_foreign";`);
 
     this.addSql(
       `alter table "checklist" drop constraint "checklist_job_id_foreign";`,
@@ -248,15 +271,19 @@ export class Migration20250924163141_newmigration extends Migration {
 
     this.addSql(`alter table "user" drop constraint "user_image_id_foreign";`);
 
+    this.addSql(
+      `alter table "customer_user" drop constraint "customer_user_image_id_foreign";`,
+    );
+
     this.addSql(`drop table if exists "sowgroup" cascade;`);
 
     this.addSql(`drop table if exists "user" cascade;`);
 
-    this.addSql(`drop table if exists "staff" cascade;`);
-
     this.addSql(`drop table if exists "scope_of_work" cascade;`);
 
     this.addSql(`drop table if exists "location" cascade;`);
+
+    this.addSql(`drop table if exists "customer" cascade;`);
 
     this.addSql(`drop table if exists "site" cascade;`);
 
@@ -266,7 +293,10 @@ export class Migration20250924163141_newmigration extends Migration {
 
     this.addSql(`drop table if exists "asset" cascade;`);
 
+    this.addSql(`drop table if exists "customer_user" cascade;`);
+
     this.addSql(`drop type "auth_mode";`);
+    this.addSql(`drop type "user_role";`);
     this.addSql(`drop type "asset_type";`);
     this.addSql(`drop type "asset_for";`);
   }

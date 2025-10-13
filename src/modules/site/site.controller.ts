@@ -2,7 +2,7 @@ import { Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
 import { SiteService } from './site.service';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import { PermissionAction, PermissionResource } from '@/types/permission';
-import { Ctx, StaffRequestContext } from '@/common/decorators/ctx.decorator';
+import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 import {
   CreateSiteRequestDto,
   GetSiteResponseDto,
@@ -20,10 +20,7 @@ export class SiteController {
   constructor(private readonly siteService: SiteService) {}
 
   @Get('')
-  @Require({
-    recource: PermissionResource.MANAGER,
-    action: PermissionAction.VIEW,
-  })
+  @Require('admin')
   @ValidateResponse(ListSiteResponseDto)
   async sites(@Query() query: ListSiteQueryDto): Promise<ListSiteResponseDto> {
     const [data, total] = await this.siteService.findMany(query);
@@ -40,9 +37,7 @@ export class SiteController {
           state: site.location.state,
           lineOne: site.location.lineOne,
         },
-        client: site.belongsTo
-          ? { id: site.belongsTo.id, name: site.belongsTo.user.fullName }
-          : null,
+        customer: { id: site.customer.id, name: site.customer.name },
         createdBy: site.createdBy
           ? { id: site.createdBy.id, name: site.createdBy.fullName }
           : null,
@@ -52,10 +47,7 @@ export class SiteController {
   }
 
   @Get('/:id')
-  @Require({
-    recource: PermissionResource.MANAGER,
-    action: PermissionAction.VIEW,
-  })
+  @Require('admin')
   @ValidateResponse(GetSiteResponseDto)
   async site(@Query('id') id: string): Promise<GetSiteResponseDto> {
     const site = await this.siteService.findOne(id);
@@ -64,12 +56,10 @@ export class SiteController {
       message: SUCCESS.EntityFetched('Site'),
       data: {
         id: site.id,
-        client: site.belongsTo
-          ? {
-              id: site.belongsTo.id,
-              name: site.belongsTo.user.fullName,
-            }
-          : null,
+        customer: {
+          id: site.customer.id,
+          name: site.customer.name,
+        },
         description: site.description,
         location: {
           id: site.location.id,
@@ -91,13 +81,10 @@ export class SiteController {
   }
 
   @Post('')
-  @Require({
-    recource: PermissionResource.ADMIN,
-    action: PermissionAction.EDIT,
-  })
+  @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async create(
-    @Ctx('staff') ctx: StaffRequestContext,
+    @Ctx('user') ctx: UserRequestContext,
     @Body() body: CreateSiteRequestDto,
   ): Promise<MessageResponseWithIdDataDto> {
     const site = await this.siteService.create(ctx.data.userId, body);
@@ -111,10 +98,7 @@ export class SiteController {
   }
 
   @Patch('/:id')
-  @Require({
-    recource: PermissionResource.ADMIN,
-    action: PermissionAction.EDIT,
-  })
+  @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async update(
     @Query('id') id: string,

@@ -19,7 +19,9 @@ export type Permission = {
   action: PermissionAction[];
 };
 
-export type RequiredPermission = {
-  recource: PermissionResource;
-  action: PermissionAction;
-};
+// export type RequiredPermission = {
+//   recource: PermissionResource;
+//   action: PermissionAction;
+// };
+
+export type RequiredPermission = 'admin' | 'customer' | 'staff';

@@ -42,7 +42,7 @@ export class CreateSiteRequestDto {
   title: string;
 
   @IsUUID()
-  clientId: string;
+  customerId: string;
 
   @IsString()
   @Optional()
@@ -133,7 +133,7 @@ class ListSiteDto {
   location: ListSiteLocationDto;
 
   @NestedDto(IdNameDto, { optional: true })
-  client: IdNameDto | null;
+  customer: IdNameDto;
 
   @NestedDto(IdNameDto, { optional: true })
   createdBy: IdNameDto | null;
@@ -164,7 +164,7 @@ class GetSiteDto {
   location: GetSiteLocationDto;
 
   @NestedDto(IdNameDto, { optional: true })
-  client: IdNameDto | null;
+  customer: IdNameDto;
 
   @NestedDto(IdNameDto, { optional: true })
   createdBy: IdNameDto | null;

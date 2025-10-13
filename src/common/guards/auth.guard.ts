@@ -46,10 +46,8 @@ export class AuthGuard implements CanActivate {
     }
 
     if (requiredPermissions) {
-      const userPermissions =
-        'permissions' in ctx.data ? ctx.data.permissions : [];
       const permissionAllowed = checkUserPermission(
-        userPermissions,
+        ctx.data,
         requiredPermissions,
       );
 

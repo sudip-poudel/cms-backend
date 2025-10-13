@@ -18,4 +18,8 @@ export class SUCCESS {
   static LoginSuccessful() {
     return `Login successful`;
   }
+
+  static OtpSent() {
+    return `OTP sent successfully`;
+  }
 }

@@ -43,7 +43,7 @@ export class CreateJobRequestDto {
   checklists: CreateJobChecklistDto[];
 
   @IsUUID()
-  clientId: string;
+  customerId: string;
 }
 
 export class ListJobQuery extends IntersectionType(

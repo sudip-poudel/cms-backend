@@ -4,35 +4,23 @@ import {
   GetMeResponseDto,
   LoginUserRequestDto,
   LoginUserResponseDto,
+  VerrifyOtpDto,
 } from './auth.dto';
 import { attachTokenResponse } from '@/common/utils/attachToken';
 import { Response } from 'express';
 import { IsPublic, ValidateResponse } from '@/common/decorators';
 import { SUCCESS } from '@/common/constants/successResponse';
-import { Ctx, UserRequstContext } from '@/common/decorators/ctx.decorator';
+import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 import { Require } from '@/common/decorators/requiredRole.decorator';
-import { PermissionAction, PermissionResource } from '@/types/permission';
+import { MessageResponseDto } from '@/common/dto/response.dto';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Get('me')
-  @Require(
-    {
-      recource: PermissionResource.MANAGER,
-      action: PermissionAction.VIEW,
-    },
-    {
-      recource: PermissionResource.ADMIN,
-      action: PermissionAction.VIEW,
-    },
-    {
-      recource: PermissionResource.GENERAL,
-      action: PermissionAction.VIEW,
-    },
-  )
-  async getMe(@Ctx('user') ctx: UserRequstContext): Promise<GetMeResponseDto> {
+  @Require('admin', 'staff')
+  async getMe(@Ctx('user') ctx: UserRequestContext): Promise<GetMeResponseDto> {
     const user = await this.authService.getMe(ctx.data.userId);
 
     return {
@@ -41,28 +29,40 @@ export class AuthController {
         id: user.id,
         fullName: user.fullName,
         email: user.email,
-        staff: user.staffs.map((s) => ({
-          id: s.id,
-          permissions: s.permissions,
-        })),
       },
     };
   }
 
   @Post('login')
   @IsPublic()
+  @ValidateResponse(MessageResponseDto)
+  async login(@Body() data: LoginUserRequestDto): Promise<MessageResponseDto> {
+    await this.authService.login(data);
+
+    return {
+      message: SUCCESS.OtpSent(),
+    };
+  }
+
+  @Post('verify-otp')
+  @IsPublic()
   @ValidateResponse(LoginUserResponseDto)
-  async login(
-    @Body() data: LoginUserRequestDto,
+  async verifyOtp(
+    @Body() data: VerrifyOtpDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<LoginUserResponseDto> {
-    const login = await this.authService.login(data);
-    attachTokenResponse(res, login.token);
+    const { token, user } = await this.authService.verifyOtp(data);
+    attachTokenResponse(res, token);
 
     return {
       message: SUCCESS.LoginSuccessful(),
       data: {
-        token: login.token,
+        token,
+        user: {
+          id: user.id,
+          fullName: user.fullName,
+          email: user.email,
+        },
       },
     };
   }

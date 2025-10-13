@@ -13,57 +13,50 @@ import {
   EntityNotFoundException,
   GeneralException,
 } from '@/common/error/common.errors';
-import { Staff } from '@/entities/staff.entity';
-import * as bcrypt from 'bcrypt';
-import { PermissionAction, PermissionResource } from '@/types/permission';
-import { ConfigService } from '@nestjs/config';
-import { AppConfig } from '@/configuration/config';
 import { AssetService } from '../asset/asset.service';
 import { AssetFor, AssetType, User } from '@/entities';
 import { FILTERS } from '@/common/constants/constants';
+import { CustomerUser } from '@/entities/customerUser.entity';
+import { UserRole } from '@/entities/types/user';
+import { Customer } from '@/entities/customer.entity';
 
 @Injectable()
 export class UserService {
   constructor(
     private em: EntityManager,
     private readonly assetService: AssetService,
-    private configService: ConfigService<AppConfig, true>,
   ) {}
 
   getManagers(filters: ListManagerQueryDto) {
     return this.em.findAndCount(
-      Staff,
+      CustomerUser,
       {
-        user: {
-          fullName: filters.search
-            ? { $ilike: `%${filters.search}%` }
-            : undefined,
-        },
-        permissions: { recource: PermissionResource.MANAGER },
+        customerId: filters.customerId,
+        fullName: filters.search
+          ? { $ilike: `%${filters.search}%` }
+          : undefined,
       },
       {
         limit: filters.take,
         offset: (filters.page || 0) * (filters.take || 0),
-        populate: ['user', 'user.image', 'createdBy.fullName'], //linebreak
+        populate: ['customer', 'image', 'createdBy'],
       },
     );
   }
 
   getGenerals(filters: ListGeneralsQueryDto) {
     return this.em.findAndCount(
-      Staff,
+      User,
       {
-        user: {
-          fullName: filters.search
-            ? { $ilike: `%${filters.search}%` }
-            : undefined,
-        },
-        permissions: { recource: PermissionResource.GENERAL },
+        role: UserRole.STAFF,
+        fullName: filters.search
+          ? { $ilike: `%${filters.search}%` }
+          : undefined,
       },
       {
         limit: filters.take,
         offset: (filters.page || 0) * (filters.take || 0),
-        populate: ['user', 'user.image', 'createdBy.fullName'], //linebreak
+        populate: ['image'],
       },
     );
   }
@@ -80,12 +73,12 @@ export class UserService {
       : null;
 
     const managerExists = await this.em.findOne(
-      Staff,
+      CustomerUser,
       {
-        user: { email: data.email },
+        email: data.email,
+        customerId: data.customerId,
       },
       {
-        populate: ['user'],
         filters: { [FILTERS.softDeleted]: false },
       },
     );
@@ -99,36 +92,17 @@ export class UserService {
         deletedAt: null,
         deletedById: null,
         createdBy: createdByuserId,
-        permissions: {
-          action: [PermissionAction.VIEW, PermissionAction.EDIT],
-          recource: PermissionResource.MANAGER,
-        },
-      });
-      assign(managerExists.user, {
-        id: managerExists.user.id,
-        fullName: data.fullName,
-        email: data.email,
-        authMode: data.authMode,
-        password: this.hashPassword(data.password),
-        image: asset,
       });
       await this.em.flush();
       return managerExists;
     }
 
-    const manager = this.em.create(Staff, {
-      user: {
-        fullName: data.fullName,
-        email: data.email,
-        authMode: data.authMode,
-        password: this.hashPassword(data.password),
-        image: asset,
-      },
+    const manager = this.em.create(CustomerUser, {
+      fullName: data.fullName,
+      email: data.email,
+      customer: this.em.getReference(Customer, data.customerId),
+      image: asset,
       createdBy: createdByuserId,
-      permissions: {
-        action: [PermissionAction.VIEW, PermissionAction.EDIT],
-        recource: PermissionResource.MANAGER,
-      },
     });
     await this.em.flush();
     return manager;
@@ -141,34 +115,36 @@ export class UserService {
     data: UpdateManagerDto,
   ) {
     const manager = await this.em.findOne(
-      Staff,
-      { id: managerId, permissions: { recource: PermissionResource.MANAGER } },
-      { populate: ['user', 'user.image'] },
+      CustomerUser,
+      { id: managerId },
+      { populate: ['image'] },
     );
     if (!manager) {
       throw new EntityNotFoundException('Manager');
     }
 
-    let asset = manager.user.image;
+    let asset = manager.image;
 
+    //TODO: fix image deletion using null data
     if (data.photo) {
-      if (asset) await this.assetService.delete(userId, asset.id);
-      asset = await this.assetService.create({
-        assetFor: AssetFor.USER,
-        assetType: AssetType.IMAGE,
-        file: data.photo,
-      });
+      if (asset) {
+        await this.assetService.delete(userId, asset.id);
+        manager.image = null;
+      }
+      if (data.photo !== null) {
+        asset = await this.assetService.create({
+          assetFor: AssetFor.USER,
+          assetType: AssetType.IMAGE,
+          file: data.photo,
+        });
+      }
     }
 
     wrap(manager).assign(
       {
         id: managerId,
-        user: {
-          id: manager.user.id,
-          fullName: data.fullName,
-          image: asset,
-          password: data.password,
-        },
+        fullName: data.fullName,
+        image: asset,
       },
       { ignoreUndefined: true },
     );
@@ -177,7 +153,7 @@ export class UserService {
     return manager;
   }
 
-  async createGeneral(createdByuserId: string, data: CreateGeneralDto) {
+  async createGeneral(_createdByuserId: string, data: CreateGeneralDto) {
     const file = data.photo;
 
     const asset = file
@@ -189,12 +165,12 @@ export class UserService {
       : null;
 
     const generalExists = await this.em.findOne(
-      Staff,
+      User,
       {
-        user: { email: data.email },
+        email: data.email,
       },
       {
-        populate: ['user'],
+        populate: ['image'],
         filters: { [FILTERS.softDeleted]: false },
       },
     );
@@ -207,36 +183,18 @@ export class UserService {
         id: generalExists.id,
         deletedAt: null,
         deletedById: null,
-        createdBy: createdByuserId,
-        permissions: {
-          action: [PermissionAction.VIEW, PermissionAction.EDIT],
-          recource: PermissionResource.GENERAL,
-        },
-      });
-      assign(generalExists.user, {
-        id: generalExists.user.id,
-        fullName: data.fullName,
-        email: data.email,
-        authMode: data.authMode,
-        password: this.hashPassword(data.password),
         image: asset,
       });
       await this.em.flush();
       return generalExists;
     }
 
-    const general = this.em.create(Staff, {
-      user: {
-        fullName: data.fullName,
-        email: data.email,
-        authMode: data.authMode,
-        password: this.hashPassword(data.password),
-      },
-      createdBy: createdByuserId,
-      permissions: {
-        action: [PermissionAction.VIEW, PermissionAction.EDIT],
-        recource: PermissionResource.GENERAL,
-      },
+    const general = this.em.create(User, {
+      role: UserRole.STAFF,
+      fullName: data.fullName,
+      email: data.email,
+      image: asset,
+      authMode: data.authMode,
     });
 
     await this.em.flush();
@@ -245,15 +203,15 @@ export class UserService {
 
   async updateGeneral(generalId: string, data: UpdateGeneralDto) {
     const general = await this.em.findOne(
-      Staff,
-      { id: generalId, permissions: { recource: PermissionResource.GENERAL } },
-      { populate: ['user'] },
+      User,
+      { id: generalId, role: UserRole.STAFF },
+      { populate: ['image'] },
     );
     if (!general) {
       throw new EntityNotFoundException('General');
     }
 
-    let asset = general.user.image;
+    let asset = general.image;
 
     if (data.photo) {
       if (asset) await this.assetService.delete(generalId, asset.id);
@@ -261,7 +219,7 @@ export class UserService {
         assetFor: AssetFor.USER,
         assetType: AssetType.IMAGE,
         file: data.photo,
-        userId: general.user.id,
+        userId: general.id,
       });
     }
 
@@ -269,11 +227,8 @@ export class UserService {
       general,
       {
         id: generalId,
-        user: {
-          id: general.user.id,
-          fullName: data.fullName,
-          password: this.hashPassword(data.password),
-        },
+        fullName: data.fullName,
+        email: data.email,
       },
       { ignoreUndefined: true },
     );
@@ -287,38 +242,18 @@ export class UserService {
       throw new GeneralException('You cannot delete yourself');
     }
 
-    const user = await this.em.findOne(User, {
+    const staff = await this.em.findOne(User, {
       id: userId,
+      role: UserRole.STAFF,
     });
 
-    const staffs = await this.em.find(Staff, {
-      user: {
-        id: userId,
-      },
-    });
-
-    if (!user) {
+    if (!staff) {
       throw new EntityNotFoundException('User');
     }
 
-    if (staffs.length) {
-      for (const staff of staffs) {
-        if (staff.deletedAt) continue;
-        staff.deletedAt = new Date();
-        staff.deletedBy = this.em.getReference(User, currUserId);
-      }
-    }
+    staff.deletedAt = new Date();
+    staff.deletedBy = this.em.getReference(User, currUserId);
 
-    user.deletedAt = new Date();
-    user.deletedBy = this.em.getReference(User, currUserId);
-
-    return await this.em.flush();
-  }
-
-  private hashPassword(password: string): string {
-    return bcrypt.hashSync(
-      password,
-      this.configService.get('bcryptSalt', { infer: true }),
-    );
+    return await this.em.persistAndFlush(staff);
   }
 }

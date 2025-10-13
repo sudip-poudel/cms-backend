@@ -12,6 +12,8 @@ export const REQUIRED_PERMISSION = '___required_permission___';
 
 export const AUTH_HEADER = 'cmstoken';
 
+export const REDIS_KEY = '__redis__';
+
 export const FILTERS = {
   softDeleted: 'softDelete',
 };

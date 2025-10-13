@@ -5,10 +5,10 @@ import {
   ListSiteQueryDto,
   UpdateSiteRequestDto,
 } from './site.dto';
-import { Location, Site, Staff, User } from '@/entities';
-import { PermissionResource } from '@/types/permission';
+import { Location, Site, User } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { Transaction } from '@/common/decorators/transaction.decorator';
+import { Customer } from '@/entities/customer.entity';
 
 @Injectable()
 export class SiteService {
@@ -16,16 +16,16 @@ export class SiteService {
 
   @Transaction()
   async create(userId: string, data: CreateSiteRequestDto) {
-    const client = await this.em.findOne(Staff, {
-      permissions: { recource: PermissionResource.MANAGER },
+    const customer = await this.em.findOne(Customer, {
+      id: data.customerId,
     });
 
-    if (!client) {
+    if (!customer) {
       throw new EntityNotFoundException('Client');
     }
 
     const site = this.em.create(Site, {
-      belongsTo: client,
+      customer,
       createdBy: this.em.getReference(User, userId),
       title: data.title,
       location: this.em.create(Location, data.location),
@@ -43,7 +43,7 @@ export class SiteService {
         id,
       },
       {
-        populate: ['location'],
+        populate: ['location', 'customer'],
       },
     );
     if (!site) {
@@ -60,7 +60,7 @@ export class SiteService {
         title: filters.search ? { $ilike: `%${filters.search}%` } : undefined,
       },
       {
-        populate: ['location', 'belongsTo.user', 'createdBy'],
+        populate: ['location', 'customer', 'createdBy'],
         limit: filters.take,
         offset: (filters.page || 0) * (filters.take || 0),
       },

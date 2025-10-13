@@ -1,20 +1,22 @@
 import { EntityManager } from '@mikro-orm/postgresql';
-import { Injectable } from '@nestjs/common';
-import { LoginUserRequestDto } from './auth.dto';
+import { Inject, Injectable } from '@nestjs/common';
+import { LoginUserRequestDto, VerrifyOtpDto } from './auth.dto';
 import { User } from '@/entities';
-import * as bcrypt from 'bcrypt';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { AppConfig } from '@/configuration/config';
 import { ConfigService } from '@nestjs/config';
-import { signPayload, StaffPayload } from '@/common/utils/jwt';
-import { UserRole } from '@/types/common';
-import { Staff } from '@/entities/staff.entity';
+import { signPayload, UserPayload } from '@/common/utils/jwt';
+import { REDIS_KEY } from '@/common/constants/constants';
+import Redis from 'ioredis';
+import { MailerService } from '@nestjs-modules/mailer';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly em: EntityManager,
     private readonly configService: ConfigService<AppConfig, true>,
+    private readonly mailerService: MailerService,
+    @Inject(REDIS_KEY) private readonly redis: Redis,
   ) {}
 
   async login(data: LoginUserRequestDto) {
@@ -22,50 +24,72 @@ export class AuthService {
       email: data.email,
     });
 
-    //FIXME: Add OTP login support
     if (!user || !user.password) {
       throw new EntityNotFoundException('User');
     }
 
-    const secret = this.configService.get('jwtSecret', { infer: true });
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-    const staff = await this.em.findOne(Staff, {
-      user: { id: user.id },
+    await this.redis.setex(`OTP_${data.email}`, 300, otp); // OTP valid for 5 minutes
+
+    void this.mailerService.sendMail({
+      to: data.email,
+      subject: 'OTP Code for CMS',
+      text: `Your OTP code is ${otp}. It is valid for 5 minutes.`,
     });
 
-    if (!staff) {
-      throw new EntityNotFoundException('Staff');
-    }
-
-    if (!bcrypt.compareSync(data.password, user.password)) {
-      throw new EntityNotFoundException(data.loginFor);
-    }
-
-    const token = signPayload<StaffPayload>(
-      {
-        type: UserRole.STAFF,
-        userId: user.id,
-        staffId: staff.id,
-        permissions: staff.permissions,
-      },
-      secret,
-      '15d',
-    );
-    return {
-      token,
-      user,
-    };
+    return true;
   }
 
   async getMe(userId: string) {
     const user = await this.em.findOne(
       User,
       { id: userId },
-      { populate: ['staffs'] },
+      { populate: ['image'] },
     );
     if (!user) {
       throw new EntityNotFoundException('User');
     }
     return user;
+  }
+
+  async verifyOtp(data: VerrifyOtpDto) {
+    const user = await this.em.findOne(
+      User,
+      { id: data.email },
+      {
+        populate: ['image'],
+      },
+    );
+    if (!user) {
+      throw new EntityNotFoundException('User');
+    }
+
+    const env = this.configService.get('nodeEnv', { infer: true });
+
+    const otp =
+      env !== 'production'
+        ? '888888'
+        : await this.redis.get(`OTP_${data.email}`);
+
+    if (otp !== data.otp) {
+      throw new EntityNotFoundException('OTP');
+    }
+
+    const secret = this.configService.get('jwtSecret', { infer: true });
+
+    const token = signPayload<UserPayload>(
+      {
+        type: user.role,
+        userId: user.id,
+      },
+      secret,
+      '15d',
+    );
+
+    return {
+      token,
+      user,
+    };
   }
 }

@@ -11,7 +11,6 @@ import {
 } from '@nestjs/common';
 import { JobService } from './job.service';
 import { Require } from '@/common/decorators/requiredRole.decorator';
-import { PermissionAction, PermissionResource } from '@/types/permission';
 import {
   CreateJobRequestDto,
   GetJobResponseDto,
@@ -24,7 +23,7 @@ import { getPaginationResponse } from '@/common/utils/pagination.util';
 import { IdDto } from '@/common/dto/idName.dto';
 import { ValidateResponse } from '@/common/decorators';
 import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
-import { Ctx, StaffRequestContext } from '@/common/decorators/ctx.decorator';
+import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 import { UpdateChecklistSowRequestDto } from '../user/dto/user.dto';
 import { FilesInterceptor } from '@nestjs/platform-express';
 
@@ -33,16 +32,7 @@ export class JobController {
   constructor(private readonly jobService: JobService) {}
 
   @Get('')
-  @Require(
-    {
-      recource: PermissionResource.GENERAL,
-      action: PermissionAction.VIEW,
-    },
-    {
-      recource: PermissionResource.MANAGER,
-      action: PermissionAction.VIEW,
-    },
-  )
+  @Require('admin')
   @ValidateResponse(ListJobResponseDto)
   async jobs(@Query() query: ListJobQuery): Promise<ListJobResponseDto> {
     const [jobs, total] = await this.jobService.findMany(query);
@@ -69,16 +59,7 @@ export class JobController {
   }
 
   @Get(':id')
-  @Require(
-    {
-      recource: PermissionResource.GENERAL,
-      action: PermissionAction.VIEW,
-    },
-    {
-      recource: PermissionResource.MANAGER,
-      action: PermissionAction.VIEW,
-    },
-  )
+  @Require('admin')
   @ValidateResponse(GetJobResponseDto)
   async job(@Param() param: IdDto): Promise<GetJobResponseDto> {
     const job = await this.jobService.findOne(param.id);
@@ -114,13 +95,10 @@ export class JobController {
   }
 
   @Post('')
-  @Require({
-    recource: PermissionResource.ADMIN,
-    action: PermissionAction.EDIT,
-  })
+  @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async createJob(
-    @Ctx('staff') ctx: StaffRequestContext,
+    @Ctx('user') ctx: UserRequestContext,
     @Body() body: CreateJobRequestDto,
   ): Promise<MessageResponseWithIdDataDto> {
     const job = await this.jobService.create(ctx.data.userId, body);
@@ -131,20 +109,11 @@ export class JobController {
   }
 
   @Patch('checklistSow/:id')
-  @Require(
-    {
-      recource: PermissionResource.ADMIN,
-      action: PermissionAction.EDIT,
-    },
-    {
-      recource: PermissionResource.GENERAL,
-      action: PermissionAction.EDIT,
-    },
-  )
+  @Require('admin')
   @UseInterceptors(FilesInterceptor('attachments'))
   @ValidateResponse(MessageResponseWithIdDataDto)
   async updateChecklistSow(
-    @Ctx('staff') ctx: StaffRequestContext,
+    @Ctx('user') ctx: UserRequestContext,
     @Body() body: UpdateChecklistSowRequestDto,
     @Param() param: IdDto,
     @UploadedFiles() files: Express.Multer.File[],
@@ -152,7 +121,7 @@ export class JobController {
     if (files && files.length > 0) {
       body.attachments = files;
     }
-    await this.jobService.updateChecklist(param.id, ctx.data.staffId, body);
+    await this.jobService.updateChecklist(param.id, ctx.data.userId, body);
     return {
       message: SUCCESS.EntityUpdated('Checklist Sow'),
       data: { id: param.id },
@@ -160,16 +129,13 @@ export class JobController {
   }
 
   @Post('start')
-  @Require({
-    recource: PermissionResource.GENERAL,
-    action: PermissionAction.EDIT,
-  })
+  @Require('staff')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async startJob(
-    @Ctx('staff') ctx: StaffRequestContext,
+    @Ctx('user') ctx: UserRequestContext,
     @Body() body: StartJobRequestDto,
   ): Promise<MessageResponseWithIdDataDto> {
-    await this.jobService.startJob(ctx.data.staffId, body);
+    await this.jobService.startJob(ctx.data.userId, body);
     return {
       message: SUCCESS.EntityUpdated('Job Started'),
       data: { id: body.jobId },

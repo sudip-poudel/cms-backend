@@ -8,7 +8,6 @@ import {
   Query,
 } from '@nestjs/common';
 import { Require } from '@/common/decorators/requiredRole.decorator';
-import { PermissionAction, PermissionResource } from '@/types/permission';
 import { ValidateResponse } from '@/common/decorators';
 import {
   CreateScopeOfWorkRequestDto,
@@ -22,17 +21,14 @@ import { SowService } from '../services/sow.service';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
 import { IdDto } from '@/common/dto/idName.dto';
 import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
-import { Ctx, StaffRequestContext } from '@/common/decorators/ctx.decorator';
+import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 
 @Controller('sow')
 export class SowController {
   constructor(private readonly sowService: SowService) {}
 
   @Get('')
-  @Require({
-    recource: PermissionResource.MANAGER,
-    action: PermissionAction.VIEW,
-  })
+  @Require('admin')
   @ValidateResponse(ListSOWResponseDto)
   async sows(@Query() query: ListSOWQueryDto): Promise<ListSOWResponseDto> {
     const [data, total] = await this.sowService.findMany({ page: 0, take: 10 });
@@ -52,10 +48,7 @@ export class SowController {
   }
 
   @Get('/:id')
-  @Require({
-    recource: PermissionResource.MANAGER,
-    action: PermissionAction.VIEW,
-  })
+  @Require('admin')
   @ValidateResponse(GetSOWResponseDto)
   async sow(@Param() param: IdDto): Promise<GetSOWResponseDto> {
     const sow = await this.sowService.findOne(param.id);
@@ -75,13 +68,10 @@ export class SowController {
   }
 
   @Post('')
-  @Require({
-    recource: PermissionResource.ADMIN,
-    action: PermissionAction.EDIT,
-  })
+  @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async create(
-    @Ctx('staff') ctx: StaffRequestContext,
+    @Ctx('user') ctx: UserRequestContext,
     @Body() body: CreateScopeOfWorkRequestDto,
   ): Promise<MessageResponseWithIdDataDto> {
     const sow = await this.sowService.create(ctx.data.userId, body);
@@ -95,10 +85,7 @@ export class SowController {
   }
 
   @Patch('/:id')
-  @Require({
-    recource: PermissionResource.MANAGER,
-    action: PermissionAction.VIEW,
-  })
+  @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async update(
     @Param() param: IdDto,

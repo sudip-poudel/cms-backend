@@ -1,5 +1,4 @@
-import { UserRole } from '@/types/common';
-import { Permission } from '@/types/permission';
+import { UserRole } from '@/entities/types/user';
 import { sign, SignOptions, verify } from 'jsonwebtoken';
 
 export function signPayload<T extends AuthPayload>(
@@ -25,20 +24,18 @@ export function decodePayload<T>(
   }
 }
 
-export type StaffPayload = {
+export type CustomerPayload = {
   iat?: number;
   exp?: number;
   userId: string;
-  staffId: string;
-  type: UserRole.STAFF;
-  permissions: Permission[];
+  customerId: string;
 };
 
 export type UserPayload = {
   iat?: number;
   exp?: number;
   userId: string;
-  type: UserRole.USER;
+  type: UserRole;
 };
 
-export type AuthPayload = StaffPayload | UserPayload;
+export type AuthPayload = CustomerPayload | UserPayload;

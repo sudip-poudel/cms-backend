@@ -1,7 +1,6 @@
 import { AppConfig } from '@/configuration/config';
 import { AuthMode, User } from '@/entities';
-import { Staff } from '@/entities/staff.entity';
-import { PermissionAction, PermissionResource } from '@/types/permission';
+import { UserRole } from '@/entities/types/user';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -24,21 +23,11 @@ export const ensureAdminSeed = async (
     const newUser = em.create(User, {
       fullName: 'Admin',
       email: adminEmail,
+      role: UserRole.ADMIN,
       authMode: AuthMode.PASSWORD,
       password: hashPassword(adminPassword),
     });
     await em.persistAndFlush(newUser);
-    const newAdmin = em.create(Staff, {
-      createdBy: newUser.id,
-      permissions: [
-        {
-          recource: PermissionResource.ADMIN,
-          action: [PermissionAction.VIEW, PermissionAction.EDIT],
-        },
-      ],
-      user: newUser,
-    });
-    await em.persistAndFlush(newAdmin);
     return;
   }
   Logger.log('Admin user already exists, skipping seed.');

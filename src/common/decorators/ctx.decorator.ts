@@ -1,10 +1,10 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import { RequestContext } from '../requestContext';
-import { AuthPayload, StaffPayload, UserPayload } from '../utils/jwt';
+import { AuthPayload, CustomerPayload, UserPayload } from '../utils/jwt';
 import { NotAuthorizedException } from '../error/common.errors';
 
 export const Ctx = createParamDecorator(
-  (type: 'user' | 'staff' | undefined, ctx: ExecutionContext) => {
+  (type: 'user' | 'customer' | undefined, ctx: ExecutionContext) => {
     const requestContext = new RequestContext<AuthPayload>(ctx);
 
     if (type && !requestContext.data) {
@@ -14,5 +14,5 @@ export const Ctx = createParamDecorator(
   },
 );
 
-export type UserRequstContext = RequestContext<UserPayload>;
-export type StaffRequestContext = RequestContext<StaffPayload>;
+export type UserRequestContext = RequestContext<UserPayload>;
+export type CustomerRequestContext = RequestContext<CustomerPayload>;
