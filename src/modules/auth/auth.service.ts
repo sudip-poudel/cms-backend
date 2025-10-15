@@ -56,7 +56,7 @@ export class AuthService {
   async verifyOtp(data: VerrifyOtpDto) {
     const user = await this.em.findOne(
       User,
-      { id: data.email },
+      { email: data.email },
       {
         populate: ['image'],
       },
