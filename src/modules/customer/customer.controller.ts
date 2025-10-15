@@ -1,0 +1,119 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { CustomerService } from './customer.service';
+import {
+  ListCustomersQueryDto,
+  ListCustomerResponseDto,
+  CreateCustomerRequestDto,
+  GetCustomerResponseDto,
+  UpdateCustomerRequestDto,
+} from './customer.dto';
+import { ValidateResponse } from '@/common/decorators';
+import { SUCCESS } from '@/common/constants/successResponse';
+import { getPaginationResponse } from '@/common/utils/pagination.util';
+import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
+import {
+  MessageResponseDto,
+  MessageResponseWithIdDataDto,
+} from '@/common/dto/response.dto';
+import { IdDto } from '@/common/dto/idName.dto';
+import { Require } from '@/common/decorators/requiredRole.decorator';
+
+@Controller('customer')
+export class CustomerController {
+  constructor(private readonly customerService: CustomerService) {}
+
+  @Get('')
+  @Require('admin')
+  @ValidateResponse(ListCustomerResponseDto)
+  async customers(
+    @Query() query: ListCustomersQueryDto,
+  ): Promise<ListCustomerResponseDto> {
+    const [customers, total] = await this.customerService.findMany(query);
+
+    return {
+      message: SUCCESS.EntityFetched('Customer'),
+
+      data: customers.map((c) => ({
+        id: c.id,
+        name: c.name,
+        email: c.email,
+      })),
+      pagination: getPaginationResponse(customers, total, query),
+    };
+  }
+
+  @Post('')
+  @Require('admin')
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async create(
+    @Ctx('user') ctx: UserRequestContext,
+    @Body() body: CreateCustomerRequestDto,
+  ): Promise<MessageResponseWithIdDataDto> {
+    const customer = await this.customerService.create(ctx.data.userId, body);
+
+    return {
+      message: SUCCESS.EntityCreated('Customer'),
+      data: {
+        id: customer.id,
+      },
+    };
+  }
+
+  @Get(':id')
+  @Require('admin')
+  @ValidateResponse(GetCustomerResponseDto)
+  async customer(@Param() param: IdDto): Promise<GetCustomerResponseDto> {
+    const customer = await this.customerService.findOne(param.id);
+
+    return {
+      message: SUCCESS.EntityFetched('Customer'),
+      data: {
+        id: customer.id,
+        name: customer.name,
+        email: customer.email,
+        sites: customer.sites.map((s) => ({
+          id: s.id,
+          address: s.location.lineOne,
+          name: s.title,
+        })),
+      },
+    };
+  }
+
+  @Patch(':id')
+  @Require('admin')
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async update(
+    @Param() param: IdDto,
+    data: UpdateCustomerRequestDto,
+  ): Promise<MessageResponseWithIdDataDto> {
+    const customer = await this.customerService.update(param.id, data);
+
+    return {
+      message: SUCCESS.EntityUpdated('Customer'),
+      data: {
+        id: customer.id,
+      },
+    };
+  }
+
+  @Delete(':id')
+  @Require('admin')
+  @ValidateResponse(MessageResponseDto)
+  async delete(@Param() param: IdDto): Promise<MessageResponseDto> {
+    await this.customerService.remove(param.id);
+
+    return {
+      message: SUCCESS.EntityDeleted('Customer'),
+    };
+  }
+}

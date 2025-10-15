@@ -6,3 +6,4 @@ export * from './ScopeOfWork.entity';
 export * from './job.entity';
 export * from './location.entity';
 export * from './site.entity';
+export * from './customer.entity';

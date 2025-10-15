@@ -1,9 +1,6 @@
 import { EnumProperty, NestedDto } from '@/common/decorators';
-import {
-  Permission,
-  PermissionAction,
-  PermissionResource,
-} from '@/types/permission';
+import { AssetDto } from '@/common/dto/assset.dto';
+import { PermissionAction, PermissionResource } from '@/types/permission';
 import { IsString, IsUUID } from 'class-validator';
 
 export enum LoginFor {
@@ -23,9 +20,6 @@ export class PermissionDTO {
 export class LoginUserRequestDto {
   @IsString()
   email: string;
-
-  @IsString()
-  password: string;
 
   @EnumProperty(LoginFor)
   loginFor: LoginFor;
@@ -75,6 +69,9 @@ class GetMeDto {
 
   @IsString()
   email: string;
+
+  @NestedDto(AssetDto, { optional: true })
+  image: AssetDto | null;
 }
 
 export class GetMeResponseDto {

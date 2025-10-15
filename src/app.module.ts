@@ -17,6 +17,7 @@ import { SiteModule } from './modules/site/site.module';
 import { JobModule } from './modules/job/job.module';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { RedisProvider } from './redis.provider';
+import { CustomerModule } from './modules/customer/customer.module';
 
 @Global()
 @Module({
@@ -91,6 +92,7 @@ import { RedisProvider } from './redis.provider';
     SowModule,
     SiteModule,
     JobModule,
+    CustomerModule,
   ],
   controllers: [AppController],
   providers: [

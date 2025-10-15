@@ -29,6 +29,13 @@ export class AuthController {
         id: user.id,
         fullName: user.fullName,
         email: user.email,
+        image: user.image
+          ? {
+              id: user.image.id,
+              url: user.image.url,
+              name: user.image.name,
+            }
+          : null,
       },
     };
   }
