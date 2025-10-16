@@ -49,7 +49,7 @@ export class JobService {
 
     const site = await this.em.findOne(Site, {
       id: data.siteId,
-      customerId: customer.id,
+      customer,
     });
 
     if (!site) {

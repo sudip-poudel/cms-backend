@@ -49,7 +49,11 @@ export class SowService {
   }
 
   async findOne(id: string) {
-    const sow = await this.em.findOne(ScopeOfWork, { id });
+    const sow = await this.em.findOne(
+      ScopeOfWork,
+      { id },
+      { populate: ['sowGroup'] },
+    );
     if (!sow) {
       throw new EntityNotFoundException('Scope of Work');
     }

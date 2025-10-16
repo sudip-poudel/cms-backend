@@ -52,13 +52,16 @@ export class SowGroupController {
 
   @Post('')
   @Require('admin', 'staff')
-  @ValidateResponse(MessageResponseDto)
+  @ValidateResponse(MessageResponseWithIdDataDto)
   async create(
     @Body() body: CreateScopeOfWorkGroupRequestDto,
-  ): Promise<MessageResponseDto> {
-    await this.sowGroupService.create(body);
+  ): Promise<MessageResponseWithIdDataDto> {
+    const sowGroup = await this.sowGroupService.create(body);
     return {
       message: SUCCESS.EntityCreated('Sow Group'),
+      data: {
+        id: sowGroup.id,
+      },
     };
   }
 

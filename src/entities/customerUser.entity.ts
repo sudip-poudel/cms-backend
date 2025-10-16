@@ -1,11 +1,4 @@
-import {
-  Entity,
-  ManyToOne,
-  OneToOne,
-  Opt,
-  Property,
-  Rel,
-} from '@mikro-orm/core';
+import { Entity, ManyToOne, OneToOne, Property, Rel } from '@mikro-orm/core';
 import { SoftDeletableEntity } from './softDeletable.entity';
 import { Customer } from './customer.entity';
 import { Asset } from './asset.entity';
@@ -28,14 +21,8 @@ export class CustomerUser extends SoftDeletableEntity {
   @ManyToOne(() => Customer, { joinColumn: 'customerId' })
   customer: Rel<Customer>;
 
-  @Property({ type: String })
-  customerId!: string & Opt;
-
   @ManyToOne(() => User, { joinColumn: 'createdById' })
   createdBy!: Rel<User>;
-
-  @Property({ type: String })
-  createdById!: string & Opt;
 
   @OneToOne(() => Asset, { nullable: true })
   image: Rel<Asset> | null;

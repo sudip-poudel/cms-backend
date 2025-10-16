@@ -840,16 +840,6 @@
           "nullable": false,
           "mappedType": "uuid"
         },
-        "customer_id": {
-          "name": "customer_id",
-          "type": "varchar(255)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "length": 255,
-          "mappedType": "string"
-        },
         "created_by_id": {
           "name": "created_by_id",
           "type": "uuid",
@@ -1049,16 +1039,6 @@
           "nullable": true,
           "mappedType": "uuid"
         },
-        "site_id": {
-          "name": "site_id",
-          "type": "varchar(255)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "length": 255,
-          "mappedType": "string"
-        },
         "start_at": {
           "name": "start_at",
           "type": "timestamptz",
@@ -1078,16 +1058,6 @@
           "nullable": false,
           "mappedType": "uuid"
         },
-        "created_by_id": {
-          "name": "created_by_id",
-          "type": "varchar(255)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "length": 255,
-          "mappedType": "string"
-        },
         "assignedToId": {
           "name": "assignedToId",
           "type": "uuid",
@@ -1096,16 +1066,6 @@
           "primary": false,
           "nullable": true,
           "mappedType": "uuid"
-        },
-        "assigned_to_id": {
-          "name": "assigned_to_id",
-          "type": "varchar(255)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "length": 255,
-          "mappedType": "string"
         },
         "ended_at": {
           "name": "ended_at",
@@ -1674,16 +1634,6 @@
           "nullable": false,
           "mappedType": "uuid"
         },
-        "customer_id": {
-          "name": "customer_id",
-          "type": "varchar(255)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "length": 255,
-          "mappedType": "string"
-        },
         "createdById": {
           "name": "createdById",
           "type": "uuid",
@@ -1692,16 +1642,6 @@
           "primary": false,
           "nullable": false,
           "mappedType": "uuid"
-        },
-        "created_by_id": {
-          "name": "created_by_id",
-          "type": "varchar(255)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "length": 255,
-          "mappedType": "string"
         },
         "image_id": {
           "name": "image_id",

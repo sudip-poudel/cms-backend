@@ -1,4 +1,9 @@
-import { EnumProperty, FormDataProperty, NestedDto } from '@/common/decorators';
+import {
+  EnumProperty,
+  FormDataProperty,
+  NestedDto,
+  Optional,
+} from '@/common/decorators';
 import { AssetDto } from '@/common/dto/assset.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
@@ -6,9 +11,7 @@ import {
   PaginationResponseDTO,
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
-import { AuthMode } from '@/entities';
 import { ScopeOfWorkStatus } from '@/entities/types';
-import { Optional } from '@nestjs/common';
 import { ApiProperty, IntersectionType } from '@nestjs/swagger';
 import { IsDateString, IsString, IsUUID } from 'class-validator';
 
@@ -36,10 +39,6 @@ export class UpdateManagerDto {
   @Optional()
   fullName: string;
 
-  @IsString()
-  @Optional()
-  password: string;
-
   @ApiProperty({
     type: 'string',
     format: 'binary',
@@ -57,12 +56,6 @@ export class CreateGeneralDto {
 
   @IsString()
   fullName: string;
-
-  @IsString()
-  password: string;
-
-  @EnumProperty(AuthMode)
-  authMode: AuthMode;
 
   @ApiProperty({
     type: 'string',

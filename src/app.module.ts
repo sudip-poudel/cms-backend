@@ -72,17 +72,19 @@ import { CustomerModule } from './modules/customer/customer.module';
     }),
     MailerModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService<AppConfig, true>) => ({
-        transport: {
-          host: configService.get('mailConfig.host', { infer: true }),
-          port: configService.get('mailConfig.port', { infer: true }),
-          secure: false,
-          auth: {
-            user: configService.get('mailConfig.user', { infer: true }),
-            pass: configService.get('mailConfig.user', { infer: true }),
+      useFactory: (configService: ConfigService<AppConfig, true>) => {
+        const mailConfig = configService.get('mailConfig', { infer: true });
+        return {
+          transport: {
+            host: mailConfig.host,
+            port: mailConfig.port,
+            auth: {
+              user: mailConfig.user,
+              pass: mailConfig.pass,
+            },
           },
-        },
-      }),
+        };
+      },
       inject: [ConfigService],
     }),
     MikroOrmModule.forRoot(),

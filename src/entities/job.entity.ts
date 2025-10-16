@@ -5,7 +5,6 @@ import {
   Enum,
   ManyToOne,
   OneToMany,
-  OneToOne,
   Opt,
   Property,
   Rel,
@@ -38,23 +37,14 @@ export class Job extends SoftDeletableEntity {
   @ManyToOne(() => Site, { nullable: true, joinColumn: 'siteId' })
   site: Rel<Site> | null;
 
-  @Property({ type: String, nullable: true })
-  siteId: string | null;
-
   @Property({ type: 'timestamptz' })
   startAt!: Date;
 
   @ManyToOne(() => User, { joinColumn: 'createdById' })
   createdBy!: User;
 
-  @Property({ type: String })
-  createdById!: string & Opt;
-
   @ManyToOne(() => User, { nullable: true, joinColumn: 'assignedToId' })
   assignedTo?: User | null;
-
-  @Property({ type: String, nullable: true })
-  assignedToId?: string | null;
 
   @Property({ type: 'timestamptz', nullable: true })
   endedAt?: Date | null;

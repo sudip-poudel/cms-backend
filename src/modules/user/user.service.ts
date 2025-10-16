@@ -31,7 +31,7 @@ export class UserService {
     return this.em.findAndCount(
       CustomerUser,
       {
-        customerId: filters.customerId,
+        customer: filters.customerId,
         fullName: filters.search
           ? { $ilike: `%${filters.search}%` }
           : undefined,
@@ -76,7 +76,7 @@ export class UserService {
       CustomerUser,
       {
         email: data.email,
-        customerId: data.customerId,
+        customer: data.customerId,
       },
       {
         filters: { [FILTERS.softDeleted]: false },
@@ -194,7 +194,6 @@ export class UserService {
       fullName: data.fullName,
       email: data.email,
       image: asset,
-      authMode: data.authMode,
     });
 
     await this.em.flush();

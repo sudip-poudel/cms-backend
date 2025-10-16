@@ -25,7 +25,7 @@ export class SiteService {
     }
 
     const site = this.em.create(Site, {
-      customer,
+      customer: customer,
       createdBy: this.em.getReference(User, userId),
       title: data.title,
       location: this.em.create(Location, data.location),
@@ -43,7 +43,7 @@ export class SiteService {
         id,
       },
       {
-        populate: ['location', 'customer'],
+        populate: ['location', 'customer', 'createdBy'],
       },
     );
     if (!site) {

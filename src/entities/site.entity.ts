@@ -5,7 +5,6 @@ import {
   ManyToOne,
   OneToMany,
   OneToOne,
-  Opt,
   Property,
 } from '@mikro-orm/postgresql';
 import { Location } from './location.entity';
@@ -30,9 +29,6 @@ export class Site extends SoftDeletableEntity {
 
   @ManyToOne(() => Customer, { joinColumn: 'customerId' })
   customer!: Customer;
-
-  @Property({ type: String })
-  customerId: string & Opt;
 
   @OneToMany(() => Job, (j) => j.site, { nullable: true })
   job = new Collection<Job>(this);

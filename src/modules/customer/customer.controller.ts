@@ -94,7 +94,7 @@ export class CustomerController {
   @ValidateResponse(MessageResponseWithIdDataDto)
   async update(
     @Param() param: IdDto,
-    data: UpdateCustomerRequestDto,
+    @Body() data: UpdateCustomerRequestDto,
   ): Promise<MessageResponseWithIdDataDto> {
     const customer = await this.customerService.update(param.id, data);
 

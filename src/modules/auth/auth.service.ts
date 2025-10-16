@@ -87,6 +87,8 @@ export class AuthService {
       '15d',
     );
 
+    await this.redis.del(`OTP_${data.email}`);
+
     return {
       token,
       user,

@@ -1,4 +1,11 @@
-import { Entity, Enum, OneToOne, Property, Rel } from '@mikro-orm/postgresql';
+import {
+  Entity,
+  Enum,
+  OneToOne,
+  Opt,
+  Property,
+  Rel,
+} from '@mikro-orm/postgresql';
 import { Asset } from './asset.entity';
 import { SoftDeletableEntity } from './softDeletable.entity';
 import { UserRole } from './types/user';
@@ -21,7 +28,7 @@ export class User extends SoftDeletableEntity {
     default: AuthMode.OTP,
     nativeEnumName: 'auth_mode',
   })
-  authMode: AuthMode;
+  authMode: AuthMode & Opt;
 
   @Property({ type: 'string', nullable: true })
   password: string | null;
