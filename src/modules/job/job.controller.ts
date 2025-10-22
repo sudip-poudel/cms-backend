@@ -32,7 +32,7 @@ export class JobController {
   constructor(private readonly jobService: JobService) {}
 
   @Get('')
-  @Require('admin')
+  @Require('staff')
   @ValidateResponse(ListJobResponseDto)
   async jobs(@Query() query: ListJobQuery): Promise<ListJobResponseDto> {
     const [jobs, total] = await this.jobService.findMany(query);
@@ -59,7 +59,7 @@ export class JobController {
   }
 
   @Get(':id')
-  @Require('admin')
+  @Require('staff')
   @ValidateResponse(GetJobResponseDto)
   async job(@Param() param: IdDto): Promise<GetJobResponseDto> {
     const job = await this.jobService.findOne(param.id);
@@ -109,7 +109,7 @@ export class JobController {
   }
 
   @Patch('checklistSow/:id')
-  @Require('admin')
+  @Require('admin', 'staff')
   @UseInterceptors(FilesInterceptor('attachments'))
   @ValidateResponse(MessageResponseWithIdDataDto)
   async updateChecklistSow(
