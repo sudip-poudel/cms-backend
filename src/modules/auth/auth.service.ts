@@ -23,8 +23,7 @@ export class AuthService {
     const user = await this.em.findOne(User, {
       email: data.email,
     });
-
-    if (!user || !user.password) {
+    if (!user) {
       throw new EntityNotFoundException('User');
     }
 

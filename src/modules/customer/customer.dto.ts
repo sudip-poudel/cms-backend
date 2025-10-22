@@ -32,6 +32,9 @@ class ListCustomerDto {
   @IsString()
   name: string;
 
+  @NestedDto(IdNameDto)
+  createdBy: IdNameDto;
+
   @IsString()
   @Optional()
   email: string | null;
@@ -63,6 +66,9 @@ class GetCustomerDto {
   @IsString()
   @Optional()
   email: string | null;
+
+  @NestedDto(IdNameDto)
+  createdBy: IdNameDto;
 
   @NestedDto(GetCustomerSiteDto, { isArray: true })
   sites: GetCustomerSiteDto[];

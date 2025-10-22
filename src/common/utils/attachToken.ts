@@ -3,8 +3,8 @@ import { AUTH_HEADER, FIFTEEN_DAYS_IN_MS } from '../constants/constants';
 
 export const cookieOptions: CookieOptions = {
   httpOnly: true,
-  secure: true,
-  sameSite: 'none',
+  secure: process.env.NODE_ENV === 'production' ? true : false,
+  sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
   path: '/',
   maxAge: FIFTEEN_DAYS_IN_MS,
 };

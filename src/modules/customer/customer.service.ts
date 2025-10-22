@@ -19,7 +19,7 @@ export class CustomerService {
         name: query.search ? { $ilike: `%${query.search}%` } : undefined,
       },
       {
-        populate: ['sites'],
+        populate: ['sites', 'createdBy'],
         limit: query.take,
         offset: (query.take || 0) * (query.page || 0),
       },
@@ -30,7 +30,7 @@ export class CustomerService {
     const customer = await this.em.findOne(
       Customer,
       { id },
-      { populate: ['sites', 'sites.location'] },
+      { populate: ['sites', 'sites.location', 'createdBy'] },
     );
 
     if (!customer) {

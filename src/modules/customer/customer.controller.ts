@@ -45,6 +45,10 @@ export class CustomerController {
       data: customers.map((c) => ({
         id: c.id,
         name: c.name,
+        createdBy: {
+          id: c.createdBy.id,
+          name: c.createdBy.fullName,
+        },
         email: c.email,
       })),
       pagination: getPaginationResponse(customers, total, query),
@@ -80,6 +84,10 @@ export class CustomerController {
         id: customer.id,
         name: customer.name,
         email: customer.email,
+        createdBy: {
+          id: customer.createdBy.id,
+          name: customer.createdBy.fullName,
+        },
         sites: customer.sites.map((s) => ({
           id: s.id,
           address: s.location.lineOne,
