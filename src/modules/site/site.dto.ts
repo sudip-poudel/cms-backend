@@ -54,7 +54,11 @@ export class CreateSiteRequestDto {
 export class ListSiteQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
-) {}
+) {
+  @IsUUID()
+  @Optional()
+  customerId?: string;
+}
 
 export class UpdateSiteLocationDto extends IntersectionType(
   PartialType(CreateSiteLocationDto),

@@ -7,6 +7,7 @@ import { SoftDeleteHandler } from './common/softdelete';
 dotenv.config();
 
 export default defineConfig({
+  name: 'db',
   dbName: 'cmsdb',
   entities: ['dist/**/*.entity.js'],
   entitiesTs: ['src/**/*.entity.ts'],

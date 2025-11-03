@@ -1,4 +1,5 @@
-import { Transactional } from '@mikro-orm/core';
-import { applyDecorators } from '@nestjs/common';
+import { applyDecorators, UseInterceptors } from '@nestjs/common';
+import { TransactionInterceptor } from '../interceptor/transaction.interceptor';
 
-export const Transaction = () => applyDecorators(Transactional());
+export const Transaction = () =>
+  applyDecorators(UseInterceptors(TransactionInterceptor));

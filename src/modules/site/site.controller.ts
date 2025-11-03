@@ -1,7 +1,6 @@
 import { Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
 import { SiteService } from './site.service';
 import { Require } from '@/common/decorators/requiredRole.decorator';
-import { PermissionAction, PermissionResource } from '@/types/permission';
 import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 import {
   CreateSiteRequestDto,
@@ -14,6 +13,7 @@ import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
 import { SUCCESS } from '@/common/constants/successResponse';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
 import { ValidateResponse } from '@/common/decorators';
+import { Transaction } from '@/common/decorators/transaction.decorator';
 
 @Controller('site')
 export class SiteController {
@@ -22,8 +22,11 @@ export class SiteController {
   @Get('')
   @Require('admin')
   @ValidateResponse(ListSiteResponseDto)
-  async sites(@Query() query: ListSiteQueryDto): Promise<ListSiteResponseDto> {
-    const [data, total] = await this.siteService.findMany(query);
+  async sites(
+    @Ctx('user') ctx: UserRequestContext,
+    @Query() query: ListSiteQueryDto,
+  ): Promise<ListSiteResponseDto> {
+    const [data, total] = await this.siteService.findMany(ctx, query);
 
     return {
       message: SUCCESS.EntityFetched('Site'),
@@ -49,8 +52,11 @@ export class SiteController {
   @Get('/:id')
   @Require('admin')
   @ValidateResponse(GetSiteResponseDto)
-  async site(@Query('id') id: string): Promise<GetSiteResponseDto> {
-    const site = await this.siteService.findOne(id);
+  async site(
+    @Ctx('user') ctx: UserRequestContext,
+    @Query('id') id: string,
+  ): Promise<GetSiteResponseDto> {
+    const site = await this.siteService.findOne(ctx, id);
 
     return {
       message: SUCCESS.EntityFetched('Site'),
@@ -82,12 +88,13 @@ export class SiteController {
 
   @Post('')
   @Require('admin')
+  @Transaction()
   @ValidateResponse(MessageResponseWithIdDataDto)
   async create(
     @Ctx('user') ctx: UserRequestContext,
     @Body() body: CreateSiteRequestDto,
   ): Promise<MessageResponseWithIdDataDto> {
-    const site = await this.siteService.create(ctx.data.userId, body);
+    const site = await this.siteService.create(ctx, ctx.data.userId, body);
 
     return {
       message: SUCCESS.EntityCreated('Site'),
@@ -99,12 +106,14 @@ export class SiteController {
 
   @Patch('/:id')
   @Require('admin')
+  @Transaction()
   @ValidateResponse(MessageResponseWithIdDataDto)
   async update(
+    @Ctx('user') ctx: UserRequestContext,
     @Query('id') id: string,
     @Body() body: UpdateSiteRequestDto,
   ): Promise<MessageResponseWithIdDataDto> {
-    await this.siteService.update(id, body);
+    await this.siteService.update(ctx, id, body);
 
     return {
       message: SUCCESS.EntityUpdated('Site'),

@@ -22,6 +22,7 @@ import { getPaginationResponse } from '@/common/utils/pagination.util';
 import { IdDto } from '@/common/dto/idName.dto';
 import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
 import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
+import { Transactional } from '@mikro-orm/core';
 
 @Controller('sow')
 export class SowController {

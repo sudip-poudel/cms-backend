@@ -1,4 +1,4 @@
-import { EntityManager, Transactional, wrap } from '@mikro-orm/postgresql';
+import { Transactional, wrap } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import {
   CreateCustomerRequestDto,
@@ -7,14 +7,15 @@ import {
 } from './customer.dto';
 import { Customer, User } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
+import { ConnectionService } from '@/connection.service';
+import { RequestContext } from '@/common/requestContext';
 
 @Injectable()
 export class CustomerService {
-  constructor(private readonly em: EntityManager) {}
+  constructor(private readonly connection: ConnectionService) {}
 
-  findMany(query: ListCustomersQueryDto) {
-    return this.em.findAndCount(
-      Customer,
+  findMany(ctx: RequestContext, query: ListCustomersQueryDto) {
+    return this.connection.getRepository(ctx, Customer).findAndCount(
       {
         name: query.search ? { $ilike: `%${query.search}%` } : undefined,
       },
@@ -26,12 +27,10 @@ export class CustomerService {
     );
   }
 
-  async findOne(id: string) {
-    const customer = await this.em.findOne(
-      Customer,
-      { id },
-      { populate: ['sites', 'sites.location', 'createdBy'] },
-    );
+  async findOne(ctx: RequestContext, id: string) {
+    const customer = await this.connection
+      .getRepository(ctx, Customer)
+      .findOne({ id }, { populate: ['sites', 'sites.location', 'createdBy'] });
 
     if (!customer) {
       throw new EntityNotFoundException('Customer');
@@ -39,32 +38,39 @@ export class CustomerService {
     return customer;
   }
 
-  @Transactional()
-  async create(userId: string, data: CreateCustomerRequestDto) {
-    const customer = this.em.create(Customer, {
+  async create(
+    ctx: RequestContext,
+    userId: string,
+    data: CreateCustomerRequestDto,
+  ) {
+    const customer = this.connection.getRepository(ctx, Customer).create({
       name: data.name,
       email: data.email,
-      createdBy: this.em.getReference(User, userId),
+      createdBy: this.connection.db(ctx).getReference(User, userId),
     });
 
-    await this.em.persistAndFlush(customer);
+    await this.connection.db(ctx).persistAndFlush(customer);
 
     return customer;
   }
 
   @Transactional()
-  async remove(id: string) {
-    const customer = await this.em.findOne(Customer, { id });
+  async remove(ctx: RequestContext, id: string) {
+    const customer = await this.connection.db(ctx).findOne(Customer, { id });
     if (!customer) {
       return false;
     }
-    await this.em.removeAndFlush(customer);
+    await this.connection.db(ctx).removeAndFlush(customer);
     return true;
   }
 
   @Transactional()
-  async update(id: string, data: UpdateCustomerRequestDto) {
-    const customer = await this.em.findOne(Customer, { id });
+  async update(
+    ctx: RequestContext,
+    id: string,
+    data: UpdateCustomerRequestDto,
+  ) {
+    const customer = await this.connection.db(ctx).findOne(Customer, { id });
     if (!customer) {
       throw new EntityNotFoundException('Customer');
     }
@@ -80,7 +86,7 @@ export class CustomerService {
       },
     );
 
-    await this.em.flush();
+    await this.connection.db(ctx).flush();
     return customer;
   }
 }
