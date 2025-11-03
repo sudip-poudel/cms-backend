@@ -15,11 +15,7 @@ import { Require } from '@/common/decorators/requiredRole.decorator';
 import { ValidateResponse } from '@/common/decorators';
 import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
 import { SUCCESS } from '@/common/constants/successResponse';
-import {
-  Ctx,
-  CustomerRequestContext,
-  UserRequestContext,
-} from '@/common/decorators/ctx.decorator';
+import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 import {
   CreateGeneralDto,
   CreateManagerDto,
@@ -29,7 +25,6 @@ import {
   UpdateGeneralDto,
   UpdateManagerDto,
 } from './dto/user.dto';
-import { PermissionAction, PermissionResource } from '@/types/permission';
 import { IdDto } from '@/common/dto/idName.dto';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';

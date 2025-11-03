@@ -14,7 +14,7 @@ import {
   GeneralException,
 } from '@/common/error/common.errors';
 import { AssetService } from '../asset/asset.service';
-import { AssetFor, AssetType, User } from '@/entities';
+import { AssetFor, AssetType, SOWGroup, User } from '@/entities';
 import { FILTERS } from '@/common/constants/constants';
 import { CustomerUser } from '@/entities/customerUser.entity';
 import { UserRole } from '@/entities/types/user';
@@ -254,5 +254,15 @@ export class UserService {
     staff.deletedBy = this.em.getReference(User, currUserId);
 
     return await this.em.persistAndFlush(staff);
+  }
+
+  async testTransaction() {
+    const data = this.em.create(SOWGroup, {
+      title: 'Test Transaction',
+    });
+
+    await this.em.persistAndFlush(data);
+
+    return data;
   }
 }

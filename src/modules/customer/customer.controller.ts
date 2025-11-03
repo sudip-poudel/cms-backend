@@ -35,9 +35,10 @@ export class CustomerController {
   @Require('admin')
   @ValidateResponse(ListCustomerResponseDto)
   async customers(
+    @Ctx('user') ctx: UserRequestContext,
     @Query() query: ListCustomersQueryDto,
   ): Promise<ListCustomerResponseDto> {
-    const [customers, total] = await this.customerService.findMany(query);
+    const [customers, total] = await this.customerService.findMany(ctx, query);
 
     return {
       message: SUCCESS.EntityFetched('Customer'),
@@ -62,7 +63,11 @@ export class CustomerController {
     @Ctx('user') ctx: UserRequestContext,
     @Body() body: CreateCustomerRequestDto,
   ): Promise<MessageResponseWithIdDataDto> {
-    const customer = await this.customerService.create(ctx.data.userId, body);
+    const customer = await this.customerService.create(
+      ctx,
+      ctx.data.userId,
+      body,
+    );
 
     return {
       message: SUCCESS.EntityCreated('Customer'),
@@ -75,8 +80,11 @@ export class CustomerController {
   @Get(':id')
   @Require('admin')
   @ValidateResponse(GetCustomerResponseDto)
-  async customer(@Param() param: IdDto): Promise<GetCustomerResponseDto> {
-    const customer = await this.customerService.findOne(param.id);
+  async customer(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() param: IdDto,
+  ): Promise<GetCustomerResponseDto> {
+    const customer = await this.customerService.findOne(ctx, param.id);
 
     return {
       message: SUCCESS.EntityFetched('Customer'),
@@ -101,10 +109,11 @@ export class CustomerController {
   @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async update(
+    @Ctx('user') ctx: UserRequestContext,
     @Param() param: IdDto,
     @Body() data: UpdateCustomerRequestDto,
   ): Promise<MessageResponseWithIdDataDto> {
-    const customer = await this.customerService.update(param.id, data);
+    const customer = await this.customerService.update(ctx, param.id, data);
 
     return {
       message: SUCCESS.EntityUpdated('Customer'),
@@ -117,8 +126,11 @@ export class CustomerController {
   @Delete(':id')
   @Require('admin')
   @ValidateResponse(MessageResponseDto)
-  async delete(@Param() param: IdDto): Promise<MessageResponseDto> {
-    await this.customerService.remove(param.id);
+  async delete(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() param: IdDto,
+  ): Promise<MessageResponseDto> {
+    await this.customerService.remove(ctx, param.id);
 
     return {
       message: SUCCESS.EntityDeleted('Customer'),

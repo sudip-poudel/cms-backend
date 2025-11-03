@@ -1,4 +1,4 @@
-import { assign, EntityManager } from '@mikro-orm/postgresql';
+import { assign } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import {
   CreateSiteRequestDto,
@@ -7,16 +7,21 @@ import {
 } from './site.dto';
 import { Location, Site, User } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
-import { Transaction } from '@/common/decorators/transaction.decorator';
 import { Customer } from '@/entities/customer.entity';
+import { RequestContext } from '@/common/requestContext';
+import { ConnectionService } from '@/connection.service';
 
 @Injectable()
 export class SiteService {
-  constructor(private readonly em: EntityManager) {}
+  constructor(private readonly connection: ConnectionService) {}
 
-  @Transaction()
-  async create(userId: string, data: CreateSiteRequestDto) {
-    const customer = await this.em.findOne(Customer, {
+  async create(
+    ctx: RequestContext,
+    userId: string,
+    data: CreateSiteRequestDto,
+  ) {
+    const em = this.connection.db(ctx);
+    const customer = await em.findOne(Customer, {
       id: data.customerId,
     });
 
@@ -24,20 +29,22 @@ export class SiteService {
       throw new EntityNotFoundException('Client');
     }
 
-    const site = this.em.create(Site, {
+    const site = em.create(Site, {
       customer: customer,
-      createdBy: this.em.getReference(User, userId),
+      createdBy: em.getReference(User, userId),
       title: data.title,
-      location: this.em.create(Location, data.location),
+      location: em.create(Location, data.location),
       description: data.description,
     });
 
-    await this.em.flush();
+    await em.flush();
     return site;
   }
 
-  async findOne(id: string) {
-    const site = await this.em.findOne(
+  async findOne(ctx: RequestContext, id: string) {
+    const em = this.connection.db(ctx);
+
+    const site = await em.findOne(
       Site,
       {
         id,
@@ -53,11 +60,13 @@ export class SiteService {
     return site;
   }
 
-  async findMany(filters: ListSiteQueryDto) {
-    return this.em.findAndCount(
+  async findMany(ctx: RequestContext, filters: ListSiteQueryDto) {
+    const em = this.connection.db(ctx);
+    return em.findAndCount(
       Site,
       {
         title: filters.search ? { $ilike: `%${filters.search}%` } : undefined,
+        customer: { id: filters.customerId },
       },
       {
         populate: ['location', 'customer', 'createdBy'],
@@ -67,12 +76,9 @@ export class SiteService {
     );
   }
 
-  async update(id: string, data: UpdateSiteRequestDto) {
-    const site = await this.em.findOne(
-      Site,
-      { id },
-      { populate: ['location'] },
-    );
+  async update(ctx: RequestContext, id: string, data: UpdateSiteRequestDto) {
+    const em = this.connection.db(ctx);
+    const site = await em.findOne(Site, { id }, { populate: ['location'] });
 
     if (!site) {
       throw new EntityNotFoundException('Site');
@@ -80,7 +86,7 @@ export class SiteService {
 
     assign(site, data, { ignoreUndefined: true });
 
-    await this.em.flush();
+    await em.flush();
     return site;
   }
 }
