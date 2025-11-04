@@ -90,28 +90,7 @@ import * as path from 'path';
       },
       inject: [ConfigService],
     }),
-    MikroOrmModule.forRootAsync({
-      useFactory: (configService: ConfigService<AppConfig, true>) => {
-        const dbConfig = configService.get('url', { infer: true });
-        return {
-          driver: PostgreSqlDriver,
-          clientUrl: dbConfig.dbUrl,
-          dbName: 'cmsdb',
-          entities: ['./dist/entities/**/*.entity.js'],
-          entitiesTs: ['./src/entities/**/*.entity.ts'],
-          synchronize: false,
-          debug: true,
-          migrations: {
-            path: path.join(__dirname, '..', 'dist', 'migrations'),
-            pathTs: path.join(__dirname, 'migrations'),
-            allOrNothing: true,
-            transactional: true,
-          },
-        };
-      },
-      inject: [ConfigService],
-      driver: PostgreSqlDriver,
-    }),
+    MikroOrmModule.forRoot(),
     UserModule,
     AuthModule,
     AssetModule,
