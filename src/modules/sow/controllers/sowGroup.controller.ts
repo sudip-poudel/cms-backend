@@ -2,10 +2,7 @@ import { SUCCESS } from '@/common/constants/successResponse';
 import { ValidateResponse } from '@/common/decorators';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import { IdDto } from '@/common/dto/idName.dto';
-import {
-  MessageResponseDto,
-  MessageResponseWithIdDataDto,
-} from '@/common/dto/response.dto';
+import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
 import {
   Controller,

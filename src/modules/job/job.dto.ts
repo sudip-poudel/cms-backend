@@ -36,7 +36,7 @@ export class CreateJobRequestDto {
   @IsString()
   siteId: string;
 
-  @IsDate()
+  @IsDateString()
   startAt: Date;
 
   @NestedDto(CreateJobChecklistDto, { isArray: true })
