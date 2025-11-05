@@ -47,3 +47,38 @@ export class ListSOWGroupQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
 ) {}
+
+class GetSOWGroupSow {
+  @IsUUID()
+  id: string;
+
+  @IsString()
+  title: string;
+
+  @IsString()
+  @Optional()
+  description: string | null;
+}
+
+class GetSOWGroupDto {
+  @IsUUID()
+  id: string;
+
+  @IsString()
+  title: string;
+
+  @IsString()
+  @Optional()
+  description: string | null;
+
+  @NestedDto(GetSOWGroupSow, { isArray: true })
+  sows: GetSOWGroupSow[];
+}
+
+export class GetSOWGroupResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(GetSOWGroupDto)
+  data: GetSOWGroupDto;
+}
