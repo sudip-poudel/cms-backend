@@ -46,6 +46,7 @@ export class JobController {
         title: j.title,
         description: j.description,
         jobNumber: j.jobNumber,
+        status: j.status,
         startAt: j.startAt.toISOString(),
         createdAt: j.createdAt.toISOString(),
         site: j.site
@@ -92,6 +93,7 @@ export class JobController {
         title: job.title,
         description: job.description,
         jobNumber: job.jobNumber,
+        status: job.status,
         startAt: job.startAt.toISOString(),
         createdAt: job.createdAt.toISOString(),
         site: job.site
@@ -105,6 +107,7 @@ export class JobController {
           id: c.id,
           name: c.scopeOfWork.title,
           status: c.status,
+          remarks: c.remarks,
           attachments: c.attachments.map((a) => ({
             id: a.id,
             url: a.url,

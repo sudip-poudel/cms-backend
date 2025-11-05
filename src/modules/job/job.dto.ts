@@ -5,7 +5,7 @@ import {
   PaginationResponseDTO,
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
-import { ScopeOfWorkStatus } from '@/entities/types';
+import { JobStatus, ScopeOfWorkStatus } from '@/entities/types';
 import { Optional } from '@nestjs/common';
 import { IntersectionType } from '@nestjs/swagger';
 import {
@@ -91,6 +91,10 @@ export class GetJobChecklistDto {
   @EnumProperty(ScopeOfWorkStatus)
   status!: ScopeOfWorkStatus;
 
+  @IsString()
+  @Optional()
+  remarks: string | null;
+
   @NestedDto(AssetDto, { isArray: true })
   attachments!: AssetDto[];
 }
@@ -120,6 +124,9 @@ export class GetJobDto {
   @IsNumber()
   jobNumber!: number;
 
+  @EnumProperty(JobStatus)
+  status!: JobStatus;
+
   @IsDateString()
   startAt: string | null;
 
@@ -147,6 +154,9 @@ export class ListJobDto {
 
   @IsString()
   title!: string;
+
+  @EnumProperty(JobStatus)
+  status!: JobStatus;
 
   @IsString()
   @Optional()
