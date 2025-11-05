@@ -25,11 +25,15 @@ import { JobStatus, ScopeOfWorkStatus } from '@/entities/types';
 import { dateFilter } from '@/common/utils/dateFilter';
 import { locationDistance } from '@/common/utils/locationDistance';
 import { Customer } from '@/entities/customer.entity';
+import { UserRole } from '@/entities/types/user';
+import { ConnectionService } from '@/connection.service';
+import { RequestContext } from '@/common/requestContext';
 
 @Injectable()
 export class JobService {
   constructor(
     private readonly em: EntityManager,
+    private connection: ConnectionService,
     private assetService: AssetService,
   ) {}
 
@@ -94,7 +98,7 @@ export class JobService {
       Job,
       { id },
       {
-        populate: ['site.customer', 'checklists.attachments'],
+        populate: ['site.customer', 'site.location', 'checklists.attachments'],
       },
     );
     if (!job) {
@@ -143,6 +147,27 @@ export class JobService {
 
     await this.em.persistAndFlush(checklistSow);
     return checklistSow;
+  }
+
+  async assignJob(ctx: RequestContext, jobId: string, staffId: string) {
+    const em = this.connection.db(ctx);
+    const job = await em.findOne(Job, { id: jobId });
+    if (!job) {
+      throw new EntityNotFoundException('Job');
+    }
+
+    const staff = await em.findOne(User, {
+      id: staffId,
+      role: UserRole.STAFF,
+    });
+
+    if (!staff) {
+      throw new EntityNotFoundException('Staff');
+    }
+
+    job.assignedTo = em.getReference(User, staffId);
+    await em.persistAndFlush(job);
+    return job;
   }
 
   async startJob(staffId: string, data: StartJobRequestDto) {

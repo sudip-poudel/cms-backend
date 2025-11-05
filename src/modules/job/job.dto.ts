@@ -189,3 +189,11 @@ export class StartJobRequestDto {
   @IsDateString()
   startedAt!: Date;
 }
+
+export class AssignJobParamsDto {
+  @IsUUID()
+  jobId: string;
+
+  @IsUUID()
+  staffId: string;
+}

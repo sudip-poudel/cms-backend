@@ -12,6 +12,7 @@ import {
 import { JobService } from './job.service';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import {
+  AssignJobParamsDto,
   CreateJobRequestDto,
   GetJobResponseDto,
   ListJobQuery,
@@ -26,6 +27,7 @@ import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
 import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 import { UpdateChecklistSowRequestDto } from '../user/dto/user.dto';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import { Transaction } from '@/common/decorators/transaction.decorator';
 
 @Controller('job')
 export class JobController {
@@ -55,6 +57,25 @@ export class JobController {
           : null,
       })),
       pagination: getPaginationResponse(jobs, total, query),
+    };
+  }
+
+  @Patch('/:jobId/:staffId')
+  @Require('admin')
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  @Transaction()
+  async assignStaffToJob(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() params: AssignJobParamsDto,
+  ): Promise<MessageResponseWithIdDataDto> {
+    const job = await this.jobService.assignJob(
+      ctx,
+      params.jobId,
+      params.staffId,
+    );
+    return {
+      message: SUCCESS.EntityUpdated('Job Assignment'),
+      data: { id: job.id },
     };
   }
 
