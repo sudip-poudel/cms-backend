@@ -18,6 +18,7 @@ import {
 } from '@nestjs/common';
 import {
   CreateScopeOfWorkGroupRequestDto,
+  GetSOWGroupResponseDto,
   ListSOWGroupQueryDto,
   ListSOWGroupResponseDto,
   UpdateSowGroupRequestDto,
@@ -47,6 +48,27 @@ export class SowGroupController {
         description: sowGroup.description,
       })),
       pagination: getPaginationResponse(data, total, query),
+    };
+  }
+
+  @Get('/:id')
+  @Require('admin', 'staff')
+  @ValidateResponse(GetSOWGroupResponseDto)
+  async sow(@Param() param: IdDto): Promise<GetSOWGroupResponseDto> {
+    const sowGroup = await this.sowGroupService.findOne(param.id);
+
+    return {
+      message: SUCCESS.EntityFetched('Scope of Work Group'),
+      data: {
+        id: sowGroup.id,
+        title: sowGroup.title,
+        description: sowGroup.description,
+        sows: sowGroup.scopesOfWork.getItems().map((sow) => ({
+          id: sow.id,
+          title: sow.title,
+          description: sow.description,
+        })),
+      },
     };
   }
 
