@@ -2,6 +2,7 @@ import { Body, Controller, Get, Post, Res } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import {
   GetMeResponseDto,
+  LoginManagerResponseDto,
   LoginUserRequestDto,
   LoginUserResponseDto,
   VerrifyOtpDto,
@@ -40,21 +41,49 @@ export class AuthController {
     };
   }
 
-  @Post('login')
+  @Post('login/admin')
   @IsPublic()
   @ValidateResponse(MessageResponseDto)
-  async login(@Body() data: LoginUserRequestDto): Promise<MessageResponseDto> {
-    await this.authService.login(data);
+  async adminLogin(
+    @Body() data: LoginUserRequestDto,
+  ): Promise<MessageResponseDto> {
+    await this.authService.adminLogin(data);
 
     return {
       message: SUCCESS.OtpSent(),
     };
   }
 
-  @Post('verify-otp')
+  @Post('login/staff')
+  @IsPublic()
+  @ValidateResponse(MessageResponseDto)
+  async staffLogin(
+    @Body() data: LoginUserRequestDto,
+  ): Promise<MessageResponseDto> {
+    await this.authService.staffLogin(data);
+
+    return {
+      message: SUCCESS.OtpSent(),
+    };
+  }
+
+  @Post('login/manager')
+  @IsPublic()
+  @ValidateResponse(MessageResponseDto)
+  async managerLogin(
+    @Body() data: LoginUserRequestDto,
+  ): Promise<MessageResponseDto> {
+    await this.authService.managerLogin(data);
+
+    return {
+      message: SUCCESS.OtpSent(),
+    };
+  }
+
+  @Post('verify-otp/user')
   @IsPublic()
   @ValidateResponse(LoginUserResponseDto)
-  async verifyOtp(
+  async verifyUserOtp(
     @Body() data: VerrifyOtpDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<LoginUserResponseDto> {
@@ -69,6 +98,30 @@ export class AuthController {
           id: user.id,
           fullName: user.fullName,
           email: user.email,
+        },
+      },
+    };
+  }
+
+  @Post('verify-otp/manager')
+  @IsPublic()
+  @ValidateResponse(LoginManagerResponseDto)
+  async verifyManagerOtp(
+    @Body() data: VerrifyOtpDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LoginManagerResponseDto> {
+    const { token, user } = await this.authService.verifyManagerOtp(data);
+    attachTokenResponse(res, token);
+
+    return {
+      message: SUCCESS.LoginSuccessful(),
+      data: {
+        token,
+        user: {
+          id: user.id,
+          fullName: user.fullName,
+          email: user.email,
+          customerId: user.customer.id,
         },
       },
     };

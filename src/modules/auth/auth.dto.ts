@@ -20,9 +20,6 @@ export class PermissionDTO {
 export class LoginUserRequestDto {
   @IsString()
   email: string;
-
-  @EnumProperty(LoginFor)
-  loginFor: LoginFor;
 }
 
 class LoginUserUserDto {
@@ -88,4 +85,33 @@ export class VerrifyOtpDto {
 
   @IsString()
   email: string;
+}
+class LoginManagerManagerDto {
+  @IsUUID()
+  id: string;
+
+  @IsString()
+  fullName: string;
+
+  @IsString()
+  email: string;
+
+  @IsUUID()
+  customerId: string;
+}
+
+class LoginManagerDto {
+  @IsString()
+  token: string;
+
+  @NestedDto(LoginManagerManagerDto)
+  user: LoginManagerManagerDto;
+}
+
+export class LoginManagerResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(LoginManagerDto)
+  data: LoginManagerDto;
 }
