@@ -81,7 +81,7 @@ export class JobService {
         title: filters.search ? { $like: `%${filters.search}%` } : undefined,
       },
       {
-        populate: ['site', 'site.customer', 'createdBy'],
+        populate: ['site.location', 'site.customer', 'createdBy'],
         orderBy: { createdAt: 'DESC' },
         limit: filters.take,
         offset: (filters.take || 0) * (filters.page || 0),
