@@ -1,4 +1,4 @@
-import { EnumProperty, NestedDto } from '@/common/decorators';
+import { EnumProperty, NestedDto, Optional } from '@/common/decorators';
 import { AssetDto } from '@/common/dto/assset.dto';
 import {
   PaginationParamDTO,
@@ -6,15 +6,8 @@ import {
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { JobStatus, ScopeOfWorkStatus } from '@/entities/types';
-import { Optional } from '@nestjs/common';
 import { IntersectionType } from '@nestjs/swagger';
-import {
-  IsDate,
-  IsDateString,
-  IsNumber,
-  IsString,
-  IsUUID,
-} from 'class-validator';
+import { IsDateString, IsNumber, IsString, IsUUID } from 'class-validator';
 
 class CreateJobChecklistDto {
   @IsString()
@@ -49,7 +42,27 @@ export class CreateJobRequestDto {
 export class ListJobQuery extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
-) {}
+) {
+  @IsUUID()
+  @Optional()
+  customerId?: string;
+
+  @IsUUID()
+  @Optional()
+  staffId?: string;
+}
+
+export class ListCustomertJobQuery extends IntersectionType(
+  PaginationParamDTO,
+  SearchParamDTO,
+) {
+  @IsUUID()
+  customerId: string;
+
+  @IsUUID()
+  @Optional()
+  staffId?: string;
+}
 
 export class GetJobChecklistScopeOfWorkDto {
   @IsUUID()

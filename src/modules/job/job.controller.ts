@@ -36,8 +36,14 @@ export class JobController {
   @Get('')
   @Require('staff')
   @ValidateResponse(ListJobResponseDto)
-  async jobs(@Query() query: ListJobQuery): Promise<ListJobResponseDto> {
-    const [jobs, total] = await this.jobService.findMany(query);
+  async jobs(
+    @Ctx('user') ctx: UserRequestContext,
+    @Query() query: ListJobQuery,
+  ): Promise<ListJobResponseDto> {
+    const [jobs, total] = await this.jobService.findMany(
+      ctx.data.userId,
+      query,
+    );
 
     return {
       message: SUCCESS.EntityFetched('Jobs'),
@@ -81,7 +87,7 @@ export class JobController {
   }
 
   @Get(':id')
-  @Require('staff')
+  @Require('staff', 'customer')
   @ValidateResponse(GetJobResponseDto)
   async job(@Param() param: IdDto): Promise<GetJobResponseDto> {
     const job = await this.jobService.findOne(param.id);

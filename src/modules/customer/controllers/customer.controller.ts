@@ -8,14 +8,13 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { CustomerService } from './customer.service';
+import { CustomerService } from '../services/customer.service';
 import {
-  ListCustomersQueryDto,
   ListCustomerResponseDto,
   CreateCustomerRequestDto,
   GetCustomerResponseDto,
   UpdateCustomerRequestDto,
-} from './customer.dto';
+} from '../dto/customer.dto';
 import { ValidateResponse } from '@/common/decorators';
 import { SUCCESS } from '@/common/constants/successResponse';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
@@ -26,6 +25,7 @@ import {
 } from '@/common/dto/response.dto';
 import { IdDto } from '@/common/dto/idName.dto';
 import { Require } from '@/common/decorators/requiredRole.decorator';
+import { ListCustomertJobQuery } from '@/modules/job/job.dto';
 
 @Controller('customer')
 export class CustomerController {
@@ -36,7 +36,7 @@ export class CustomerController {
   @ValidateResponse(ListCustomerResponseDto)
   async customers(
     @Ctx('user') ctx: UserRequestContext,
-    @Query() query: ListCustomersQueryDto,
+    @Query() query: ListCustomertJobQuery,
   ): Promise<ListCustomerResponseDto> {
     const [customers, total] = await this.customerService.findMany(ctx, query);
 

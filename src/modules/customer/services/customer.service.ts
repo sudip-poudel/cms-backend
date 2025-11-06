@@ -4,7 +4,7 @@ import {
   CreateCustomerRequestDto,
   ListCustomersQueryDto,
   UpdateCustomerRequestDto,
-} from './customer.dto';
+} from '../dto/customer.dto';
 import { Customer, User } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { ConnectionService } from '@/connection.service';

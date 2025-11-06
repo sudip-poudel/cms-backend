@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { SiteService } from './site.service';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
@@ -14,6 +22,7 @@ import { SUCCESS } from '@/common/constants/successResponse';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
 import { ValidateResponse } from '@/common/decorators';
 import { Transaction } from '@/common/decorators/transaction.decorator';
+import { IdDto } from '@/common/dto/idName.dto';
 
 @Controller('site')
 export class SiteController {
@@ -54,9 +63,9 @@ export class SiteController {
   @ValidateResponse(GetSiteResponseDto)
   async site(
     @Ctx('user') ctx: UserRequestContext,
-    @Query('id') id: string,
+    @Param() param: IdDto,
   ): Promise<GetSiteResponseDto> {
-    const site = await this.siteService.findOne(ctx, id);
+    const site = await this.siteService.findOne(ctx, param.id);
 
     return {
       message: SUCCESS.EntityFetched('Site'),

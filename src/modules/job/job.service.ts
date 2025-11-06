@@ -78,10 +78,14 @@ export class JobService {
     return job;
   }
 
-  async findMany(filters: ListJobQuery) {
+  async findMany(staffId: string, filters: ListJobQuery) {
     return this.em.findAndCount(
       Job,
       {
+        site: {
+          customer: filters.customerId,
+        },
+        assignedTo: this.em.getReference(User, staffId),
         title: filters.search ? { $like: `%${filters.search}%` } : undefined,
       },
       {
