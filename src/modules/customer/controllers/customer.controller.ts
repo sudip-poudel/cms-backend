@@ -14,6 +14,7 @@ import {
   CreateCustomerRequestDto,
   GetCustomerResponseDto,
   UpdateCustomerRequestDto,
+  ListCustomersQueryDto,
 } from '../dto/customer.dto';
 import { ValidateResponse } from '@/common/decorators';
 import { SUCCESS } from '@/common/constants/successResponse';
@@ -25,7 +26,6 @@ import {
 } from '@/common/dto/response.dto';
 import { IdDto } from '@/common/dto/idName.dto';
 import { Require } from '@/common/decorators/requiredRole.decorator';
-import { ListCustomertJobQuery } from '@/modules/job/job.dto';
 
 @Controller('customer')
 export class CustomerController {
@@ -36,7 +36,7 @@ export class CustomerController {
   @ValidateResponse(ListCustomerResponseDto)
   async customers(
     @Ctx('user') ctx: UserRequestContext,
-    @Query() query: ListCustomertJobQuery,
+    @Query() query: ListCustomersQueryDto,
   ): Promise<ListCustomerResponseDto> {
     const [customers, total] = await this.customerService.findMany(ctx, query);
 
