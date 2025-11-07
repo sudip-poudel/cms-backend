@@ -39,6 +39,12 @@ export class CustomerJobController {
         description: j.description,
         jobNumber: j.jobNumber,
         status: j.status,
+        assignedStaff: j.assignedTo
+          ? {
+              id: j.assignedTo.id,
+              name: j.assignedTo.fullName,
+            }
+          : null,
         startAt: j.startAt.toISOString(),
         createdAt: j.createdAt.toISOString(),
         site: j.site
@@ -70,6 +76,12 @@ export class CustomerJobController {
         description: job.description,
         jobNumber: job.jobNumber,
         status: job.status,
+        assignedStaff: job.assignedTo
+          ? {
+              id: job.assignedTo.id,
+              name: job.assignedTo.fullName,
+            }
+          : null,
         startAt: job.startAt.toISOString(),
         createdAt: job.createdAt.toISOString(),
         site: job.site
