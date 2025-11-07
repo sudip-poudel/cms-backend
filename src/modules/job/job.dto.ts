@@ -147,7 +147,7 @@ export class GetJobDto {
   @IsDateString()
   createdAt!: string;
 
-  @NestedDto(IdNameDto)
+  @NestedDto(IdNameDto, { optional: true })
   assignedStaff!: IdNameDto | null;
 
   @NestedDto(GetJobSiteDto, { optional: true })
@@ -182,7 +182,7 @@ export class ListJobDto {
   @IsNumber()
   jobNumber!: number;
 
-  @NestedDto(IdNameDto)
+  @NestedDto(IdNameDto, { optional: true })
   assignedStaff!: IdNameDto | null;
 
   @IsDateString()
