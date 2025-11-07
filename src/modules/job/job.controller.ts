@@ -41,6 +41,7 @@ export class JobController {
     @Query() query: ListJobQuery,
   ): Promise<ListJobResponseDto> {
     const [jobs, total] = await this.jobService.findMany(
+      ctx,
       ctx.data.userId,
       query,
     );

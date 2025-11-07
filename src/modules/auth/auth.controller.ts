@@ -19,13 +19,39 @@ import { MessageResponseDto } from '@/common/dto/response.dto';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Get('me')
+  @Get('user/me')
   @Require('admin', 'staff')
-  async getMe(@Ctx('user') ctx: UserRequestContext): Promise<GetMeResponseDto> {
+  async getMeUser(
+    @Ctx('user') ctx: UserRequestContext,
+  ): Promise<GetMeResponseDto> {
     const user = await this.authService.getMe(ctx.data.userId);
 
     return {
       message: SUCCESS.EntityFetched('User'),
+      data: {
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        image: user.image
+          ? {
+              id: user.image.id,
+              url: user.image.url,
+              name: user.image.name,
+            }
+          : null,
+      },
+    };
+  }
+
+  @Get('customer/me')
+  @Require('customer')
+  async getMeCustomer(
+    @Ctx('customer') ctx: UserRequestContext,
+  ): Promise<GetMeResponseDto> {
+    const user = await this.authService.getMeCustomer(ctx.data.userId);
+
+    return {
+      message: SUCCESS.EntityFetched('Customer'),
       data: {
         id: user.id,
         fullName: user.fullName,

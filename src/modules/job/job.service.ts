@@ -28,6 +28,7 @@ import { Customer } from '@/entities/customer.entity';
 import { UserRole } from '@/entities/types/user';
 import { ConnectionService } from '@/connection.service';
 import { RequestContext } from '@/common/requestContext';
+import { UserRequestContext } from '@/common/decorators/ctx.decorator';
 
 @Injectable()
 export class JobService {
@@ -78,14 +79,17 @@ export class JobService {
     return job;
   }
 
-  async findMany(staffId: string, filters: ListJobQuery) {
+  async findMany(ctx: RequestContext, staffId: string, filters: ListJobQuery) {
     return this.em.findAndCount(
       Job,
       {
         site: {
           customer: filters.customerId,
         },
-        assignedTo: this.em.getReference(User, staffId),
+        assignedTo:
+          (ctx as UserRequestContext).data.type === UserRole.STAFF
+            ? this.em.getReference(User, staffId)
+            : undefined,
         title: filters.search ? { $like: `%${filters.search}%` } : undefined,
       },
       {

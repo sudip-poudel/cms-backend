@@ -94,6 +94,18 @@ export class AuthService {
     return user;
   }
 
+  async getMeCustomer(userId: string) {
+    const user = await this.em.findOne(
+      CustomerUser,
+      { id: userId },
+      { populate: ['image'] },
+    );
+    if (!user) {
+      throw new EntityNotFoundException('User');
+    }
+    return user;
+  }
+
   async verifyOtp(data: VerrifyOtpDto) {
     const user = await this.em.findOne(
       User,
