@@ -1,5 +1,6 @@
 import { EnumProperty, NestedDto, Optional } from '@/common/decorators';
 import { AssetDto } from '@/common/dto/assset.dto';
+import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
   PaginationResponseDTO,
@@ -146,6 +147,9 @@ export class GetJobDto {
   @IsDateString()
   createdAt!: string;
 
+  @NestedDto(IdNameDto)
+  assignedStaff!: IdNameDto | null;
+
   @NestedDto(GetJobSiteDto, { optional: true })
   site?: GetJobSiteDto | null;
 
@@ -177,6 +181,9 @@ export class ListJobDto {
 
   @IsNumber()
   jobNumber!: number;
+
+  @NestedDto(IdNameDto)
+  assignedStaff!: IdNameDto | null;
 
   @IsDateString()
   startAt: string | null;

@@ -56,6 +56,12 @@ export class JobController {
         status: j.status,
         startAt: j.startAt.toISOString(),
         createdAt: j.createdAt.toISOString(),
+        assignedStaff: j.assignedTo
+          ? {
+              id: j.assignedTo.id,
+              name: j.assignedTo.fullName,
+            }
+          : null,
         site: j.site
           ? {
               id: j.site.id,
@@ -103,6 +109,12 @@ export class JobController {
         status: job.status,
         startAt: job.startAt.toISOString(),
         createdAt: job.createdAt.toISOString(),
+        assignedStaff: job.assignedTo
+          ? {
+              id: job.assignedTo.id,
+              name: job.assignedTo.fullName,
+            }
+          : null,
         site: job.site
           ? {
               id: job.site.id,

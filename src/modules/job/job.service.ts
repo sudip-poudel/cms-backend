@@ -93,7 +93,7 @@ export class JobService {
         title: filters.search ? { $like: `%${filters.search}%` } : undefined,
       },
       {
-        populate: ['site.location', 'site.customer', 'createdBy'],
+        populate: ['site.location', 'site.customer', 'createdBy', 'assignedTo'],
         orderBy: { createdAt: 'DESC' },
         limit: filters.take,
         offset: (filters.take || 0) * (filters.page || 0),
@@ -106,7 +106,12 @@ export class JobService {
       Job,
       { id },
       {
-        populate: ['site.customer', 'site.location', 'checklists.attachments'],
+        populate: [
+          'site.customer',
+          'site.location',
+          'checklists.attachments',
+          'assignedTo',
+        ],
       },
     );
     if (!job) {
