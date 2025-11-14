@@ -3,7 +3,6 @@ import { Injectable } from '@nestjs/common';
 import { Job } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { ListJobQueryDto } from '@/modules/job/job.dto';
-import { signPayload } from '@/common/utils/jwt';
 import { ConfigService } from '@nestjs/config';
 import { AppConfig } from '@/configuration/config';
 import { sign } from 'jsonwebtoken';

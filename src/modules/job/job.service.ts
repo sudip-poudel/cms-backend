@@ -29,7 +29,6 @@ import { UserRole } from '@/entities/types/user';
 import { ConnectionService } from '@/connection.service';
 import { RequestContext } from '@/common/requestContext';
 import { UserRequestContext } from '@/common/decorators/ctx.decorator';
-import { verify } from 'jsonwebtoken';
 import { AppConfig } from '@/configuration/config';
 import { ConfigService } from '@nestjs/config';
 import { decodePayload } from '@/common/utils/jwt';

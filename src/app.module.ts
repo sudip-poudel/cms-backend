@@ -19,8 +19,7 @@ import { MailerModule } from '@nestjs-modules/mailer';
 import { RedisProvider } from './redis.provider';
 import { CustomerModule } from './modules/customer/customer.module';
 import { ConnectionService } from './connection.service';
-import { PostgreSqlDriver } from '@mikro-orm/postgresql';
-import * as path from 'path';
+import { ManagerModule } from './modules/manager/manager.module';
 
 @Global()
 @Module({
@@ -98,6 +97,7 @@ import * as path from 'path';
     SiteModule,
     JobModule,
     CustomerModule,
+    ManagerModule,
   ],
   controllers: [AppController],
   providers: [
