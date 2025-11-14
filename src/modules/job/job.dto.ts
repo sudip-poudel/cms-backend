@@ -40,7 +40,7 @@ export class CreateJobRequestDto {
   customerId: string;
 }
 
-export class ListJobQuery extends IntersectionType(
+export class ListJobQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
 ) {
@@ -218,6 +218,9 @@ export class StartJobRequestDto {
 
   @IsDateString()
   startedAt!: Date;
+
+  @IsString()
+  token: string;
 }
 
 export class AssignJobParamsDto {

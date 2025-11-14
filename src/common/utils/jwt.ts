@@ -4,11 +4,9 @@ import { sign, SignOptions, verify } from 'jsonwebtoken';
 export function signPayload<T extends AuthPayload>(
   payload: T,
   secret: string,
-  expiresIn: SignOptions['expiresIn'],
+  options: SignOptions,
 ) {
-  return sign(payload, secret, {
-    expiresIn,
-  });
+  return sign(payload, secret, options);
 }
 
 export function decodePayload<T>(

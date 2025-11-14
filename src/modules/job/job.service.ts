@@ -2,7 +2,7 @@ import { EntityManager } from '@mikro-orm/core';
 import { Injectable } from '@nestjs/common';
 import {
   CreateJobRequestDto,
-  ListJobQuery,
+  ListJobQueryDto,
   StartJobRequestDto,
 } from './job.dto';
 import { unique } from '@/common/utils/unique';
@@ -29,12 +29,17 @@ import { UserRole } from '@/entities/types/user';
 import { ConnectionService } from '@/connection.service';
 import { RequestContext } from '@/common/requestContext';
 import { UserRequestContext } from '@/common/decorators/ctx.decorator';
+import { verify } from 'jsonwebtoken';
+import { AppConfig } from '@/configuration/config';
+import { ConfigService } from '@nestjs/config';
+import { decodePayload } from '@/common/utils/jwt';
 
 @Injectable()
 export class JobService {
   constructor(
     private readonly em: EntityManager,
     private connection: ConnectionService,
+    private configService: ConfigService<AppConfig, true>,
     private assetService: AssetService,
   ) {}
 
@@ -79,7 +84,11 @@ export class JobService {
     return job;
   }
 
-  async findMany(ctx: RequestContext, staffId: string, filters: ListJobQuery) {
+  async findMany(
+    ctx: RequestContext,
+    staffId: string,
+    filters: ListJobQueryDto,
+  ) {
     return this.em.findAndCount(
       Job,
       {
@@ -200,6 +209,15 @@ export class JobService {
 
     if (!job.site) {
       throw new EntityNotFoundException('Job Site');
+    }
+
+    const payload = decodePayload<string>(
+      data.token,
+      this.configService.get('jwtSecret', { infer: true }),
+    );
+
+    if (!payload.valid || payload.data !== job.site.customer.id) {
+      throw new GeneralException('Invalid QR Token');
     }
 
     const staffLocation = {

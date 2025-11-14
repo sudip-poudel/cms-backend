@@ -2,14 +2,14 @@ import { EntityManager } from '@mikro-orm/core';
 import { Injectable } from '@nestjs/common';
 import { Job } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
-import { ListJobQuery } from '@/modules/job/job.dto';
+import { ListJobQueryDto } from '@/modules/job/job.dto';
 import { CustomerUser } from '@/entities/customerUser.entity';
 
 @Injectable()
 export class CustomerJobService {
   constructor(private readonly em: EntityManager) {}
 
-  async findMany(customerId: string, filters: ListJobQuery) {
+  async findMany(customerId: string, filters: ListJobQueryDto) {
     return this.em.findAndCount(
       Job,
       {

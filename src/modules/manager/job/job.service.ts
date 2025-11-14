@@ -1,0 +1,67 @@
+import { EntityManager } from '@mikro-orm/core';
+import { Injectable } from '@nestjs/common';
+import { Job } from '@/entities';
+import { EntityNotFoundException } from '@/common/error/common.errors';
+import { ListJobQueryDto } from '@/modules/job/job.dto';
+import { signPayload } from '@/common/utils/jwt';
+import { ConfigService } from '@nestjs/config';
+import { AppConfig } from '@/configuration/config';
+import { sign } from 'jsonwebtoken';
+
+@Injectable()
+export class ManagerJobService {
+  constructor(
+    private readonly em: EntityManager,
+    private readonly config: ConfigService<AppConfig, true>,
+  ) {}
+  async findMany(customerId: string, filters: ListJobQueryDto) {
+    return this.em.findAndCount(
+      Job,
+      {
+        site: {
+          customer: customerId,
+        },
+        title: filters.search ? { $like: `%${filters.search}%` } : undefined,
+      },
+      {
+        populate: ['site.location', 'site.customer', 'createdBy', 'assignedTo'],
+        orderBy: { createdAt: 'DESC' },
+        limit: filters.take,
+        offset: (filters.take || 0) * (filters.page || 0),
+      },
+    );
+  }
+
+  async findOne(id: string, cutomerId: string) {
+    const job = await this.em.findOne(
+      Job,
+      {
+        id,
+        site: {
+          customer: cutomerId,
+        },
+      },
+      {
+        populate: [
+          'site.customer',
+          'site.location',
+          'checklists.attachments',
+          'assignedTo',
+        ],
+      },
+    );
+    if (!job) {
+      throw new EntityNotFoundException('Job');
+    }
+    return job;
+  }
+
+  generateQrToken(customerId: string) {
+    const secret = this.config.get('jwtSecret', { infer: true });
+    const token = sign(customerId, secret, {
+      expiresIn: '365d',
+    });
+
+    return token;
+  }
+}

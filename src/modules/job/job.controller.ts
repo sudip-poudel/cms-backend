@@ -15,7 +15,7 @@ import {
   AssignJobParamsDto,
   CreateJobRequestDto,
   GetJobResponseDto,
-  ListJobQuery,
+  ListJobQueryDto,
   ListJobResponseDto,
   StartJobRequestDto,
 } from './job.dto';
@@ -38,7 +38,7 @@ export class JobController {
   @ValidateResponse(ListJobResponseDto)
   async jobs(
     @Ctx('user') ctx: UserRequestContext,
-    @Query() query: ListJobQuery,
+    @Query() query: ListJobQueryDto,
   ): Promise<ListJobResponseDto> {
     const [jobs, total] = await this.jobService.findMany(
       ctx,

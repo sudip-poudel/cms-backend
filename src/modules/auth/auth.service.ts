@@ -137,7 +137,9 @@ export class AuthService {
         userId: user.id,
       },
       secret,
-      '15d',
+      {
+        expiresIn: '15d',
+      },
     );
 
     await this.redis.del(`OTP_${data.email}`);
@@ -179,7 +181,9 @@ export class AuthService {
         userId: manager.id,
       },
       secret,
-      '15d',
+      {
+        expiresIn: '15d',
+      },
     );
 
     await this.redis.del(`OTP_${data.email}`);
