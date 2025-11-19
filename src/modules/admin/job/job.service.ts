@@ -83,21 +83,14 @@ export class AdminJobService {
     return job;
   }
 
-  async findMany(
-    ctx: RequestContext,
-    staffId: string,
-    filters: ListJobQueryDto,
-  ) {
+  async findMany(filters: ListJobQueryDto) {
     return this.em.findAndCount(
       Job,
       {
         site: {
           customer: filters.customerId,
         },
-        assignedTo:
-          (ctx as UserRequestContext).data.type === UserRole.STAFF
-            ? this.em.getReference(User, staffId)
-            : undefined,
+        assignedTo: filters.staffId,
         title: filters.search ? { $like: `%${filters.search}%` } : undefined,
       },
       {

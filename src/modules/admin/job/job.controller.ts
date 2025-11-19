@@ -36,15 +36,8 @@ export class AdminJobController {
   @Get('')
   @Require('admin')
   @ValidateResponse(ListJobResponseDto)
-  async jobs(
-    @Ctx('user') ctx: UserRequestContext,
-    @Query() query: ListJobQueryDto,
-  ): Promise<ListJobResponseDto> {
-    const [jobs, total] = await this.jobService.findMany(
-      ctx,
-      ctx.data.userId,
-      query,
-    );
+  async jobs(@Query() query: ListJobQueryDto): Promise<ListJobResponseDto> {
+    const [jobs, total] = await this.jobService.findMany(query);
 
     return {
       message: SUCCESS.EntityFetched('Jobs'),

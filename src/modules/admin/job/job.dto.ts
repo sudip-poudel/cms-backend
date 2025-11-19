@@ -47,6 +47,10 @@ export class ListJobQueryDto extends IntersectionType(
   @IsUUID()
   @Optional()
   staffId?: string;
+
+  @IsUUID()
+  @Optional()
+  customerId?: string;
 }
 
 export class ListCustomertJobQuery extends IntersectionType(
