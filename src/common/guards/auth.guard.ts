@@ -53,6 +53,11 @@ export class AuthGuard implements CanActivate {
 
       if (!permissionAllowed) {
         Logger.error('User does not have required permissions', 'AuthGuard');
+        Logger.error(
+          `Required: ${requiredPermissions.toString()}`,
+          'AuthGuard',
+        );
+        Logger.error(`Has: ${ctx.data as any}`, 'AuthGuard');
         throw new NotAuthorizedException();
       }
       return true;

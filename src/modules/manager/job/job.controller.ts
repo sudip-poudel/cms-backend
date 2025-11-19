@@ -1,6 +1,6 @@
 import { SUCCESS } from '@/common/constants/successResponse';
 import { ValidateResponse } from '@/common/decorators';
-import { ManagerController } from '@/common/decorators/controller.decorator';
+import { ControllerManager } from '@/common/decorators/controller.decorator';
 import { Ctx, CustomerRequestContext } from '@/common/decorators/ctx.decorator';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import { Throws } from '@/common/decorators/throws.decorator';
@@ -14,12 +14,12 @@ import {
   ListJobResponseDto,
   GetJobResponseDto,
   ListJobQueryDto,
-} from '@/modules/job/job.dto';
+} from '@/modules/admin/job/job.dto';
 import { Get, Param, Query } from '@nestjs/common';
 import { ManagerJobService } from './job.service';
 import { ManagerGenerateQrTokenResponseDto } from './job.dto';
 
-@ManagerController('job')
+@ControllerManager('job')
 export class ManagerJobController {
   constructor(private readonly jobService: ManagerJobService) {}
 

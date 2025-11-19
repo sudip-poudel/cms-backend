@@ -3,7 +3,6 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import * as pino from 'pino';
-import { UserModule } from './modules/user/user.module';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { LoggerModule } from 'pino-nestjs';
 import { AuthModule } from './modules/auth/auth.module';
@@ -12,14 +11,12 @@ import config, { AppConfig } from './configuration/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { AuthGuard } from './common/guards/auth.guard';
-import { SowModule } from './modules/sow/sow.module';
-import { SiteModule } from './modules/site/site.module';
-import { JobModule } from './modules/job/job.module';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { RedisProvider } from './redis.provider';
-import { CustomerModule } from './modules/customer/customer.module';
 import { ConnectionService } from './connection.service';
 import { ManagerModule } from './modules/manager/manager.module';
+import { AdminModule } from './modules/admin/admin.module';
+import { StaffModule } from './modules/staff/staff.module';
 
 @Global()
 @Module({
@@ -90,14 +87,11 @@ import { ManagerModule } from './modules/manager/manager.module';
       inject: [ConfigService],
     }),
     MikroOrmModule.forRoot(),
-    UserModule,
     AuthModule,
     AssetModule,
-    SowModule,
-    SiteModule,
-    JobModule,
-    CustomerModule,
+    AdminModule,
     ManagerModule,
+    StaffModule,
   ],
   controllers: [AppController],
   providers: [

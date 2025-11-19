@@ -1,0 +1,188 @@
+import {
+  Body,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UploadedFiles,
+  UseInterceptors,
+} from '@nestjs/common';
+import { AdminJobService } from './job.service';
+import { Require } from '@/common/decorators/requiredRole.decorator';
+import {
+  AssignJobParamsDto,
+  CreateJobRequestDto,
+  GetJobResponseDto,
+  ListJobQueryDto,
+  ListJobResponseDto,
+  StartJobRequestDto,
+} from './job.dto';
+import { SUCCESS } from '@/common/constants/successResponse';
+import { getPaginationResponse } from '@/common/utils/pagination.util';
+import { IdDto } from '@/common/dto/idName.dto';
+import { ValidateResponse } from '@/common/decorators';
+import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
+import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { Transaction } from '@/common/decorators/transaction.decorator';
+import { UpdateChecklistSowRequestDto } from '../user/dto/user.dto';
+import { ControllerAdmin } from '@/common/decorators/controller.decorator';
+
+@ControllerAdmin('job')
+export class AdminJobController {
+  constructor(private readonly jobService: AdminJobService) {}
+
+  @Get('')
+  @Require('admin')
+  @ValidateResponse(ListJobResponseDto)
+  async jobs(
+    @Ctx('user') ctx: UserRequestContext,
+    @Query() query: ListJobQueryDto,
+  ): Promise<ListJobResponseDto> {
+    const [jobs, total] = await this.jobService.findMany(
+      ctx,
+      ctx.data.userId,
+      query,
+    );
+
+    return {
+      message: SUCCESS.EntityFetched('Jobs'),
+      data: jobs.map((j) => ({
+        id: j.id,
+        title: j.title,
+        description: j.description,
+        jobNumber: j.jobNumber,
+        status: j.status,
+        startAt: j.startAt.toISOString(),
+        createdAt: j.createdAt.toISOString(),
+        assignedStaff: j.assignedTo
+          ? {
+              id: j.assignedTo.id,
+              name: j.assignedTo.fullName,
+            }
+          : null,
+        site: j.site
+          ? {
+              id: j.site.id,
+              address: j.site.location.lineOne,
+              city: j.site.location.city,
+            }
+          : null,
+      })),
+      pagination: getPaginationResponse(jobs, total, query),
+    };
+  }
+
+  @Patch('checklistSow/:id')
+  @Require('admin')
+  @UseInterceptors(FilesInterceptor('attachments'))
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async updateChecklistSow(
+    @Ctx('user') ctx: UserRequestContext,
+    @Body() body: UpdateChecklistSowRequestDto,
+    @Param() param: IdDto,
+    @UploadedFiles() files: Express.Multer.File[],
+  ): Promise<MessageResponseWithIdDataDto> {
+    if (files && files.length > 0) {
+      body.attachments = files;
+    }
+    await this.jobService.updateChecklist(param.id, ctx.data.userId, body);
+    return {
+      message: SUCCESS.EntityUpdated('Checklist Sow'),
+      data: { id: param.id },
+    };
+  }
+
+  @Patch('/:jobId/:staffId')
+  @Require('admin')
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  @Transaction()
+  async assignStaffToJob(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() params: AssignJobParamsDto,
+  ): Promise<MessageResponseWithIdDataDto> {
+    const job = await this.jobService.assignJob(
+      ctx,
+      params.jobId,
+      params.staffId,
+    );
+    return {
+      message: SUCCESS.EntityUpdated('Job Assignment'),
+      data: { id: job.id },
+    };
+  }
+
+  @Get(':id')
+  @Require('admin')
+  @ValidateResponse(GetJobResponseDto)
+  async job(@Param() param: IdDto): Promise<GetJobResponseDto> {
+    const job = await this.jobService.findOne(param.id);
+
+    return {
+      message: SUCCESS.EntityFetched('Job'),
+      data: {
+        id: job.id,
+        title: job.title,
+        description: job.description,
+        jobNumber: job.jobNumber,
+        status: job.status,
+        startAt: job.startAt.toISOString(),
+        createdAt: job.createdAt.toISOString(),
+        assignedStaff: job.assignedTo
+          ? {
+              id: job.assignedTo.id,
+              name: job.assignedTo.fullName,
+            }
+          : null,
+        site: job.site
+          ? {
+              id: job.site.id,
+              address: job.site.location.lineOne,
+              city: job.site.location.city,
+            }
+          : null,
+        checklists: job.checklists.getItems().map((c) => ({
+          id: c.id,
+          name: c.scopeOfWork.title,
+          status: c.status,
+          remarks: c.remarks,
+          attachments: c.attachments.map((a) => ({
+            id: a.id,
+            url: a.url,
+            name: a.name,
+          })),
+        })),
+      },
+    };
+  }
+
+  @Post('')
+  @Require('admin')
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async createJob(
+    @Ctx('user') ctx: UserRequestContext,
+    @Body() body: CreateJobRequestDto,
+  ): Promise<MessageResponseWithIdDataDto> {
+    const job = await this.jobService.create(ctx.data.userId, body);
+    return {
+      message: SUCCESS.EntityCreated('Job'),
+      data: { id: job.id },
+    };
+  }
+
+  //TODO: Move to staff controller
+  @Post('start')
+  @Require('admin')
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async startJob(
+    @Ctx('user') ctx: UserRequestContext,
+    @Body() body: StartJobRequestDto,
+  ): Promise<MessageResponseWithIdDataDto> {
+    await this.jobService.startJob(ctx.data.userId, body);
+    return {
+      message: SUCCESS.EntityUpdated('Job Started'),
+      data: { id: body.jobId },
+    };
+  }
+}

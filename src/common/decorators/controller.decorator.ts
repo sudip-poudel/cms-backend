@@ -1,13 +1,13 @@
 import { applyDecorators, Controller } from '@nestjs/common';
 
-export function AdminController(path: string) {
+export function ControllerAdmin(path: string) {
   return applyDecorators(Controller(`admin/${path}`));
 }
 
-export function StaffController(path: string) {
+export function ControllerStaff(path: string) {
   return applyDecorators(Controller(`staff/${path}`));
 }
 
-export function ManagerController(path: string) {
+export function ControllerManager(path: string) {
   return applyDecorators(Controller(`manager/${path}`));
 }

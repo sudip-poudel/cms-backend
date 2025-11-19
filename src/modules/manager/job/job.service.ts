@@ -2,7 +2,7 @@ import { EntityManager } from '@mikro-orm/core';
 import { Injectable } from '@nestjs/common';
 import { Job } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
-import { ListJobQueryDto } from '@/modules/job/job.dto';
+import { ListJobQueryDto } from '@/modules/admin/job/job.dto';
 import { ConfigService } from '@nestjs/config';
 import { AppConfig } from '@/configuration/config';
 import { sign } from 'jsonwebtoken';
@@ -57,9 +57,7 @@ export class ManagerJobService {
 
   generateQrToken(customerId: string) {
     const secret = this.config.get('jwtSecret', { infer: true });
-    const token = sign(customerId, secret, {
-      expiresIn: '365d',
-    });
+    const token = sign(customerId, secret);
 
     return token;
   }
