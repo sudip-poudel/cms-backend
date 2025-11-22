@@ -22,6 +22,10 @@ export class ListJobQueryDto extends IntersectionType(
   @IsUUID()
   @Optional()
   customerId?: string;
+
+  @EnumProperty(JobStatus)
+  @Optional()
+  status?: JobStatus;
 }
 
 export class ListCustomertJobQuery extends IntersectionType(
