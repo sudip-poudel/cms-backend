@@ -1,5 +1,5 @@
 import { Body, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { CustomerService } from '../services/customer.service';
+import { AdminCustomerService } from '../services/customer.service';
 import {
   ListCustomerResponseDto,
   CreateCustomerRequestDto,
@@ -20,8 +20,8 @@ import { Require } from '@/common/decorators/requiredRole.decorator';
 import { ControllerAdmin } from '@/common/decorators/controller.decorator';
 
 @ControllerAdmin('customer')
-export class CustomerController {
-  constructor(private readonly customerService: CustomerService) {}
+export class AdminCustomerController {
+  constructor(private readonly customerService: AdminCustomerService) {}
 
   @Get('')
   @Require('admin')

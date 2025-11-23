@@ -1,5 +1,5 @@
 import { Body, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { SiteService } from './site.service';
+import { AdminSiteService } from './site.service';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 import {
@@ -18,8 +18,8 @@ import { IdDto } from '@/common/dto/idName.dto';
 import { ControllerAdmin } from '@/common/decorators/controller.decorator';
 
 @ControllerAdmin('site')
-export class SiteController {
-  constructor(private readonly siteService: SiteService) {}
+export class AdminSiteController {
+  constructor(private readonly siteService: AdminSiteService) {}
 
   @Get('')
   @Require('admin')

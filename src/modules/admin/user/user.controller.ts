@@ -18,6 +18,8 @@ import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 import {
   CreateGeneralDto,
   CreateManagerDto,
+  GetGeneralResponseDto,
+  GetManagerResponseDto,
   ListGeneralResponseDto,
   ListManagerQueryDto,
   ListManagerResponseDto,
@@ -57,7 +59,7 @@ export class AdminUserController {
               name: manager.image.name,
             }
           : null,
-        createdAt: manager.createdAt.toISOString(),
+        createdAt: manager.createdAt,
         createdBy: {
           id: manager.createdBy.id,
           name: manager.createdBy.fullName,
@@ -96,6 +98,74 @@ export class AdminUserController {
         createdAt: manager.createdAt.toISOString(),
       })),
       pagination: getPaginationResponse(generals, total, query),
+    };
+  }
+
+  /**
+   * Get a manager
+   */
+  @Get('general/:id')
+  @Require('admin')
+  @ValidateResponse(GetGeneralResponseDto)
+  async getGeneral(
+    @Ctx('user') _ctx: UserRequestContext,
+    @Param() param: IdDto,
+  ): Promise<GetGeneralResponseDto> {
+    const manager = await this.userService.getGeneral(param.id);
+
+    return {
+      message: SUCCESS.EntityFetched('Manager'),
+      data: {
+        id: manager.id,
+        fullName: manager.fullName,
+        email: manager.email,
+        image: manager.image
+          ? {
+              id: manager.image.id,
+              url: manager.image.url,
+              name: manager.image.name,
+            }
+          : null,
+        createdAt: manager.createdAt.toISOString(),
+        // createdBy: {
+        //   id: manager.createdBy.id,
+        //   name: manager.createdBy.fullName,
+        // },
+      },
+    };
+  }
+
+  /**
+   * Get a manager
+   */
+  @Get('manager/:id')
+  @Require('admin')
+  @ValidateResponse(GetManagerResponseDto)
+  async getManager(
+    @Ctx('user') _ctx: UserRequestContext,
+    @Param() param: IdDto,
+  ): Promise<GetManagerResponseDto> {
+    const manager = await this.userService.getManager(param.id);
+
+    return {
+      message: SUCCESS.EntityFetched('Manager'),
+      data: {
+        id: manager.id,
+        fullName: manager.fullName,
+        email: manager.email,
+        image: manager.image
+          ? {
+              id: manager.image.id,
+              url: manager.image.url,
+              name: manager.image.name,
+            }
+          : null,
+        createdAt: manager.createdAt,
+        createdBy: {
+          id: manager.createdBy.id,
+          name: manager.createdBy.fullName,
+        },
+      },
     };
   }
 

@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { SiteService } from './site.service';
-import { SiteController } from './site.controller';
+import { AdminSiteService } from './site.service';
+import { AdminSiteController } from './site.controller';
 
 @Module({
-  controllers: [SiteController],
-  providers: [SiteService],
+  controllers: [AdminSiteController],
+  providers: [AdminSiteService],
 })
 export class SiteModule {}

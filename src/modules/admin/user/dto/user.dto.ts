@@ -13,7 +13,7 @@ import {
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { ScopeOfWorkStatus } from '@/entities/types';
 import { ApiProperty, IntersectionType } from '@nestjs/swagger';
-import { IsDateString, IsString, IsUUID } from 'class-validator';
+import { IsDate, IsDateString, IsString, IsUUID } from 'class-validator';
 
 export class CreateManagerDto {
   @IsString()
@@ -93,8 +93,8 @@ class ListManagerDto {
   @IsString()
   fullName: string;
 
-  @IsDateString()
-  createdAt: string;
+  @IsDate()
+  createdAt: Date;
 
   @NestedDto(IdNameDto)
   createdBy: IdNameDto;
@@ -174,3 +174,19 @@ export class ListGeneralsQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
 ) {}
+
+export class GetManagerResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(ListManagerDto)
+  data: ListManagerDto;
+}
+
+export class GetGeneralResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(ListGeneralDto)
+  data: ListGeneralDto;
+}

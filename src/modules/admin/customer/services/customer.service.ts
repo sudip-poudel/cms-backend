@@ -11,7 +11,7 @@ import { ConnectionService } from '@/connection.service';
 import { RequestContext } from '@/common/requestContext';
 
 @Injectable()
-export class CustomerService {
+export class AdminCustomerService {
   constructor(private readonly connection: ConnectionService) {}
 
   findMany(ctx: RequestContext, query: ListCustomersQueryDto) {

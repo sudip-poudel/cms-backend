@@ -12,7 +12,7 @@ import { RequestContext } from '@/common/requestContext';
 import { ConnectionService } from '@/connection.service';
 
 @Injectable()
-export class SiteService {
+export class AdminSiteService {
   constructor(private readonly connection: ConnectionService) {}
 
   async create(

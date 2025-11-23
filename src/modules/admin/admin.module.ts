@@ -4,12 +4,12 @@ import { UserModule } from './user/user.module';
 import { SowModule } from './sow/sow.module';
 import { SiteModule } from './site/site.module';
 import { JobModule } from './job/job.module';
-import { CustomerModule } from './customer/customer.module';
+import { AdminCustomerModule } from './customer/customer.module';
 
 @Module({
   imports: [
     AssetModule,
-    CustomerModule,
+    AdminCustomerModule,
     UserModule,
     SowModule,
     SiteModule,

@@ -61,6 +61,32 @@ export class AdminUserService {
     );
   }
 
+  async getManager(managerId: string) {
+    const manager = await this.em.findOne(
+      CustomerUser,
+      { id: managerId },
+      { populate: ['image', 'createdBy'] },
+    );
+
+    if (!manager) {
+      throw new EntityNotFoundException('General');
+    }
+
+    return manager;
+  }
+  async getGeneral(generalId: string) {
+    const general = await this.em.findOne(
+      User,
+      { id: generalId, role: UserRole.STAFF },
+      { populate: ['image'] },
+    );
+    if (!general) {
+      throw new EntityNotFoundException('General');
+    }
+
+    return general;
+  }
+
   @Transactional()
   async createManager(createdByuserId: string, data: CreateManagerDto) {
     const file = data.photo;
