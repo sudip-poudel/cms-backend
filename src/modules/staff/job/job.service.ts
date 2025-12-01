@@ -35,6 +35,7 @@ export class StaffJobService {
           customer: filters.customerId,
         },
         assignedTo: this.em.getReference(User, staffId),
+        status: filters.status,
         title: filters.search ? { $like: `%${filters.search}%` } : undefined,
       },
       {
@@ -83,6 +84,10 @@ export class StaffJobService {
     );
     if (!checklistSow) {
       throw new EntityNotFoundException('Checklist SOW');
+    }
+
+    if (data.status === ScopeOfWorkStatus.CANCELLED && !data.remarks) {
+      throw new GeneralException('Remarks is required when cancelling SOW');
     }
 
     if (data.status) {

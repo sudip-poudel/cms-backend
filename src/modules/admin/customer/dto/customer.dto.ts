@@ -6,7 +6,7 @@ import {
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { IntersectionType, PartialType } from '@nestjs/swagger';
-import { IsString } from 'class-validator';
+import { IsBoolean, IsDateString, IsString } from 'class-validator';
 
 export class CreateCustomerRequestDto {
   @IsString()

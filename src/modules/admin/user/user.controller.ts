@@ -253,10 +253,15 @@ export class AdminUserController {
   @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async updateGeneral(
+    @Ctx('user') ctx: UserRequestContext,
     @Param() param: IdDto,
     @Body() data: UpdateGeneralDto,
   ): Promise<MessageResponseWithIdDataDto> {
-    const manager = await this.userService.updateGeneral(param.id, data);
+    const manager = await this.userService.updateGeneral(
+      param.id,
+      ctx.data.userId,
+      data,
+    );
 
     return {
       message: SUCCESS.EntityUpdated('General'),

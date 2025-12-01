@@ -13,7 +13,13 @@ import {
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { ScopeOfWorkStatus } from '@/entities/types';
 import { ApiProperty, IntersectionType } from '@nestjs/swagger';
-import { IsDate, IsDateString, IsString, IsUUID } from 'class-validator';
+import {
+  IsBoolean,
+  IsDate,
+  IsDateString,
+  IsString,
+  IsUUID,
+} from 'class-validator';
 
 export class CreateManagerDto {
   @IsString()
@@ -38,6 +44,11 @@ export class UpdateManagerDto {
   @IsString()
   @Optional()
   fullName: string;
+
+  @FormDataProperty('boolean')
+  @IsBoolean()
+  @Optional()
+  ended?: boolean;
 
   @ApiProperty({
     type: 'string',
@@ -69,6 +80,11 @@ export class UpdateGeneralDto {
   @IsString()
   @Optional()
   fullName: string;
+
+  @FormDataProperty('boolean')
+  @IsBoolean()
+  @Optional()
+  ended?: boolean;
 
   @IsString()
   @Optional()
@@ -152,6 +168,10 @@ export class UpdateChecklistSowRequestDto {
   @EnumProperty(ScopeOfWorkStatus)
   @Optional()
   status?: ScopeOfWorkStatus;
+
+  @IsString()
+  @Optional()
+  remarks?: string;
 
   @ApiProperty({
     type: 'string',

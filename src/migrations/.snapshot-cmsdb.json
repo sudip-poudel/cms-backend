@@ -194,6 +194,25 @@
           "enumItems": ["admin", "staff"],
           "mappedType": "enum"
         },
+        "ended_at": {
+          "name": "ended_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "length": 6,
+          "mappedType": "datetime"
+        },
+        "ended_by_id": {
+          "name": "ended_by_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "mappedType": "uuid"
+        },
         "image_id": {
           "name": "image_id",
           "type": "uuid",
@@ -245,6 +264,15 @@
         "user_deleted_by_id_foreign": {
           "constraintName": "user_deleted_by_id_foreign",
           "columnNames": ["deleted_by_id"],
+          "localTableName": "public.user",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.user",
+          "deleteRule": "set null",
+          "updateRule": "cascade"
+        },
+        "user_ended_by_id_foreign": {
+          "constraintName": "user_ended_by_id_foreign",
+          "columnNames": ["ended_by_id"],
           "localTableName": "public.user",
           "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",

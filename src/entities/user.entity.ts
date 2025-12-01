@@ -1,6 +1,7 @@
 import {
   Entity,
   Enum,
+  ManyToOne,
   OneToOne,
   Opt,
   Property,
@@ -38,6 +39,12 @@ export class User extends SoftDeletableEntity {
     nativeEnumName: 'user_role',
   })
   role: UserRole;
+
+  @Property({ type: 'timestamptz', nullable: true })
+  endedAt: Date | null;
+
+  @ManyToOne(() => User, { nullable: true })
+  endedBy: Rel<User> | null;
 
   @OneToOne(() => Asset, { nullable: true })
   image: Rel<Asset> | null;

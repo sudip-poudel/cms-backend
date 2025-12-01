@@ -1,4 +1,9 @@
-import { EnumProperty, NestedDto, Optional } from '@/common/decorators';
+import {
+  EnumProperty,
+  FormDataProperty,
+  NestedDto,
+  Optional,
+} from '@/common/decorators';
 import { AssetDto } from '@/common/dto/assset.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
@@ -7,8 +12,14 @@ import {
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { JobStatus, ScopeOfWorkStatus } from '@/entities/types';
-import { IntersectionType } from '@nestjs/swagger';
-import { IsDateString, IsNumber, IsString, IsUUID } from 'class-validator';
+import { ApiProperty, IntersectionType } from '@nestjs/swagger';
+import {
+  IsDateString,
+  IsIn,
+  IsNumber,
+  IsString,
+  IsUUID,
+} from 'class-validator';
 
 export class StaffUpdateJobStatusRequestDto {
   @EnumProperty(JobStatus)
@@ -23,8 +34,14 @@ export class ListJobQueryDto extends IntersectionType(
   @Optional()
   customerId?: string;
 
-  @EnumProperty(JobStatus)
+  @FormDataProperty('json')
+  @IsIn(Object.values(JobStatus), { each: true })
   @Optional()
+  @ApiProperty({
+    required: false,
+    type: 'string',
+    isArray: false,
+  })
   status?: JobStatus;
 }
 

@@ -86,7 +86,7 @@ export class AdminCustomerService {
       },
     );
 
-    await this.connection.db(ctx).flush();
+    await this.connection.db(ctx).persistAndFlush(customer);
     return customer;
   }
 }

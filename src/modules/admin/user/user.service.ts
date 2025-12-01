@@ -174,7 +174,18 @@ export class AdminUserService {
       },
       { ignoreUndefined: true },
     );
-    await this.em.flush();
+
+    if (data.ended !== undefined) {
+      if (data.ended) {
+        manager.endedAt = new Date();
+        manager.endedBy = this.em.getReference(User, userId);
+      } else {
+        manager.endedAt = null;
+        manager.endedBy = null;
+      }
+    }
+
+    await this.em.persistAndFlush(manager);
 
     return manager;
   }
@@ -226,7 +237,11 @@ export class AdminUserService {
     return general;
   }
 
-  async updateGeneral(generalId: string, data: UpdateGeneralDto) {
+  async updateGeneral(
+    generalId: string,
+    userId: string,
+    data: UpdateGeneralDto,
+  ) {
     const general = await this.em.findOne(
       User,
       { id: generalId, role: UserRole.STAFF },
@@ -257,7 +272,18 @@ export class AdminUserService {
       },
       { ignoreUndefined: true },
     );
-    await this.em.flush();
+
+    if (data.ended !== undefined) {
+      if (data.ended) {
+        general.endedAt = new Date();
+        general.endedBy = this.em.getReference(User, userId);
+      } else {
+        general.endedAt = null;
+        general.endedBy = null;
+      }
+    }
+
+    await this.em.persistAndFlush(general);
 
     return general;
   }
