@@ -63,6 +63,12 @@ export class StaffJobController {
               id: j.site.id,
               address: j.site.location.lineOne,
               city: j.site.location.city,
+              customer: j.site.customer
+                ? {
+                    id: j.site.customer.id,
+                    name: j.site.customer.name,
+                  }
+                : null,
             }
           : null,
       })),
@@ -120,6 +126,12 @@ export class StaffJobController {
               id: job.site.id,
               address: job.site.location.lineOne,
               city: job.site.location.city,
+              customer: job.site.customer
+                ? {
+                    id: job.site.customer.id,
+                    name: job.site.customer.name,
+                  }
+                : null,
             }
           : null,
         checklists: job.checklists.getItems().map((c) => ({

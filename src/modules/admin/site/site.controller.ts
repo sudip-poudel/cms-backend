@@ -112,15 +112,15 @@ export class AdminSiteController {
   @ValidateResponse(MessageResponseWithIdDataDto)
   async update(
     @Ctx('user') ctx: UserRequestContext,
-    @Query('id') id: string,
+    @Param() param: IdDto,
     @Body() body: UpdateSiteRequestDto,
   ): Promise<MessageResponseWithIdDataDto> {
-    await this.siteService.update(ctx, id, body);
+    await this.siteService.update(ctx, param.id, body);
 
     return {
       message: SUCCESS.EntityUpdated('Site'),
       data: {
-        id,
+        id: param.id,
       },
     };
   }

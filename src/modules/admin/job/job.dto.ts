@@ -5,6 +5,7 @@ import {
   Optional,
 } from '@/common/decorators';
 import { AssetDto } from '@/common/dto/assset.dto';
+import { DateFilterDto } from '@/common/dto/dateFilter.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
@@ -250,4 +251,24 @@ export class AssignJobParamsDto {
 
   @IsUUID()
   staffId: string;
+}
+
+export class AdminGetJobSummaryQueryDto extends IntersectionType(
+  DateFilterDto,
+) {}
+
+class AdminGetJobSummaryDto {
+  @IsNumber()
+  count!: number;
+
+  @EnumProperty(JobStatus)
+  status!: JobStatus;
+}
+
+export class AdminGetJobSummaryResponseDto {
+  @IsString()
+  message!: string;
+
+  @NestedDto(AdminGetJobSummaryDto, { isArray: true })
+  data!: AdminGetJobSummaryDto[];
 }

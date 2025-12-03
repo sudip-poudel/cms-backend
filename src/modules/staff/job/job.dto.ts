@@ -5,6 +5,7 @@ import {
   Optional,
 } from '@/common/decorators';
 import { AssetDto } from '@/common/dto/assset.dto';
+import { DateFilterDto } from '@/common/dto/dateFilter.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
@@ -29,6 +30,7 @@ export class StaffUpdateJobStatusRequestDto {
 export class ListJobQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
+  DateFilterDto,
 ) {
   @IsUUID()
   @Optional()
@@ -114,6 +116,9 @@ class GetJobSiteDto {
 
   @IsString()
   city!: string;
+
+  @NestedDto(IdNameDto, { optional: true })
+  customer!: IdNameDto | null;
 }
 
 export class GetJobDto {

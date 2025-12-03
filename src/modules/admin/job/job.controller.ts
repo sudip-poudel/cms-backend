@@ -11,6 +11,8 @@ import {
 import { AdminJobService } from './job.service';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import {
+  AdminGetJobSummaryQueryDto,
+  AdminGetJobSummaryResponseDto,
   AssignJobParamsDto,
   CreateJobRequestDto,
   GetJobResponseDto,
@@ -64,6 +66,24 @@ export class AdminJobController {
           : null,
       })),
       pagination: getPaginationResponse(jobs, total, query),
+    };
+  }
+
+  @Get('summary')
+  @Require('admin')
+  @ValidateResponse(AdminGetJobSummaryResponseDto)
+  async getJobSummary(
+    @Ctx('user') ctx: UserRequestContext,
+    @Query() query: AdminGetJobSummaryQueryDto,
+  ): Promise<AdminGetJobSummaryResponseDto> {
+    const summary = await this.jobService.summary(ctx, query);
+
+    return {
+      message: SUCCESS.EntityFetched('Job Summary'),
+      data: summary.map((s) => ({
+        status: s.status,
+        count: Number(s.count),
+      })),
     };
   }
 

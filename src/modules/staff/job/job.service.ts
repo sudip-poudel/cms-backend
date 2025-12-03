@@ -31,6 +31,7 @@ export class StaffJobService {
     return this.em.findAndCount(
       Job,
       {
+        startAt: dateFilter(filters.dateFrom, filters.dateTo),
         site: {
           customer: filters.customerId,
         },
@@ -119,16 +120,20 @@ export class StaffJobService {
         id: data.jobId,
         assignedTo: this.em.getReference(User, staffId),
         status: JobStatus.SCHEDULED,
-        startAt: dateFilter(undefined, data.startedAt),
       },
       { populate: ['site', 'site.location'] },
     );
+
     if (!job) {
       throw new EntityNotFoundException('Job');
     }
 
     if (!job.site) {
       throw new EntityNotFoundException('Job Site');
+    }
+
+    if (job.startAt > new Date()) {
+      throw new GeneralException('Job cannot be started before scheduled time');
     }
 
     const payload = decodePayload<string>(

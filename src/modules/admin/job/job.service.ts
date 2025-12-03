@@ -1,6 +1,7 @@
-import { EntityManager } from '@mikro-orm/core';
+import { EntityManager, sql } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import {
+  AdminGetJobSummaryQueryDto,
   CreateJobRequestDto,
   ListJobQueryDto,
   StartJobRequestDto,
@@ -27,7 +28,6 @@ import { Customer } from '@/entities/customer.entity';
 import { UserRole } from '@/entities/types/user';
 import { ConnectionService } from '@/connection.service';
 import { RequestContext } from '@/common/requestContext';
-import { UserRequestContext } from '@/common/decorators/ctx.decorator';
 import { AppConfig } from '@/configuration/config';
 import { ConfigService } from '@nestjs/config';
 import { decodePayload } from '@/common/utils/jwt';
@@ -283,5 +283,22 @@ export class AdminJobService {
     }
 
     return job;
+  }
+
+  async summary(_ctx: RequestContext, filters?: AdminGetJobSummaryQueryDto) {
+    const jobByStatus: {
+      status: JobStatus;
+      count: string;
+    }[] = await this.em
+      .createQueryBuilder(Job, 'j')
+      .select('status')
+      .where({
+        createdAt: dateFilter(filters?.dateFrom, filters?.dateTo),
+      })
+      .addSelect([sql`COUNT(*) as count`])
+      .groupBy('status')
+      .execute('all', true);
+
+    return jobByStatus;
   }
 }

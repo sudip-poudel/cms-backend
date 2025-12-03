@@ -1,6 +1,6 @@
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Inject, Injectable } from '@nestjs/common';
-import { LoginFor, LoginUserRequestDto, VerrifyOtpDto } from './auth.dto';
+import { LoginUserRequestDto, VerrifyOtpDto } from './auth.dto';
 import { User } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { AppConfig } from '@/configuration/config';
