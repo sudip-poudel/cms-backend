@@ -6,6 +6,7 @@ import { ListJobQueryDto } from '@/modules/admin/job/job.dto';
 import { ConfigService } from '@nestjs/config';
 import { AppConfig } from '@/configuration/config';
 import { sign } from 'jsonwebtoken';
+import { dateFilter } from '@/common/utils/dateFilter';
 
 @Injectable()
 export class ManagerJobService {
@@ -20,6 +21,8 @@ export class ManagerJobService {
         site: {
           customer: customerId,
         },
+        status: filters.status,
+        startAt: dateFilter(filters.dateFrom, filters.dateTo),
         title: filters.search ? { $like: `%${filters.search}%` } : undefined,
       },
       {

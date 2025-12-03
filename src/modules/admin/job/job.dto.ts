@@ -55,6 +55,7 @@ export class CreateJobRequestDto {
 export class ListJobQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
+  DateFilterDto,
 ) {
   @IsUUID()
   @Optional()

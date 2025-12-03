@@ -84,9 +84,32 @@ export class AdminSiteService {
       throw new EntityNotFoundException('Site');
     }
 
-    assign(site, data, { ignoreUndefined: true });
+    const { location, ...patch } = data;
+
+    assign(
+      site,
+      {
+        ...patch,
+        location: {
+          ...site.location,
+          ...location,
+        },
+      },
+      { ignoreUndefined: true },
+    );
 
     await em.flush();
     return site;
+  }
+
+  async delete(ctx: RequestContext, id: string) {
+    const em = this.connection.db(ctx);
+    const site = await em.findOne(Site, { id });
+    if (!site) {
+      throw new EntityNotFoundException('Site');
+    }
+    await em.remove(site).flush();
+
+    return true;
   }
 }

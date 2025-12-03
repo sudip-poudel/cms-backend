@@ -4,7 +4,7 @@ import { Require } from '@/common/decorators/requiredRole.decorator';
 import { IdDto } from '@/common/dto/idName.dto';
 import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
-import { Get, Query, Patch, Param, Body, Post } from '@nestjs/common';
+import { Get, Query, Patch, Param, Body, Post, Delete } from '@nestjs/common';
 import {
   CreateScopeOfWorkGroupRequestDto,
   GetSOWGroupResponseDto,
@@ -91,6 +91,18 @@ export class AdminSowGroupController {
       data: {
         id: sow.id,
       },
+    };
+  }
+
+  @Delete('/:id')
+  @Require('admin')
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async delete(@Param() param: IdDto): Promise<MessageResponseWithIdDataDto> {
+    await this.sowGroupService.delete(param.id);
+
+    return {
+      message: SUCCESS.EntityDeleted('Scope of Work Group'),
+      data: { id: param.id },
     };
   }
 }

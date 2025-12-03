@@ -1,4 +1,4 @@
-import { Body, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { AdminSiteService } from './site.service';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
@@ -122,6 +122,22 @@ export class AdminSiteController {
       data: {
         id: param.id,
       },
+    };
+  }
+
+  @Delete('/:id')
+  @Require('admin')
+  @Transaction()
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async delete(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() param: IdDto,
+  ): Promise<MessageResponseWithIdDataDto> {
+    await this.siteService.delete(ctx, param.id);
+
+    return {
+      message: SUCCESS.EntityDeleted('Site'),
+      data: { id: param.id },
     };
   }
 }

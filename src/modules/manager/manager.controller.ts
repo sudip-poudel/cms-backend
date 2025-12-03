@@ -1,4 +1,8 @@
-import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
+import {
+  Ctx,
+  CustomerRequestContext,
+  UserRequestContext,
+} from '@/common/decorators/ctx.decorator';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import { Throws } from '@/common/decorators/throws.decorator';
 import { NotAuthorizedException } from '@/common/error/common.errors';
@@ -10,7 +14,7 @@ import { SUCCESS } from '@/common/constants/successResponse';
 import { ValidateResponse } from '@/common/decorators';
 import { DashboardSummaryResponseDto } from './dto/manager.dto';
 
-@ControllerManager('manager')
+@ControllerManager('')
 export class ManagerController {
   constructor(private readonly managerService: ManagerService) {}
 
@@ -19,9 +23,9 @@ export class ManagerController {
   @Throws(NotAuthorizedException)
   @ValidateResponse(DashboardSummaryResponseDto)
   async getSummary(
-    @Ctx('user') ctx: UserRequestContext,
+    @Ctx('customer') ctx: CustomerRequestContext,
   ): Promise<DashboardSummaryResponseDto> {
-    const summary = await this.managerService.getSummary(ctx.data.userId);
+    const summary = await this.managerService.getSummary(ctx.data.customerId);
 
     return {
       message: SUCCESS.EntityFetched('Summary'),

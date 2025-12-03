@@ -1,4 +1,4 @@
-import { Body, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import { ValidateResponse } from '@/common/decorators';
 import {
@@ -91,6 +91,18 @@ export class AdminSowController {
       data: {
         id: sow.id,
       },
+    };
+  }
+
+  @Delete('/:id')
+  @Require('admin')
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async delete(@Param() param: IdDto): Promise<MessageResponseWithIdDataDto> {
+    await this.sowService.delete(param.id);
+
+    return {
+      message: SUCCESS.EntityDeleted('Scope of Work'),
+      data: { id: param.id },
     };
   }
 }
