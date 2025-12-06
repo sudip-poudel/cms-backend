@@ -83,7 +83,7 @@ export class AdminSiteService {
     const site = await em.findOne(
       Site,
       { id },
-      { populate: ['location', 'cleaners'] },
+      { populate: ['location', 'siteCleaners'] },
     );
 
     if (!site) {
@@ -106,13 +106,13 @@ export class AdminSiteService {
 
     if (cleanerIds && cleanerIds.length > 0) {
       const { idsToAdd, idsToDelete } = addDelete(
-        site.cleaners.map((a) => a.id),
+        site.siteCleaners.map((a) => a.id),
         cleanerIds,
       );
 
       await em.nativeDelete(SiteCleaner, { site: { $in: idsToDelete } });
 
-      site.cleaners.remove((a) => idsToDelete.includes(a.id));
+      site.siteCleaners.remove((a) => idsToDelete.includes(a.id));
 
       for (const id of idsToAdd) {
         const cleanerRef = em.getReference(User, id);
@@ -120,7 +120,7 @@ export class AdminSiteService {
           site: site,
           cleaner: cleanerRef,
         });
-        site.cleaners.add(siteCleaner);
+        site.siteCleaners.add(siteCleaner);
       }
 
       await em.flush();
