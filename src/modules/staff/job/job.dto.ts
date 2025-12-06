@@ -23,8 +23,13 @@ import {
 } from 'class-validator';
 
 export class StaffUpdateJobStatusRequestDto {
-  @EnumProperty(JobStatus)
-  status: JobStatus;
+  @IsIn([JobStatus.CANCELLED, JobStatus.COMPLETED])
+  @ApiProperty({
+    type: 'string',
+    enum: [JobStatus.CANCELLED, JobStatus.COMPLETED],
+    isArray: false,
+  })
+  status: JobStatus.CANCELLED | JobStatus.COMPLETED;
 }
 
 export class ListJobQueryDto extends IntersectionType(

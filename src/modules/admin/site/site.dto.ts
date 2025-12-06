@@ -73,6 +73,10 @@ export class UpdateSiteRequestDto {
   @Optional()
   description?: string;
 
+  @IsUUID(undefined, { each: true })
+  @Optional()
+  cleanerIds?: string[];
+
   @NestedDto(UpdateSiteLocationDto, { optional: true })
   location?: UpdateSiteLocationDto;
 }

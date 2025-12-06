@@ -10,6 +10,8 @@ import { EntityNotFoundException } from '@/common/error/common.errors';
 import { Customer } from '@/entities/customer.entity';
 import { RequestContext } from '@/common/requestContext';
 import { ConnectionService } from '@/connection.service';
+import { SiteCleaner } from '@/entities/siteCleaner.entity';
+import { addDelete } from '@/common/utils/addDelete';
 
 @Injectable()
 export class AdminSiteService {
@@ -78,13 +80,17 @@ export class AdminSiteService {
 
   async update(ctx: RequestContext, id: string, data: UpdateSiteRequestDto) {
     const em = this.connection.db(ctx);
-    const site = await em.findOne(Site, { id }, { populate: ['location'] });
+    const site = await em.findOne(
+      Site,
+      { id },
+      { populate: ['location', 'cleaners'] },
+    );
 
     if (!site) {
       throw new EntityNotFoundException('Site');
     }
 
-    const { location, ...patch } = data;
+    const { location, cleanerIds, ...patch } = data;
 
     assign(
       site,
@@ -98,8 +104,28 @@ export class AdminSiteService {
       { ignoreUndefined: true },
     );
 
-    await em.flush();
-    return site;
+    if (cleanerIds && cleanerIds.length > 0) {
+      const { idsToAdd, idsToDelete } = addDelete(
+        site.cleaners.map((a) => a.id),
+        cleanerIds,
+      );
+
+      await em.nativeDelete(SiteCleaner, { site: { $in: idsToDelete } });
+
+      site.cleaners.remove((a) => idsToDelete.includes(a.id));
+
+      for (const id of idsToAdd) {
+        const cleanerRef = em.getReference(User, id);
+        const siteCleaner = em.create(SiteCleaner, {
+          site: site,
+          cleaner: cleanerRef,
+        });
+        site.cleaners.add(siteCleaner);
+      }
+
+      await em.flush();
+      return site;
+    }
   }
 
   async delete(ctx: RequestContext, id: string) {
