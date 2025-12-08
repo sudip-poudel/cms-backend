@@ -18,7 +18,7 @@ import {
   GetJobResponseDto,
   ListJobQueryDto,
   ListJobResponseDto,
-  StartJobRequestDto,
+  UpdateJobRequestDto,
 } from './job.dto';
 import { SUCCESS } from '@/common/constants/successResponse';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
@@ -62,6 +62,7 @@ export class AdminJobController {
               id: j.site.id,
               address: j.site.location.lineOne,
               city: j.site.location.city,
+              title: j.site.title,
             }
           : null,
       })),
@@ -153,6 +154,7 @@ export class AdminJobController {
               id: job.site.id,
               address: job.site.location.lineOne,
               city: job.site.location.city,
+              title: job.site.title,
             }
           : null,
         checklists: job.checklists.getItems().map((c) => ({
@@ -184,18 +186,19 @@ export class AdminJobController {
     };
   }
 
-  //TODO: Move to staff controller
-  @Post('start')
+  @Patch(':id')
   @Require('admin')
+  @Transaction()
   @ValidateResponse(MessageResponseWithIdDataDto)
-  async startJob(
+  async update(
     @Ctx('user') ctx: UserRequestContext,
-    @Body() body: StartJobRequestDto,
-  ): Promise<MessageResponseWithIdDataDto> {
-    await this.jobService.startJob(ctx.data.userId, body);
+    @Param() param: IdDto,
+    @Body() body: UpdateJobRequestDto,
+  ) {
+    await this.jobService.update(ctx, param.id, body);
     return {
-      message: SUCCESS.EntityUpdated('Job Started'),
-      data: { id: body.jobId },
+      message: SUCCESS.EntityUpdated('Job'),
+      data: { id: param.id },
     };
   }
 }

@@ -14,6 +14,7 @@ export enum AssetType {
 export enum AssetFor {
   USER = 'user',
   CHECKLIST_SOW = 'checklist_sow',
+  INCIDENT_REPORT = 'incident_report',
 }
 
 @Entity()

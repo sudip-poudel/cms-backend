@@ -16,7 +16,7 @@ export class PaginationParamDTO {
   page: number | undefined;
 }
 
-export class PaginationResponseDTO {
+export class PaginationResponseDto {
   @IsNumber()
   @Optional()
   previousPage: number | null;

@@ -1,5 +1,4 @@
 import { Global, Module } from '@nestjs/common';
-import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import * as pino from 'pino';
@@ -17,6 +16,7 @@ import { ConnectionService } from './connection.service';
 import { ManagerModule } from './modules/manager/manager.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { StaffModule } from './modules/staff/staff.module';
+import { EntityPatcherService } from './common/entityPatcher.service';
 
 @Global()
 @Module({
@@ -93,7 +93,7 @@ import { StaffModule } from './modules/staff/staff.module';
     ManagerModule,
     StaffModule,
   ],
-  controllers: [AppController],
+  controllers: [],
   providers: [
     {
       provide: APP_GUARD,
@@ -106,7 +106,8 @@ import { StaffModule } from './modules/staff/staff.module';
     AppService,
     ConnectionService,
     RedisProvider,
+    EntityPatcherService,
   ],
-  exports: [RedisProvider, ConnectionService],
+  exports: [RedisProvider, ConnectionService, EntityPatcherService],
 })
 export class AppModule {}

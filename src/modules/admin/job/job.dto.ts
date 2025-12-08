@@ -9,7 +9,7 @@ import { DateFilterDto } from '@/common/dto/dateFilter.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
-  PaginationResponseDTO,
+  PaginationResponseDto,
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { JobStatus, ScopeOfWorkStatus } from '@/entities/types';
@@ -145,6 +145,9 @@ class GetJobSiteDto {
 
   @IsString()
   city!: string;
+
+  @IsString()
+  title!: string;
 }
 
 export class GetJobDto {
@@ -225,8 +228,8 @@ export class ListJobResponseDto {
   @NestedDto(ListJobDto, { isArray: true })
   data: ListJobDto[];
 
-  @NestedDto(PaginationResponseDTO)
-  pagination!: PaginationResponseDTO;
+  @NestedDto(PaginationResponseDto)
+  pagination!: PaginationResponseDto;
 }
 
 export class StartJobRequestDto {
@@ -272,4 +275,22 @@ export class AdminGetJobSummaryResponseDto {
 
   @NestedDto(AdminGetJobSummaryDto, { isArray: true })
   data!: AdminGetJobSummaryDto[];
+}
+
+export class UpdateJobRequestDto {
+  @IsString()
+  @Optional()
+  title?: string;
+
+  @IsString()
+  @Optional()
+  description?: string;
+
+  @IsDateString()
+  @Optional()
+  startAt?: Date;
+
+  @EnumProperty(JobStatus)
+  @Optional()
+  status?: JobStatus;
 }

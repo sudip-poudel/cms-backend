@@ -1,5 +1,6 @@
 import {
   Collection,
+  Entity,
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -11,6 +12,7 @@ import { Site } from './site.entity';
 import { User } from './user.entity';
 import { Asset } from './asset.entity';
 
+@Entity()
 export class IncidentReport extends BaseEntity {
   @Property({ type: String })
   title!: string;

@@ -88,7 +88,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user", "checklist_sow"]
+          "items": ["user", "checklist_sow", "incident_report"]
         }
       }
     },
@@ -308,7 +308,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user", "checklist_sow"]
+          "items": ["user", "checklist_sow", "incident_report"]
         }
       }
     },
@@ -434,7 +434,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user", "checklist_sow"]
+          "items": ["user", "checklist_sow", "incident_report"]
         }
       }
     },
@@ -631,7 +631,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user", "checklist_sow"]
+          "items": ["user", "checklist_sow", "incident_report"]
         }
       }
     },
@@ -775,7 +775,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user", "checklist_sow"]
+          "items": ["user", "checklist_sow", "incident_report"]
         }
       }
     },
@@ -962,7 +962,122 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user", "checklist_sow"]
+          "items": ["user", "checklist_sow", "incident_report"]
+        }
+      }
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "mappedType": "uuid"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "length": 6,
+          "mappedType": "datetime"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "length": 6,
+          "mappedType": "datetime"
+        },
+        "site_id": {
+          "name": "site_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "mappedType": "uuid"
+        },
+        "cleaner_id": {
+          "name": "cleaner_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "mappedType": "uuid"
+        }
+      },
+      "name": "site_cleaner",
+      "schema": "public",
+      "indexes": [
+        {
+          "keyName": "site_cleaner_site_id_cleaner_id_unique",
+          "columnNames": ["site_id", "cleaner_id"],
+          "composite": true,
+          "constraint": true,
+          "primary": false,
+          "unique": true
+        },
+        {
+          "keyName": "site_cleaner_pkey",
+          "columnNames": ["id"],
+          "composite": false,
+          "constraint": true,
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "site_cleaner_site_id_foreign": {
+          "constraintName": "site_cleaner_site_id_foreign",
+          "columnNames": ["site_id"],
+          "localTableName": "public.site_cleaner",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.site",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        },
+        "site_cleaner_cleaner_id_foreign": {
+          "constraintName": "site_cleaner_cleaner_id_foreign",
+          "columnNames": ["cleaner_id"],
+          "localTableName": "public.site_cleaner",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.user",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        }
+      },
+      "nativeEnums": {
+        "auth_mode": {
+          "name": "auth_mode",
+          "schema": "public",
+          "items": ["password", "otp"]
+        },
+        "user_role": {
+          "name": "user_role",
+          "schema": "public",
+          "items": ["admin", "staff"]
+        },
+        "asset_type": {
+          "name": "asset_type",
+          "schema": "public",
+          "items": ["image", "video", "document", "other"]
+        },
+        "asset_for": {
+          "name": "asset_for",
+          "schema": "public",
+          "items": ["user", "checklist_sow", "incident_report"]
         }
       }
     },
@@ -1054,8 +1169,8 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "default": "'scheduled'",
-          "enumItems": ["scheduled", "In Progress", "Completed", "Cancelled"],
+          "default": "'Scheduled'",
+          "enumItems": ["Scheduled", "In Progress", "Completed", "Cancelled"],
           "mappedType": "enum"
         },
         "siteId": {
@@ -1201,7 +1316,142 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user", "checklist_sow"]
+          "items": ["user", "checklist_sow", "incident_report"]
+        }
+      }
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "mappedType": "uuid"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "length": 6,
+          "mappedType": "datetime"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "length": 6,
+          "mappedType": "datetime"
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "length": 255,
+          "mappedType": "string"
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "length": 255,
+          "mappedType": "string"
+        },
+        "site_id": {
+          "name": "site_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "mappedType": "uuid"
+        },
+        "reported_by_id": {
+          "name": "reported_by_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "mappedType": "uuid"
+        }
+      },
+      "name": "incident_report",
+      "schema": "public",
+      "indexes": [
+        {
+          "columnNames": ["reported_by_id"],
+          "composite": false,
+          "keyName": "incident_report_reported_by_id_unique",
+          "constraint": true,
+          "primary": false,
+          "unique": true
+        },
+        {
+          "keyName": "incident_report_pkey",
+          "columnNames": ["id"],
+          "composite": false,
+          "constraint": true,
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "incident_report_site_id_foreign": {
+          "constraintName": "incident_report_site_id_foreign",
+          "columnNames": ["site_id"],
+          "localTableName": "public.incident_report",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.site",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        },
+        "incident_report_reported_by_id_foreign": {
+          "constraintName": "incident_report_reported_by_id_foreign",
+          "columnNames": ["reported_by_id"],
+          "localTableName": "public.incident_report",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.user",
+          "deleteRule": "set null",
+          "updateRule": "cascade"
+        }
+      },
+      "nativeEnums": {
+        "auth_mode": {
+          "name": "auth_mode",
+          "schema": "public",
+          "items": ["password", "otp"]
+        },
+        "user_role": {
+          "name": "user_role",
+          "schema": "public",
+          "items": ["admin", "staff"]
+        },
+        "asset_type": {
+          "name": "asset_type",
+          "schema": "public",
+          "items": ["image", "video", "document", "other"]
+        },
+        "asset_for": {
+          "name": "asset_for",
+          "schema": "public",
+          "items": ["user", "checklist_sow", "incident_report"]
         }
       }
     },
@@ -1364,7 +1614,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user", "checklist_sow"]
+          "items": ["user", "checklist_sow", "incident_report"]
         }
       }
     },
@@ -1468,7 +1718,7 @@
           "primary": false,
           "nullable": false,
           "nativeEnumName": "asset_for",
-          "enumItems": ["user", "checklist_sow"],
+          "enumItems": ["user", "checklist_sow", "incident_report"],
           "mappedType": "enum"
         },
         "user_id": {
@@ -1482,6 +1732,15 @@
         },
         "checklist_sow_id": {
           "name": "checklist_sow_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "mappedType": "uuid"
+        },
+        "incident_report_id": {
+          "name": "incident_report_id",
           "type": "uuid",
           "unsigned": false,
           "autoincrement": false,
@@ -1538,6 +1797,15 @@
           "referencedTableName": "public.checklist",
           "deleteRule": "set null",
           "updateRule": "cascade"
+        },
+        "asset_incident_report_id_foreign": {
+          "constraintName": "asset_incident_report_id_foreign",
+          "columnNames": ["incident_report_id"],
+          "localTableName": "public.asset",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.incident_report",
+          "deleteRule": "set null",
+          "updateRule": "cascade"
         }
       },
       "nativeEnums": {
@@ -1559,7 +1827,7 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user", "checklist_sow"]
+          "items": ["user", "checklist_sow", "incident_report"]
         }
       }
     },
@@ -1782,7 +2050,122 @@
         "asset_for": {
           "name": "asset_for",
           "schema": "public",
-          "items": ["user", "checklist_sow"]
+          "items": ["user", "checklist_sow", "incident_report"]
+        }
+      }
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "mappedType": "uuid"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "length": 6,
+          "mappedType": "datetime"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "length": 6,
+          "mappedType": "datetime"
+        },
+        "site_id": {
+          "name": "site_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "mappedType": "uuid"
+        },
+        "manager_id": {
+          "name": "manager_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "mappedType": "uuid"
+        }
+      },
+      "name": "site_manager",
+      "schema": "public",
+      "indexes": [
+        {
+          "keyName": "site_manager_site_id_manager_id_unique",
+          "columnNames": ["site_id", "manager_id"],
+          "composite": true,
+          "constraint": true,
+          "primary": false,
+          "unique": true
+        },
+        {
+          "keyName": "site_manager_pkey",
+          "columnNames": ["id"],
+          "composite": false,
+          "constraint": true,
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "site_manager_site_id_foreign": {
+          "constraintName": "site_manager_site_id_foreign",
+          "columnNames": ["site_id"],
+          "localTableName": "public.site_manager",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.site",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        },
+        "site_manager_manager_id_foreign": {
+          "constraintName": "site_manager_manager_id_foreign",
+          "columnNames": ["manager_id"],
+          "localTableName": "public.site_manager",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.customer_user",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        }
+      },
+      "nativeEnums": {
+        "auth_mode": {
+          "name": "auth_mode",
+          "schema": "public",
+          "items": ["password", "otp"]
+        },
+        "user_role": {
+          "name": "user_role",
+          "schema": "public",
+          "items": ["admin", "staff"]
+        },
+        "asset_type": {
+          "name": "asset_type",
+          "schema": "public",
+          "items": ["image", "video", "document", "other"]
+        },
+        "asset_for": {
+          "name": "asset_for",
+          "schema": "public",
+          "items": ["user", "checklist_sow", "incident_report"]
         }
       }
     }
@@ -1806,7 +2189,7 @@
     "asset_for": {
       "name": "asset_for",
       "schema": "public",
-      "items": ["user", "checklist_sow"]
+      "items": ["user", "checklist_sow", "incident_report"]
     }
   }
 }

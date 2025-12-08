@@ -25,7 +25,7 @@ export class ConnectionService {
     const tEm = (ctx as any)?.[ENTITIY_MANAGER_KEY] as
       | EntityManager
       | undefined;
-    return tEm ?? this.em;
+    return tEm ?? this.em.fork();
   }
 
   getRepository<
@@ -40,11 +40,11 @@ export class ConnectionService {
       em = (ctx as any)?.[ENTITIY_MANAGER_KEY];
 
       if (!em) {
-        em = this.em;
+        em = this.em.fork();
       }
-      em.getRepository(entity) as GetRepository<Entity, Repository>;
+      return em.getRepository(entity) as GetRepository<Entity, Repository>;
     }
-    return this.em.getRepository(entity);
+    return this.em.fork().getRepository(entity);
   }
 
   /**

@@ -2,7 +2,7 @@ import { NestedDto, Optional } from '@/common/decorators';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
-  PaginationResponseDTO,
+  PaginationResponseDto,
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { IntersectionType, PartialType } from '@nestjs/swagger';
@@ -47,8 +47,8 @@ export class ListCustomerResponseDto {
   @NestedDto(ListCustomerDto, { isArray: true })
   data: ListCustomerDto[];
 
-  @NestedDto(PaginationResponseDTO)
-  pagination: PaginationResponseDTO;
+  @NestedDto(PaginationResponseDto)
+  pagination: PaginationResponseDto;
 }
 
 class GetCustomerSiteDto extends IntersectionType(IdNameDto) {

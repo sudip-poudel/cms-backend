@@ -8,7 +8,7 @@ import { AssetDto } from '@/common/dto/assset.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
-  PaginationResponseDTO,
+  PaginationResponseDto,
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { ScopeOfWorkStatus } from '@/entities/types';
@@ -126,8 +126,8 @@ export class ListManagerResponseDto {
   @NestedDto(ListManagerDto, { isArray: true })
   data: ListManagerDto[];
 
-  @NestedDto(PaginationResponseDTO)
-  pagination: PaginationResponseDTO;
+  @NestedDto(PaginationResponseDto)
+  pagination: PaginationResponseDto;
 }
 
 class ListGeneralDto {
@@ -157,8 +157,8 @@ export class ListGeneralResponseDto {
   @NestedDto(ListGeneralDto, { isArray: true })
   data: ListGeneralDto[];
 
-  @NestedDto(PaginationResponseDTO)
-  pagination: PaginationResponseDTO;
+  @NestedDto(PaginationResponseDto)
+  pagination: PaginationResponseDto;
 }
 
 export class UpdateChecklistSowRequestDto {

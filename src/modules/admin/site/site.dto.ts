@@ -2,7 +2,7 @@ import { NestedDto, Optional } from '@/common/decorators';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
-  PaginationResponseDTO,
+  PaginationResponseDto,
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { IntersectionType, PartialType } from '@nestjs/swagger';
@@ -41,7 +41,7 @@ export class CreateSiteRequestDto {
   title: string;
 
   @IsUUID()
-  customerId: string;
+  clientId: string;
 
   @IsString()
   @Optional()
@@ -57,7 +57,7 @@ export class ListSiteQueryDto extends IntersectionType(
 ) {
   @IsUUID()
   @Optional()
-  customerId?: string;
+  clientId?: string;
 }
 
 export class UpdateSiteLocationDto extends IntersectionType(
@@ -76,6 +76,10 @@ export class UpdateSiteRequestDto {
   @IsUUID(undefined, { each: true })
   @Optional()
   cleanerIds?: string[];
+
+  @IsUUID(undefined, { each: true })
+  @Optional()
+  managerIds?: string[];
 
   @NestedDto(UpdateSiteLocationDto, { optional: true })
   location?: UpdateSiteLocationDto;
@@ -153,8 +157,8 @@ export class ListSiteResponseDto {
   @NestedDto(ListSiteDto, { isArray: true })
   data: ListSiteDto[];
 
-  @NestedDto(PaginationResponseDTO)
-  pagination: PaginationResponseDTO;
+  @NestedDto(PaginationResponseDto)
+  pagination: PaginationResponseDto;
 }
 
 class GetSiteDto {
