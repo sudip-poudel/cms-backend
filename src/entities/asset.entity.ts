@@ -2,6 +2,7 @@ import { Entity, Enum, ManyToOne, Property, Rel } from '@mikro-orm/postgresql';
 import { User } from './user.entity';
 import { SoftDeletableEntity } from './softDeletable.entity';
 import { Checklist } from './checklist.entity';
+import { IncidentReport } from './incident.entity';
 
 export enum AssetType {
   IMAGE = 'image',
@@ -13,6 +14,7 @@ export enum AssetType {
 export enum AssetFor {
   USER = 'user',
   CHECKLIST_SOW = 'checklist_sow',
+  INCIDENT_REPORT = 'incident_report',
 }
 
 @Entity()
@@ -37,4 +39,7 @@ export class Asset extends SoftDeletableEntity {
 
   @ManyToOne(() => Checklist, { nullable: true })
   checklistSow: Rel<Checklist> | null;
+
+  @ManyToOne(() => IncidentReport, { nullable: true })
+  incidentReport: Rel<IncidentReport> | null;
 }

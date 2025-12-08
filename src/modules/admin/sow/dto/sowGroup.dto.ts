@@ -1,7 +1,7 @@
 import { NestedDto, Optional } from '@/common/decorators';
 import {
   PaginationParamDTO,
-  PaginationResponseDTO,
+  PaginationResponseDto,
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { IntersectionType, PartialType } from '@nestjs/swagger';
@@ -35,8 +35,8 @@ export class ListSOWGroupResponseDto {
   @NestedDto(ListSOWGroupDto, { isArray: true })
   data: ListSOWGroupDto[];
 
-  @NestedDto(PaginationResponseDTO)
-  pagination: PaginationResponseDTO;
+  @NestedDto(PaginationResponseDto)
+  pagination: PaginationResponseDto;
 }
 
 export class UpdateSowGroupRequestDto extends PartialType(

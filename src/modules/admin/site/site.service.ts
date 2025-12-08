@@ -5,11 +5,14 @@ import {
   ListSiteQueryDto,
   UpdateSiteRequestDto,
 } from './site.dto';
-import { Location, Site, User } from '@/entities';
+import { Location, Site, SiteManager, User } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { Customer } from '@/entities/customer.entity';
 import { RequestContext } from '@/common/requestContext';
 import { ConnectionService } from '@/connection.service';
+import { SiteCleaner } from '@/entities/siteCleaner.entity';
+import { addDelete } from '@/common/utils/addDelete';
+import { CustomerUser } from '@/entities/customerUser.entity';
 
 @Injectable()
 export class AdminSiteService {
@@ -21,16 +24,16 @@ export class AdminSiteService {
     data: CreateSiteRequestDto,
   ) {
     const em = this.connection.db(ctx);
-    const customer = await em.findOne(Customer, {
-      id: data.customerId,
+    const client = await em.findOne(Customer, {
+      id: data.clientId,
     });
 
-    if (!customer) {
+    if (!client) {
       throw new EntityNotFoundException('Client');
     }
 
     const site = em.create(Site, {
-      customer: customer,
+      customer: client,
       createdBy: em.getReference(User, userId),
       title: data.title,
       location: em.create(Location, data.location),
@@ -66,7 +69,7 @@ export class AdminSiteService {
       Site,
       {
         title: filters.search ? { $ilike: `%${filters.search}%` } : undefined,
-        customer: { id: filters.customerId },
+        customer: { id: filters.clientId },
       },
       {
         populate: ['location', 'customer', 'createdBy'],
@@ -78,13 +81,17 @@ export class AdminSiteService {
 
   async update(ctx: RequestContext, id: string, data: UpdateSiteRequestDto) {
     const em = this.connection.db(ctx);
-    const site = await em.findOne(Site, { id }, { populate: ['location'] });
+    const site = await em.findOne(
+      Site,
+      { id },
+      { populate: ['location', 'siteCleaners', 'siteManagers'] },
+    );
 
     if (!site) {
       throw new EntityNotFoundException('Site');
     }
 
-    const { location, ...patch } = data;
+    const { location, cleanerIds, managerIds, ...patch } = data;
 
     assign(
       site,
@@ -97,6 +104,47 @@ export class AdminSiteService {
       },
       { ignoreUndefined: true },
     );
+
+    if (cleanerIds && cleanerIds.length > 0) {
+      const { idsToAdd, idsToDelete } = addDelete(
+        site.siteCleaners.map((a) => a.id),
+        cleanerIds,
+      );
+
+      await em.nativeDelete(SiteCleaner, { site: { $in: idsToDelete } });
+
+      site.siteCleaners.remove((a) => idsToDelete.includes(a.id));
+
+      for (const id of idsToAdd) {
+        const cleanerRef = em.getReference(User, id);
+        const siteCleaner = em.create(SiteCleaner, {
+          site: site,
+          cleaner: cleanerRef,
+        });
+        site.siteCleaners.add(siteCleaner);
+      }
+
+      await em.flush();
+      return site;
+    }
+
+    if (managerIds && managerIds.length > 0) {
+      const { idsToAdd, idsToDelete } = addDelete(
+        site.siteManagers.getItems().map((a) => a.id),
+        managerIds,
+      );
+
+      site.siteManagers.remove((a) => idsToDelete.includes(a.id));
+
+      for (const id of idsToAdd) {
+        const managerRef = em.getReference(CustomerUser, id);
+        const siteManager = em.create(SiteManager, {
+          site: site,
+          manager: managerRef,
+        });
+        site.siteManagers.add(siteManager);
+      }
+    }
 
     await em.flush();
     return site;

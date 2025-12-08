@@ -7,3 +7,5 @@ export * from './job.entity';
 export * from './location.entity';
 export * from './site.entity';
 export * from './customer.entity';
+export * from './siteCleaner.entity';
+export * from './siteManager.entity';

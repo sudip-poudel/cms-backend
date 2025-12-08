@@ -162,18 +162,4 @@ export class StaffJobController {
       data: { id: body.jobId },
     };
   }
-
-  @Post('complete/:id')
-  @Require('staff')
-  @ValidateResponse(MessageResponseWithIdDataDto)
-  async completeJob(
-    @Ctx('user') ctx: UserRequestContext,
-    @Param() param: IdDto,
-  ): Promise<MessageResponseWithIdDataDto> {
-    await this.jobService.completeJob(ctx.data.userId, param.id);
-    return {
-      message: SUCCESS.EntityUpdated('Job Completed'),
-      data: { id: param.id },
-    };
-  }
 }

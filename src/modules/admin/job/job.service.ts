@@ -5,6 +5,7 @@ import {
   CreateJobRequestDto,
   ListJobQueryDto,
   StartJobRequestDto,
+  UpdateJobRequestDto,
 } from './job.dto';
 import { unique } from '@/common/utils/unique';
 import {
@@ -32,6 +33,7 @@ import { AppConfig } from '@/configuration/config';
 import { ConfigService } from '@nestjs/config';
 import { decodePayload } from '@/common/utils/jwt';
 import { UpdateChecklistSowRequestDto } from '../user/dto/user.dto';
+import { EntityPatcherService } from '@/common/entityPatcher.service';
 
 @Injectable()
 export class AdminJobService {
@@ -40,6 +42,7 @@ export class AdminJobService {
     private connection: ConnectionService,
     private configService: ConfigService<AppConfig, true>,
     private assetService: AssetService,
+    private entityPatcher: EntityPatcherService,
   ) {}
 
   async create(userId: string, data: CreateJobRequestDto) {
@@ -237,6 +240,17 @@ export class AdminJobService {
     return job;
   }
 
+  async update(ctx: RequestContext, jobId: string, data: UpdateJobRequestDto) {
+    const em = this.connection.db(ctx);
+    const job = await em.findOne(Job, { id: jobId });
+    if (!job) {
+      throw new EntityNotFoundException('Job');
+    }
+    this.entityPatcher.patch(job, data);
+
+    await em.persistAndFlush(job);
+  }
+
   async completeJob(staffId: string, jobId: string) {
     const job = await this.em.findOne(
       Job,
@@ -271,18 +285,6 @@ export class AdminJobService {
     job.status = JobStatus.COMPLETED;
 
     await this.em.persistAndFlush(job);
-  }
-
-  async startJobStatus(staffId: string, jobId: string) {
-    const job = await this.em.findOne(Job, {
-      id: jobId,
-      assignedTo: this.em.getReference(User, staffId),
-    });
-    if (!job) {
-      throw new EntityNotFoundException('Job');
-    }
-
-    return job;
   }
 
   async summary(_ctx: RequestContext, filters?: AdminGetJobSummaryQueryDto) {

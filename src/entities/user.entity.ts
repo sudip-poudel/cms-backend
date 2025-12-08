@@ -1,7 +1,9 @@
 import {
+  Collection,
   Entity,
   Enum,
   ManyToOne,
+  OneToMany,
   OneToOne,
   Opt,
   Property,
@@ -10,6 +12,7 @@ import {
 import { Asset } from './asset.entity';
 import { SoftDeletableEntity } from './softDeletable.entity';
 import { UserRole } from './types/user';
+import { SiteCleaner } from './siteCleaner.entity';
 
 export enum AuthMode {
   PASSWORD = 'password',
@@ -39,6 +42,9 @@ export class User extends SoftDeletableEntity {
     nativeEnumName: 'user_role',
   })
   role: UserRole;
+
+  @OneToMany(() => SiteCleaner, (sc) => sc.cleaner)
+  sitesAssigned = new Collection<SiteCleaner>(this);
 
   @Property({ type: 'timestamptz', nullable: true })
   endedAt: Date | null;

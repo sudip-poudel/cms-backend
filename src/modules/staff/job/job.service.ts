@@ -170,53 +170,45 @@ export class StaffJobService {
     return job;
   }
 
-  async completeJob(staffId: string, jobId: string) {
-    const job = await this.em.findOne(
-      Job,
-      {
-        id: jobId,
-        assignedTo: this.em.getReference(User, staffId),
-        status: JobStatus.IN_PROGRESS,
-      },
-      {
-        populate: ['checklists'],
-      },
-    );
-
-    if (!job) {
-      throw new EntityNotFoundException('Job');
-    }
-
-    const allChecklistProcessed = job.checklists
-      .getItems()
-      .reduce(
-        (a, curr) =>
-          (a =
-            [ScopeOfWorkStatus.CANCELLED, ScopeOfWorkStatus.COMPLETED].includes(
-              curr.status,
-            ) && a),
-        true,
-      );
-
-    if (!allChecklistProcessed) {
-      throw new GeneralException('Some Checklists not processed');
-    }
-    job.status = JobStatus.COMPLETED;
-
-    await this.em.persistAndFlush(job);
-  }
-
   async updateJobStatus(
     staffId: string,
     jobId: string,
     data: StaffUpdateJobStatusRequestDto,
   ) {
-    const job = await this.em.findOne(Job, {
-      id: jobId,
-      assignedTo: this.em.getReference(User, staffId),
-    });
+    const job = await this.em.findOne(
+      Job,
+      {
+        id: jobId,
+        assignedTo: this.em.getReference(User, staffId),
+      },
+      {
+        populate: ['checklists'],
+      },
+    );
     if (!job) {
       throw new EntityNotFoundException('Job');
+    }
+
+    if (job.status === data.status) {
+      return job;
+    }
+
+    if (job.status === JobStatus.COMPLETED) {
+      const allChecklistProcessed = job.checklists
+        .getItems()
+        .reduce(
+          (a, curr) =>
+            (a =
+              [
+                ScopeOfWorkStatus.CANCELLED,
+                ScopeOfWorkStatus.COMPLETED,
+              ].includes(curr.status) && a),
+          true,
+        );
+
+      if (!allChecklistProcessed) {
+        throw new GeneralException('Some Checklists not processed');
+      }
     }
 
     job.status = data.status;

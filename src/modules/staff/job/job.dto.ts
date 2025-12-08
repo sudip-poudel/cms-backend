@@ -9,7 +9,7 @@ import { DateFilterDto } from '@/common/dto/dateFilter.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
-  PaginationResponseDTO,
+  PaginationResponseDto,
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { JobStatus, ScopeOfWorkStatus } from '@/entities/types';
@@ -23,8 +23,13 @@ import {
 } from 'class-validator';
 
 export class StaffUpdateJobStatusRequestDto {
-  @EnumProperty(JobStatus)
-  status: JobStatus;
+  @IsIn([JobStatus.CANCELLED, JobStatus.COMPLETED])
+  @ApiProperty({
+    type: 'string',
+    enum: [JobStatus.CANCELLED, JobStatus.COMPLETED],
+    isArray: false,
+  })
+  status: JobStatus.CANCELLED | JobStatus.COMPLETED;
 }
 
 export class ListJobQueryDto extends IntersectionType(
@@ -199,8 +204,8 @@ export class ListJobResponseDto {
   @NestedDto(ListJobDto, { isArray: true })
   data!: ListJobDto[];
 
-  @NestedDto(PaginationResponseDTO)
-  pagination!: PaginationResponseDTO;
+  @NestedDto(PaginationResponseDto)
+  pagination!: PaginationResponseDto;
 }
 
 export class StartJobRequestDto {
