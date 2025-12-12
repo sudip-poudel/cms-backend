@@ -28,7 +28,7 @@ export class StaffIncidentConroller {
   @Require('staff')
   @ValidateResponse(ListIncidentResponseDto)
   @Throws(NotAuthorizedException, ValidationException)
-  async Incidents(
+  async incidents(
     @Ctx('user') ctx: UserRequestContext,
     @Query() query: ListIncidentQueryDto,
   ): Promise<ListIncidentResponseDto> {

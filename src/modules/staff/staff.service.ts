@@ -1,10 +1,15 @@
-import { Job, User } from '@/entities';
+import { RequestContext } from '@/common/requestContext';
+import { ConnectionService } from '@/connection.service';
+import { Job, SiteCleaner, User } from '@/entities';
 import { EntityManager, sql } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class StaffService {
-  constructor(private em: EntityManager) {}
+  constructor(
+    private em: EntityManager,
+    private connectionService: ConnectionService,
+  ) {}
 
   async getSummary(staffId: string) {
     const summary = await this.em
@@ -16,5 +21,18 @@ export class StaffService {
       .execute('run', true);
 
     return summary.rows;
+  }
+
+  async findManySites(ctx: RequestContext, staffId: string) {
+    const em = this.connectionService.db(ctx);
+
+    return this.em.getRepository(SiteCleaner).findAndCount(
+      {
+        cleaner: em.getReference(User, staffId),
+      },
+      {
+        populate: ['site'],
+      },
+    );
   }
 }
