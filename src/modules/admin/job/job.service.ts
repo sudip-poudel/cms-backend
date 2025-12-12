@@ -95,6 +95,8 @@ export class AdminJobService {
         },
         assignedTo: filters.staffId,
         title: filters.search ? { $like: `%${filters.search}%` } : undefined,
+        startAt: dateFilter(filters.dateFrom, filters.dateTo),
+        status: { $in: filters.status },
       },
       {
         populate: ['site.location', 'site.customer', 'createdBy', 'assignedTo'],
@@ -230,7 +232,7 @@ export class AdminJobService {
       longitude: +siteLocation.longitude,
     });
 
-    if (distance > job.site.location.tolorableRadius) {
+    if (distance > job.site.location.tolerableRadius) {
       throw new GeneralException('You are not within the job location radius');
     }
 
@@ -302,5 +304,15 @@ export class AdminJobService {
       .execute('all', true);
 
     return jobByStatus;
+  }
+
+  async delete(ctx: RequestContext, jobId: string) {
+    const em = this.connection.db(ctx);
+    const job = await em.findOne(Job, { id: jobId });
+    if (!job) {
+      throw new EntityNotFoundException('Job');
+    }
+
+    await em.removeAndFlush(job);
   }
 }

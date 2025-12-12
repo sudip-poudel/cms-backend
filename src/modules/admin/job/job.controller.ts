@@ -60,8 +60,7 @@ export class AdminJobController {
         site: j.site
           ? {
               id: j.site.id,
-              address: j.site.location.lineOne,
-              city: j.site.location.city,
+              address: j.site.location,
               title: j.site.title,
             }
           : null,
@@ -152,8 +151,7 @@ export class AdminJobController {
         site: job.site
           ? {
               id: job.site.id,
-              address: job.site.location.lineOne,
-              city: job.site.location.city,
+              address: job.site.location,
               title: job.site.title,
             }
           : null,

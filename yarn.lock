@@ -467,6 +467,11 @@
     "@eslint/core" "^0.15.2"
     levn "^0.4.1"
 
+"@faker-js/faker@^10.1.0":
+  version "10.1.0"
+  resolved "https://registry.yarnpkg.com/@faker-js/faker/-/faker-10.1.0.tgz#eb72869d01ccbff41a77aa7ac851ce1ac9371129"
+  integrity sha512-C3mrr3b5dRVlKPJdfrAXS8+dq+rq8Qm5SNRazca0JKgw1HQERFmrVb0towvMmw5uu8hHKNiQasMaR/tydf3Zsg==
+
 "@humanfs/core@^0.19.1":
   version "0.19.1"
   resolved "https://registry.yarnpkg.com/@humanfs/core/-/core-0.19.1.tgz#17c55ca7d426733fe3c561906b8173c336b40a77"
@@ -1007,6 +1012,14 @@
     postgres-array "3.0.4"
     postgres-date "2.1.0"
     postgres-interval "4.0.2"
+
+"@mikro-orm/seeder@6.4.16":
+  version "6.4.16"
+  resolved "https://registry.yarnpkg.com/@mikro-orm/seeder/-/seeder-6.4.16.tgz#fc0877207373e76c8434255117d3cedf370b8e35"
+  integrity sha512-5wE8gvZZYhD7N9eGsgGfK+/oe74mCgixZaE4ClSo7xUSL6fJTpzctAU6sr4NTHo3QclNTxtiI5syJD2VByWQhg==
+  dependencies:
+    fs-extra "11.3.0"
+    globby "11.1.0"
 
 "@napi-rs/nice-android-arm-eabi@1.1.1":
   version "1.1.1"

@@ -36,7 +36,14 @@ export class AdminSiteService {
       customer: client,
       createdBy: em.getReference(User, userId),
       title: data.title,
-      location: em.create(Location, data.location),
+      location: {
+        address: data.location.address,
+        longitude: data.location.longitude,
+        latitude: data.location.latitude,
+        postcode: data.location.postcode,
+        placeId: data.location.placeId,
+        tolerableRadius: data.location.tolerableRadius,
+      },
       description: data.description,
     });
 

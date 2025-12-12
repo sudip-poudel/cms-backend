@@ -1,5 +1,6 @@
 import { NestedDto, Optional } from '@/common/decorators';
 import { IdNameDto } from '@/common/dto/idName.dto';
+import { LocationDto } from '@/common/dto/location.dto';
 import {
   PaginationParamDTO,
   PaginationResponseDto,
@@ -10,30 +11,25 @@ import { IsNumber, IsString, IsUUID } from 'class-validator';
 
 class CreateSiteLocationDto {
   @IsString()
-  lineOne: string;
-
-  @IsString()
-  city: string;
-
-  @IsString()
-  state: string;
-
-  @IsString()
-  postcode: string;
+  @Optional()
+  postcode?: string;
 
   @IsString()
   @Optional()
   placeId?: string;
+
+  @IsString()
+  address: string;
+
+  @IsNumber()
+  @Optional()
+  tolerableRadius?: number;
 
   @IsNumber()
   latitude: number;
 
   @IsNumber()
   longitude: number;
-
-  @IsString()
-  @Optional()
-  lineTwo?: string;
 }
 
 export class CreateSiteRequestDto {
@@ -85,51 +81,6 @@ export class UpdateSiteRequestDto {
   location?: UpdateSiteLocationDto;
 }
 
-class ListSiteLocationDto {
-  @IsUUID()
-  id: string;
-
-  @IsString()
-  lineOne: string;
-
-  @IsString()
-  city: string;
-
-  @IsString()
-  state: string;
-}
-
-class GetSiteLocationDto {
-  @IsUUID()
-  id: string;
-
-  @IsString()
-  lineOne: string;
-
-  @IsString()
-  city: string;
-
-  @IsString()
-  state: string;
-
-  @IsString()
-  postcode: string;
-
-  @IsString()
-  @Optional()
-  placeId?: string;
-
-  @IsNumber()
-  latitude: number;
-
-  @IsNumber()
-  longitude: number;
-
-  @IsString()
-  @Optional()
-  lineTwo?: string | null;
-}
-
 class ListSiteDto {
   @IsString()
   id: string;
@@ -140,8 +91,8 @@ class ListSiteDto {
   @IsString()
   description: string | null;
 
-  @NestedDto(ListSiteLocationDto)
-  location: ListSiteLocationDto;
+  @NestedDto(LocationDto)
+  location: LocationDto;
 
   @NestedDto(IdNameDto, { optional: true })
   customer: IdNameDto;
@@ -171,8 +122,8 @@ class GetSiteDto {
   @IsString()
   description: string | null;
 
-  @NestedDto(GetSiteLocationDto)
-  location: GetSiteLocationDto;
+  @NestedDto(LocationDto)
+  location: LocationDto;
 
   @NestedDto(IdNameDto, { optional: true })
   customer: IdNameDto;

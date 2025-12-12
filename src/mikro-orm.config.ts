@@ -21,8 +21,8 @@ export default defineConfig({
     transactional: true,
   },
   seeder: {
-    path: path.join(__dirname, 'seeders'),
-    pathTs: undefined,
+    path: path.join(__dirname, '..', 'dist', 'seeders'),
+    pathTs: path.join(__dirname, 'seeders'),
     defaultSeeder: 'DatabaseSeeder',
     glob: '!(*.d).{js,ts}',
     emit: 'ts',

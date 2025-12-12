@@ -21,7 +21,7 @@ export class ManagerJobService {
         site: {
           customer: customerId,
         },
-        status: filters.status,
+        status: { $in: filters.status },
         startAt: dateFilter(filters.dateFrom, filters.dateTo),
         title: filters.search ? { $like: `%${filters.search}%` } : undefined,
       },
