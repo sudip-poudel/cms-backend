@@ -7,6 +7,7 @@ import {
 import { AssetDto } from '@/common/dto/assset.dto';
 import { DateFilterDto } from '@/common/dto/dateFilter.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
+import { LocationDto } from '@/common/dto/location.dto';
 import {
   PaginationParamDTO,
   PaginationResponseDto,
@@ -73,7 +74,7 @@ export class ListJobQueryDto extends IntersectionType(
     type: 'string',
     isArray: false,
   })
-  status?: JobStatus;
+  status?: JobStatus[];
 }
 
 export class ListCustomertJobQuery extends IntersectionType(
@@ -140,11 +141,8 @@ class GetJobSiteDto {
   @IsUUID()
   id!: string;
 
-  @IsString()
-  address!: string;
-
-  @IsString()
-  city!: string;
+  @NestedDto(LocationDto)
+  address: LocationDto;
 
   @IsString()
   title!: string;
@@ -218,7 +216,7 @@ export class ListJobDto {
   createdAt!: string;
 
   @NestedDto(GetJobSiteDto, { optional: true })
-  site?: GetJobSiteDto | null;
+  site: GetJobSiteDto | null;
 }
 
 export class ListJobResponseDto {

@@ -90,7 +90,7 @@ export class AdminCustomerController {
         },
         sites: customer.sites.map((s) => ({
           id: s.id,
-          address: s.location.lineOne,
+          address: s.location.address,
           name: s.title,
         })),
       },

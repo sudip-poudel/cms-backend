@@ -37,10 +37,12 @@ export class AdminSiteController {
         title: site.title,
         description: site.description,
         location: {
-          id: site.location.id,
-          city: site.location.city,
-          state: site.location.state,
-          lineOne: site.location.lineOne,
+          address: site.location.address,
+          longitude: site.location.longitude,
+          latitude: site.location.latitude,
+          postcode: site.location.postcode,
+          placeId: site.location.placeId,
+          tolerableRadius: site.location.tolerableRadius,
         },
         customer: { id: site.customer.id, name: site.customer.name },
         createdBy: site.createdBy
@@ -70,15 +72,12 @@ export class AdminSiteController {
         },
         description: site.description,
         location: {
-          id: site.location.id,
-          lineOne: site.location.lineOne,
-          lineTwo: site.location.lineTwo,
-          city: site.location.city,
-          state: site.location.state,
+          address: site.location.address,
+          longitude: site.location.longitude,
+          latitude: site.location.latitude,
           postcode: site.location.postcode,
           placeId: site.location.placeId,
-          latitude: site.location.latitude,
-          longitude: site.location.longitude,
+          tolerableRadius: site.location.tolerableRadius,
         },
         createdBy: site.createdBy
           ? { id: site.createdBy.id, name: site.createdBy.fullName }

@@ -7,6 +7,7 @@ import {
 import { AssetDto } from '@/common/dto/assset.dto';
 import { DateFilterDto } from '@/common/dto/dateFilter.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
+import { LocationDto } from '@/common/dto/location.dto';
 import {
   PaginationParamDTO,
   PaginationResponseDto,
@@ -117,10 +118,10 @@ class GetJobSiteDto {
   id!: string;
 
   @IsString()
-  address!: string;
+  title!: string;
 
-  @IsString()
-  city!: string;
+  @NestedDto(LocationDto)
+  address!: LocationDto;
 
   @NestedDto(IdNameDto, { optional: true })
   customer!: IdNameDto | null;
@@ -194,7 +195,7 @@ export class ListJobDto {
   createdAt!: string;
 
   @NestedDto(GetJobSiteDto, { optional: true })
-  site?: GetJobSiteDto | null;
+  site: GetJobSiteDto | null;
 }
 
 export class ListJobResponseDto {

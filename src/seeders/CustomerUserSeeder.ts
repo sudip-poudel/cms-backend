@@ -1,0 +1,35 @@
+import { Seeder } from '@mikro-orm/seeder';
+import { EntityManager } from '@mikro-orm/postgresql';
+import { CustomerUser } from '../entities/customerUser.entity';
+import { Customer } from '../entities/customer.entity';
+import { User } from '../entities/user.entity';
+import { faker } from '@faker-js/faker';
+
+export class CustomerUserSeeder extends Seeder {
+  async run(em: EntityManager): Promise<void> {
+    const customers = await em.findAll(Customer);
+    const users = await em.findAll(User);
+
+    if (customers.length === 0 || users.length === 0) {
+      console.warn('No customers or users found. Cannot seed customer users.');
+      return;
+    }
+
+    const customerUsers: CustomerUser[] = [];
+    // Create 3 users per customer
+    for (const customer of customers) {
+      for (let i = 0; i < 3; i++) {
+        customerUsers.push(
+          em.create(CustomerUser, {
+            fullName: faker.person.fullName(),
+            email: faker.internet.email(),
+            customer: customer,
+            createdBy: faker.helpers.arrayElement(users),
+          }),
+        );
+      }
+    }
+
+    em.persist(customerUsers);
+  }
+}

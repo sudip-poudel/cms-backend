@@ -1,11 +1,12 @@
 import {
   Cascade,
   Collection,
+  Embedded,
   Entity,
   ManyToOne,
   OneToMany,
-  OneToOne,
   Property,
+  Rel,
 } from '@mikro-orm/postgresql';
 import { Location } from './location.entity';
 import { User } from './user.entity';
@@ -24,10 +25,7 @@ export class Site extends SoftDeletableEntity {
   @Property({ type: String, nullable: true })
   description: string | null;
 
-  @OneToOne(() => Location, (l) => l.site, {
-    owner: true,
-    cascade: [Cascade.ALL],
-  })
+  @Embedded(() => Location)
   location: Location;
 
   @OneToMany(() => SiteCleaner, (sc) => sc.site, {
@@ -49,11 +47,11 @@ export class Site extends SoftDeletableEntity {
   incidentReports = new Collection<IncidentReport>(this);
 
   @ManyToOne(() => Customer, { joinColumn: 'customerId' })
-  customer!: Customer;
+  customer!: Rel<Customer>;
 
   @OneToMany(() => Job, (j) => j.site, { nullable: true })
-  job = new Collection<Job>(this);
+  jobs = new Collection<Job>(this);
 
   @ManyToOne(() => User)
-  createdBy!: User;
+  createdBy!: Rel<User>;
 }

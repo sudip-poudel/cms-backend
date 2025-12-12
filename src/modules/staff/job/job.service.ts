@@ -40,7 +40,13 @@ export class StaffJobService {
         title: filters.search ? { $like: `%${filters.search}%` } : undefined,
       },
       {
-        populate: ['site.location', 'site.customer', 'createdBy', 'assignedTo'],
+        populate: [
+          'site.location',
+          'site.customer',
+          'site',
+          'createdBy',
+          'assignedTo',
+        ],
         orderBy: { createdAt: 'DESC' },
         limit: filters.take,
         offset: (filters.take || 0) * (filters.page || 0),
@@ -160,7 +166,7 @@ export class StaffJobService {
       longitude: +siteLocation.longitude,
     });
 
-    if (distance > job.site.location.tolorableRadius) {
+    if (distance > job.site.location.tolerableRadius) {
       throw new GeneralException('You are not within the job location radius');
     }
 

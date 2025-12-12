@@ -14,6 +14,7 @@ import {
   GetJobResponseDto,
   ListJobQueryDto,
   ListJobResponseDto,
+  StaffUpdateJobStatusRequestDto,
   StartJobRequestDto,
 } from './job.dto';
 import { SUCCESS } from '@/common/constants/successResponse';
@@ -25,6 +26,7 @@ import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ControllerStaff } from '@/common/decorators/controller.decorator';
 import { UpdateChecklistSowRequestDto } from '@/modules/admin/user/dto/user.dto';
+import { LocationDto } from '@/common/dto/location.dto';
 
 @ControllerStaff('job')
 export class StaffJobController {
@@ -61,8 +63,8 @@ export class StaffJobController {
         site: j.site
           ? {
               id: j.site.id,
-              address: j.site.location.lineOne,
-              city: j.site.location.city,
+              title: j.site.title,
+              address: new LocationDto(j.site.location),
               customer: j.site.customer
                 ? {
                     id: j.site.customer.id,
@@ -124,8 +126,8 @@ export class StaffJobController {
         site: job.site
           ? {
               id: job.site.id,
-              address: job.site.location.lineOne,
-              city: job.site.location.city,
+              address: job.site.location,
+              title: job.site.title,
               customer: job.site.customer
                 ? {
                     id: job.site.customer.id,
@@ -160,6 +162,21 @@ export class StaffJobController {
     return {
       message: SUCCESS.EntityUpdated('Job Started'),
       data: { id: body.jobId },
+    };
+  }
+
+  @Patch(':id')
+  @Require('staff')
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async updateJob(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() param: IdDto,
+    @Body() body: StaffUpdateJobStatusRequestDto,
+  ): Promise<MessageResponseWithIdDataDto> {
+    await this.jobService.updateJobStatus(ctx.data.userId, param.id, body);
+    return {
+      message: SUCCESS.EntityUpdated('Job'),
+      data: { id: param.id },
     };
   }
 }
