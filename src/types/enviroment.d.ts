@@ -1,6 +1,7 @@
 declare global {
   namespace NodeJS {
     interface ProcessEnv {
+      BULL_BOARD_PASSWORD: string;
       NODE_ENV: 'dev' | 'production' | 'test';
       PORT?: string;
       DB_URL: string;

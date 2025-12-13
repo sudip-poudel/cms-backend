@@ -13,7 +13,7 @@ export class ListIncidentQueryDto extends IntersectionType(
   PaginationParamDTO,
 ) {}
 
-export class CreateIncidentReportRequestDTO {
+export class StaffCreateIncidentReportRequestDTO {
   @IsString()
   title: string;
 
@@ -34,7 +34,18 @@ export class CreateIncidentReportRequestDTO {
   attachments?: Express.Multer.File[];
 }
 
-class GetIncidentDto {
+class StaffGetIncidentSiteDto {
+  @IsUUID()
+  id: string;
+
+  @IsString()
+  title: string;
+
+  @IsString()
+  address: string;
+}
+
+class StaffGetIncidentDto {
   @IsUUID()
   id: string;
 
@@ -47,25 +58,28 @@ class GetIncidentDto {
   @NestedDto(IdNameDto, { optional: true })
   reportedBy: IdNameDto | null;
 
+  @NestedDto(StaffGetIncidentSiteDto)
+  site: StaffGetIncidentSiteDto;
+
   @IsDate()
   createdAt: Date;
 }
 
-export class ListIncidentResponseDto {
+export class StaffListIncidentResponseDto {
   @IsString()
   message: string;
 
-  @NestedDto(GetIncidentDto)
-  data: GetIncidentDto[];
+  @NestedDto(StaffGetIncidentDto, { isArray: true })
+  data: StaffGetIncidentDto[];
 
   @NestedDto(PaginationResponseDto)
   pagination: PaginationResponseDto;
 }
 
-export class GetIncidentResponseDto {
+export class StaffGetIncidentResponseDto {
   @IsString()
   message: string;
 
-  @NestedDto(GetIncidentDto)
-  data: GetIncidentDto;
+  @NestedDto(StaffGetIncidentDto)
+  data: StaffGetIncidentDto;
 }

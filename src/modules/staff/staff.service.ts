@@ -31,7 +31,7 @@ export class StaffService {
         cleaner: em.getReference(User, staffId),
       },
       {
-        populate: ['site'],
+        populate: ['site', 'site.customer'],
       },
     );
   }

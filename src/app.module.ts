@@ -17,6 +17,12 @@ import { ManagerModule } from './modules/manager/manager.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { StaffModule } from './modules/staff/staff.module';
 import { EntityPatcherService } from './common/entityPatcher.service';
+import { BullModule } from '@nestjs/bullmq';
+import { EventModule } from './modules/event/event.module';
+import { BullBoardModule } from '@bull-board/nestjs';
+import { ExpressAdapter } from '@bull-board/express';
+import { WorkerModule } from './workers/worker.module';
+import * as basicAuth from 'express-basic-auth';
 
 @Global()
 @Module({
@@ -24,6 +30,30 @@ import { EntityPatcherService } from './common/entityPatcher.service';
     ConfigModule.forRoot({
       isGlobal: true,
       load: [config],
+    }),
+
+    BullModule.forRootAsync({
+      useFactory: (configService: ConfigService<AppConfig, true>) => {
+        const urlConfig = configService.get('url', { infer: true });
+        return {
+          connection: {
+            url: urlConfig.redisUrl,
+          },
+        };
+      },
+      inject: [ConfigService],
+    }),
+
+    BullBoardModule.forRootAsync({
+      useFactory: (config: ConfigService<AppConfig, true>) => ({
+        route: '/queues',
+        adapter: ExpressAdapter,
+        middleware: basicAuth({
+          challenge: true,
+          users: { admin: config.get('queueUiPassword', { infer: true }) },
+        }),
+      }),
+      inject: [ConfigService],
     }),
 
     LoggerModule.forRootAsync({
@@ -90,8 +120,10 @@ import { EntityPatcherService } from './common/entityPatcher.service';
     AuthModule,
     AssetModule,
     AdminModule,
+    EventModule,
     ManagerModule,
     StaffModule,
+    WorkerModule,
   ],
   controllers: [],
   providers: [

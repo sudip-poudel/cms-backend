@@ -5,11 +5,13 @@ import { Site } from '../entities/site.entity';
 import { User } from '../entities/user.entity';
 import { JobStatus } from '../entities/types/job';
 import { faker } from '@faker-js/faker';
+import { ScopeOfWork } from '@/entities';
 
 export class JobSeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {
     const sites = await em.findAll(Site);
     const users = await em.findAll(User);
+    const sows = await em.findAll(ScopeOfWork);
 
     if (sites.length === 0 || users.length === 0) {
       console.warn('No sites or users found. Cannot seed jobs.');
@@ -21,6 +23,15 @@ export class JobSeeder extends Seeder {
       const creator = faker.helpers.arrayElement(users);
       const assignee = faker.helpers.arrayElement(users);
 
+      const checklists = Array.from(
+        { length: faker.number.int({ min: 1, max: 5 }) },
+        () => ({
+          scopeOfWork: faker.helpers.arrayElement(sows),
+          remarks: faker.lorem.sentence(),
+          attachments: faker.image.dataUri({ type: 'svg-base64' }),
+        }),
+      );
+
       jobs.push(
         em.create(Job, {
           title: faker.hacker.verb() + ' ' + faker.hacker.noun(),
@@ -29,6 +40,8 @@ export class JobSeeder extends Seeder {
           site: faker.helpers.arrayElement(sites),
           startAt: faker.date.future(),
           createdBy: creator,
+          checklists,
+
           assignedTo: assignee,
         }),
       );

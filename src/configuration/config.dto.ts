@@ -65,6 +65,9 @@ export class ConfigDto {
   @IsString()
   jwtSecret: string;
 
+  @IsString()
+  queueUiPassword: string;
+
   @Transform(({ value }) =>
     typeof value === 'string' ? parseInt(value, 10) : value,
   )

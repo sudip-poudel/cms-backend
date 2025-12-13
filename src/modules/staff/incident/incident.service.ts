@@ -3,7 +3,7 @@ import { ConnectionService } from '@/connection.service';
 import { IncidentReport } from '@/entities/incident.entity';
 import { Injectable } from '@nestjs/common';
 import {
-  CreateIncidentReportRequestDTO,
+  StaffCreateIncidentReportRequestDTO,
   ListIncidentQueryDto,
 } from './incident.dto';
 import { EntityNotFoundException } from '@/common/error/common.errors';
@@ -45,14 +45,25 @@ export class StaffIncidentService {
       {
         offset: (filter.take || 0) * (filter.page || 0),
         limit: filter.take,
+        populate: ['reportedBy', 'site'],
       },
     );
   }
 
-  async findOne(ctx: RequestContext, id: string) {
+  async findOne(ctx: RequestContext, id: string, userId: string) {
+    const em = this.connection.db(ctx);
+
+    const siteIds = await em
+      .getRepository(SiteCleaner)
+      .find({ cleaner: em.getReference(User, userId) })
+      .then((sites) => sites.map((s) => s.site.id));
+
     const incident = await this.connection
       .getRepository(ctx, IncidentReport)
-      .findOne({ id });
+      .findOne(
+        { id, site: { $in: siteIds } },
+        { populate: ['reportedBy', 'site'] },
+      );
 
     if (!incident) {
       throw new EntityNotFoundException('Incident');
@@ -64,7 +75,7 @@ export class StaffIncidentService {
   async create(
     ctx: RequestContext,
     staffId: string,
-    data: CreateIncidentReportRequestDTO,
+    data: StaffCreateIncidentReportRequestDTO,
   ) {
     const em = this.connection.db(ctx);
 

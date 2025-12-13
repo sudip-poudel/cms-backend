@@ -11,10 +11,10 @@ import {
 import { getPaginationResponse } from '@/common/utils/pagination.util';
 import { Get, Param, Query, Body, Post } from '@nestjs/common';
 import {
-  CreateIncidentReportRequestDTO,
-  GetIncidentResponseDto,
+  StaffCreateIncidentReportRequestDTO,
+  StaffGetIncidentResponseDto,
   ListIncidentQueryDto,
-  ListIncidentResponseDto,
+  StaffListIncidentResponseDto,
 } from './incident.dto';
 import { StaffIncidentService } from './incident.service';
 import { IdDto } from '@/common/dto/idName.dto';
@@ -26,12 +26,12 @@ export class StaffIncidentConroller {
 
   @Get('')
   @Require('staff')
-  @ValidateResponse(ListIncidentResponseDto)
+  @ValidateResponse(StaffListIncidentResponseDto)
   @Throws(NotAuthorizedException, ValidationException)
   async incidents(
     @Ctx('user') ctx: UserRequestContext,
     @Query() query: ListIncidentQueryDto,
-  ): Promise<ListIncidentResponseDto> {
+  ): Promise<StaffListIncidentResponseDto> {
     const [incidents, total] = await this.incidentService.findMany(
       ctx,
       ctx.data.userId,
@@ -43,6 +43,11 @@ export class StaffIncidentConroller {
         id: c.id,
         title: c.title,
         description: c.description,
+        site: {
+          id: c.site.id,
+          title: c.site.title,
+          address: c.site.location.address,
+        },
         reportedBy: c.reportedBy
           ? {
               id: c.reportedBy.id,
@@ -57,13 +62,17 @@ export class StaffIncidentConroller {
 
   @Get('/:id')
   @Require('staff')
-  @ValidateResponse(GetIncidentResponseDto)
+  @ValidateResponse(StaffGetIncidentResponseDto)
   @Throws(NotAuthorizedException, ValidationException)
   async incident(
     @Ctx('user') ctx: UserRequestContext,
     @Param() param: IdDto,
-  ): Promise<GetIncidentResponseDto> {
-    const incident = await this.incidentService.findOne(ctx, param.id);
+  ): Promise<StaffGetIncidentResponseDto> {
+    const incident = await this.incidentService.findOne(
+      ctx,
+      param.id,
+      ctx.data.userId,
+    );
 
     return {
       message: SUCCESS.EntityFetched('Incident'),
@@ -71,6 +80,11 @@ export class StaffIncidentConroller {
         id: incident.id,
         title: incident.title,
         description: incident.description,
+        site: {
+          id: incident.site.id,
+          title: incident.site.title,
+          address: incident.site.location.address,
+        },
         reportedBy: incident.reportedBy
           ? {
               id: incident.reportedBy.id,
@@ -88,7 +102,7 @@ export class StaffIncidentConroller {
   @Throws(NotAuthorizedException, ValidationException)
   async create(
     @Ctx('user') ctx: UserRequestContext,
-    @Body() body: CreateIncidentReportRequestDTO,
+    @Body() body: StaffCreateIncidentReportRequestDTO,
   ): Promise<MessageResponseWithIdDataDto> {
     const incident = await this.incidentService.create(
       ctx,

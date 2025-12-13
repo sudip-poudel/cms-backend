@@ -17,3 +17,5 @@ export const REDIS_KEY = '__redis__';
 export const FILTERS = {
   softDeleted: 'softDelete',
 };
+
+export const ACTIVITY_QUEUE = 'activity-queue';
