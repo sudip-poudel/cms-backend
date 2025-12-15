@@ -213,7 +213,7 @@ export class AdminJobService {
       this.configService.get('jwtSecret', { infer: true }),
     );
 
-    if (!payload.valid || payload.data !== job.site.customer.id) {
+    if (!payload.valid || payload.data !== job.site.unwrap().customer.id) {
       throw new GeneralException('Invalid QR Token');
     }
 
@@ -223,8 +223,8 @@ export class AdminJobService {
     };
 
     const siteLocation = {
-      latitude: job.site.location.latitude,
-      longitude: job.site.location.longitude,
+      latitude: job.site.unwrap().location.latitude,
+      longitude: job.site.unwrap().location.longitude,
     };
 
     const distance = locationDistance(staffLocation, {
@@ -232,7 +232,7 @@ export class AdminJobService {
       longitude: +siteLocation.longitude,
     });
 
-    if (distance > job.site.location.tolerableRadius) {
+    if (distance > job.site.unwrap().location.tolerableRadius) {
       throw new GeneralException('You are not within the job location radius');
     }
 

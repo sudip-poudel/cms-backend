@@ -50,6 +50,8 @@ dev.sql
 .temp
 .tmp
 
+temp/*
+
 ignore/*
 
 # Runtime data

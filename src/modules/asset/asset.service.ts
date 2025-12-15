@@ -1,4 +1,4 @@
-import { assign, EntityManager } from '@mikro-orm/postgresql';
+import { assign, EntityManager, ref } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import { CloudinaryProvider } from './provider/cloudinary.provider';
 import { CreateAssetRequestDto, CreateManyAssetsRequestDto } from './asset.dto';
@@ -72,7 +72,7 @@ export class AssetService {
     }
     // await this.cloudinary.delete(asset.publicId);
     asset.deletedAt = new Date();
-    asset.deletedBy = this.em.getReference(User, userId);
+    asset.deletedBy = ref(this.em.getReference(User, userId));
     await this.em.flush();
     return asset;
   }

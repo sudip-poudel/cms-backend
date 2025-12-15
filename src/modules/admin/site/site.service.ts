@@ -5,7 +5,7 @@ import {
   ListSiteQueryDto,
   UpdateSiteRequestDto,
 } from './site.dto';
-import { Location, Site, SiteManager, User } from '@/entities';
+import { Site, SiteManager, User } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { Customer } from '@/entities/customer.entity';
 import { RequestContext } from '@/common/requestContext';

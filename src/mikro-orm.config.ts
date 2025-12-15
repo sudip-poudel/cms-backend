@@ -3,12 +3,14 @@ import { defineConfig } from '@mikro-orm/postgresql';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 import { SoftDeleteHandler } from './common/softdelete';
+import { TsMorphMetadataProvider } from '@mikro-orm/reflection';
 
 dotenv.config();
 
 export default defineConfig({
   name: 'db',
   dbName: 'cmsdb',
+  metadataProvider: TsMorphMetadataProvider,
   entities: ['dist/**/*.entity.js'],
   entitiesTs: ['src/**/*.entity.ts'],
   clientUrl: process.env.DB_URL,

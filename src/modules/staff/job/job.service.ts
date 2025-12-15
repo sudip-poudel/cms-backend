@@ -127,7 +127,7 @@ export class StaffJobService {
         assignedTo: this.em.getReference(User, staffId),
         status: JobStatus.SCHEDULED,
       },
-      { populate: ['site', 'site.location'] },
+      { populate: ['site', 'site.customer'] },
     );
 
     if (!job) {
@@ -147,7 +147,14 @@ export class StaffJobService {
       this.configService.get('jwtSecret', { infer: true }),
     );
 
-    if (!payload.valid || payload.data !== job.site.customer.id) {
+    // Unwrap the Ref<> to access the customer entity
+    // const site = job.site.unwrap();
+    // const customer = site.customer.unwrap();
+
+    const site = job.site.unwrap();
+    const customer = site.customer.unwrap();
+
+    if (!payload.valid || payload.data !== customer.id) {
       throw new GeneralException('Invalid QR Token');
     }
 
@@ -157,8 +164,8 @@ export class StaffJobService {
     };
 
     const siteLocation = {
-      latitude: job.site.location.latitude,
-      longitude: job.site.location.longitude,
+      latitude: job.site.$.location.latitude,
+      longitude: job.site.$.location.longitude,
     };
 
     const distance = locationDistance(staffLocation, {
@@ -166,7 +173,7 @@ export class StaffJobService {
       longitude: +siteLocation.longitude,
     });
 
-    if (distance > job.site.location.tolerableRadius) {
+    if (distance > site.location.tolerableRadius) {
       throw new GeneralException('You are not within the job location radius');
     }
 

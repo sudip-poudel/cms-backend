@@ -55,14 +55,14 @@ export class AdminUserController {
         image: manager.image
           ? {
               id: manager.image.id,
-              url: manager.image.url,
-              name: manager.image.name,
+              url: manager.image.$.url,
+              name: manager.image.$.name,
             }
           : null,
         createdAt: manager.createdAt,
         createdBy: {
           id: manager.createdBy.id,
-          name: manager.createdBy.fullName,
+          name: manager.createdBy.$.fullName,
         },
       })),
 
@@ -91,8 +91,8 @@ export class AdminUserController {
         image: manager.image
           ? {
               id: manager.image.id,
-              url: manager.image.url,
-              name: manager.image.name,
+              url: manager.image.$.url,
+              name: manager.image.$.name,
             }
           : null,
         createdAt: manager.createdAt.toISOString(),
@@ -122,8 +122,8 @@ export class AdminUserController {
         image: manager.image
           ? {
               id: manager.image.id,
-              url: manager.image.url,
-              name: manager.image.name,
+              url: manager.image.$.url,
+              name: manager.image.$.name,
             }
           : null,
         createdAt: manager.createdAt.toISOString(),
@@ -156,14 +156,14 @@ export class AdminUserController {
         image: manager.image
           ? {
               id: manager.image.id,
-              url: manager.image.url,
-              name: manager.image.name,
+              url: manager.image.$.url,
+              name: manager.image.$.name,
             }
           : null,
         createdAt: manager.createdAt,
         createdBy: {
           id: manager.createdBy.id,
-          name: manager.createdBy.fullName,
+          name: manager.createdBy.$.fullName,
         },
       },
     };

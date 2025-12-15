@@ -7,7 +7,7 @@ import {
   OneToOne,
   Opt,
   Property,
-  Rel,
+  Ref,
 } from '@mikro-orm/postgresql';
 import { Asset } from './asset.entity';
 import { SoftDeletableEntity } from './softDeletable.entity';
@@ -50,8 +50,8 @@ export class User extends SoftDeletableEntity {
   endedAt: Date | null;
 
   @ManyToOne(() => User, { nullable: true })
-  endedBy: Rel<User> | null;
+  endedBy: Ref<User> | null;
 
   @OneToOne(() => Asset, { nullable: true })
-  image: Rel<Asset> | null;
+  image: Ref<Asset> | null;
 }

@@ -60,8 +60,8 @@ export class AdminJobController {
         site: j.site
           ? {
               id: j.site.id,
-              address: j.site.location,
-              title: j.site.title,
+              address: j.site.$.location,
+              title: j.site.$.title,
             }
           : null,
       })),
@@ -151,8 +151,8 @@ export class AdminJobController {
         site: job.site
           ? {
               id: job.site.id,
-              address: job.site.location,
-              title: job.site.title,
+              address: job.site.$.location,
+              title: job.site.$.title,
             }
           : null,
         checklists: job.checklists.getItems().map((c) => ({

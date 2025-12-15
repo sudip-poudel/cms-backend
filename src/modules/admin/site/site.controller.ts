@@ -44,9 +44,9 @@ export class AdminSiteController {
           placeId: site.location.placeId,
           tolerableRadius: site.location.tolerableRadius,
         },
-        customer: { id: site.customer.id, name: site.customer.name },
+        customer: { id: site.customer.id, name: site.customer.unwrap().name },
         createdBy: site.createdBy
-          ? { id: site.createdBy.id, name: site.createdBy.fullName }
+          ? { id: site.createdBy.id, name: site.createdBy.unwrap().fullName }
           : null,
       })),
       pagination: getPaginationResponse(data, total, query),
@@ -68,7 +68,7 @@ export class AdminSiteController {
         id: site.id,
         customer: {
           id: site.customer.id,
-          name: site.customer.name,
+          name: site.customer.unwrap().name,
         },
         description: site.description,
         location: {
@@ -80,7 +80,7 @@ export class AdminSiteController {
           tolerableRadius: site.location.tolerableRadius,
         },
         createdBy: site.createdBy
-          ? { id: site.createdBy.id, name: site.createdBy.fullName }
+          ? { id: site.createdBy.id, name: site.createdBy.unwrap().fullName }
           : null,
         title: site.title,
       },

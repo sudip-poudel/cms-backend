@@ -42,14 +42,14 @@ export class ManagerIncidentConroller {
         title: c.title,
         site: {
           id: c.site.id,
-          title: c.site.title,
-          address: c.site.location.address,
+          title: c.site.$.title,
+          address: c.site.$.location.address,
         },
         description: c.description,
         reportedBy: c.reportedBy
           ? {
               id: c.reportedBy.id,
-              name: c.reportedBy.fullName,
+              name: c.reportedBy.$.fullName,
             }
           : null,
         createdAt: c.createdAt,
@@ -81,13 +81,13 @@ export class ManagerIncidentConroller {
         reportedBy: incident.reportedBy
           ? {
               id: incident.reportedBy.id,
-              name: incident.reportedBy.fullName,
+              name: incident.reportedBy.$.fullName,
             }
           : null,
         site: {
           id: incident.site.id,
-          title: incident.site.title,
-          address: incident.site.location.address,
+          title: incident.site.$.title,
+          address: incident.site.$.location.address,
         },
         createdAt: incident.createdAt,
       },

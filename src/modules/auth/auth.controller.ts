@@ -35,8 +35,8 @@ export class AuthController {
         image: user.image
           ? {
               id: user.image.id,
-              url: user.image.url,
-              name: user.image.name,
+              url: user.image.$.url,
+              name: user.image.$.name,
             }
           : null,
       },
@@ -59,8 +59,8 @@ export class AuthController {
         image: user.image
           ? {
               id: user.image.id,
-              url: user.image.url,
-              name: user.image.name,
+              url: user.image.$.url,
+              name: user.image.$.name,
             }
           : null,
       },

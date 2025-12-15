@@ -1,4 +1,4 @@
-import { Entity, Enum, ManyToOne, Property, Rel } from '@mikro-orm/postgresql';
+import { Entity, Enum, ManyToOne, Property, Ref } from '@mikro-orm/postgresql';
 import { User } from './user.entity';
 import { SoftDeletableEntity } from './softDeletable.entity';
 import { Checklist } from './checklist.entity';
@@ -35,11 +35,11 @@ export class Asset extends SoftDeletableEntity {
   assetFor!: AssetFor;
 
   @ManyToOne(() => User, { nullable: true })
-  user: Rel<User> | null;
+  user: Ref<User> | null;
 
   @ManyToOne(() => Checklist, { nullable: true })
-  checklistSow: Rel<Checklist> | null;
+  checklistSow: Ref<Checklist> | null;
 
   @ManyToOne(() => IncidentReport, { nullable: true })
-  incidentReport: Rel<IncidentReport> | null;
+  incidentReport: Ref<IncidentReport> | null;
 }

@@ -40,7 +40,7 @@ export class AdminCustomerController {
         name: c.name,
         createdBy: {
           id: c.createdBy.id,
-          name: c.createdBy.fullName,
+          name: c.createdBy.unwrap().fullName,
         },
         email: c.email,
       })),
@@ -86,7 +86,7 @@ export class AdminCustomerController {
         email: customer.email,
         createdBy: {
           id: customer.createdBy.id,
-          name: customer.createdBy.fullName,
+          name: customer.createdBy.unwrap().fullName,
         },
         sites: customer.sites.map((s) => ({
           id: s.id,

@@ -63,12 +63,12 @@ export class StaffJobController {
         site: j.site
           ? {
               id: j.site.id,
-              title: j.site.title,
-              address: new LocationDto(j.site.location),
-              customer: j.site.customer
+              title: j.site.$.title,
+              address: new LocationDto(j.site.$.location),
+              customer: j.site.$.customer
                 ? {
-                    id: j.site.customer.id,
-                    name: j.site.customer.name,
+                    id: j.site.$.customer.id,
+                    name: j.site.$.customer.unwrap().name,
                   }
                 : null,
             }
@@ -126,12 +126,12 @@ export class StaffJobController {
         site: job.site
           ? {
               id: job.site.id,
-              address: job.site.location,
-              title: job.site.title,
-              customer: job.site.customer
+              address: job.site.$.location,
+              title: job.site.$.title,
+              customer: job.site.$.customer
                 ? {
-                    id: job.site.customer.id,
-                    name: job.site.customer.name,
+                    id: job.site.$.customer.id,
+                    name: job.site.$.customer.unwrap().name,
                   }
                 : null,
             }

@@ -1,5 +1,5 @@
 import { SoftDelete } from '@/common/decorators';
-import { Index, Property, ManyToOne, Rel } from '@mikro-orm/core';
+import { Index, Property, ManyToOne, Ref } from '@mikro-orm/core';
 import { BaseEntity } from './base.entity';
 import { User } from './user.entity';
 
@@ -14,5 +14,5 @@ export abstract class SoftDeletableEntity extends BaseEntity {
   deletedAt?: Date | null;
 
   @ManyToOne(() => User, { nullable: true })
-  deletedBy?: Rel<User> | null;
+  deletedBy?: Ref<User> | null;
 }

@@ -6,7 +6,7 @@ import {
   ManyToOne,
   OneToMany,
   Property,
-  Rel,
+  Ref,
 } from '@mikro-orm/postgresql';
 import { Location } from './location.entity';
 import { User } from './user.entity';
@@ -46,12 +46,12 @@ export class Site extends SoftDeletableEntity {
   })
   incidentReports = new Collection<IncidentReport>(this);
 
-  @ManyToOne(() => Customer, { joinColumn: 'customerId' })
-  customer!: Rel<Customer>;
+  @ManyToOne(() => Customer, { joinColumn: 'customerId', ref: true })
+  customer!: Ref<Customer>;
 
   @OneToMany(() => Job, (j) => j.site, { nullable: true })
   jobs = new Collection<Job>(this);
 
   @ManyToOne(() => User)
-  createdBy!: Rel<User>;
+  createdBy!: Ref<User>;
 }

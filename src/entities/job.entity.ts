@@ -7,7 +7,7 @@ import {
   OneToMany,
   Opt,
   Property,
-  Rel,
+  Ref,
 } from '@mikro-orm/core';
 import { Checklist } from './checklist.entity';
 import { User } from './user.entity';
@@ -35,7 +35,7 @@ export class Job extends SoftDeletableEntity {
   checklists = new Collection<Checklist>(this);
 
   @ManyToOne(() => Site, { nullable: true, joinColumn: 'siteId' })
-  site: Rel<Site> | null;
+  site: Ref<Site> | null;
 
   @Property({ type: 'timestamptz' })
   startAt!: Date;

@@ -5,7 +5,7 @@ import {
   OneToMany,
   OneToOne,
   Property,
-  Rel,
+  Ref,
 } from '@mikro-orm/core';
 import { BaseEntity } from './base.entity';
 import { Site } from './site.entity';
@@ -28,11 +28,11 @@ export class IncidentReport extends BaseEntity {
   @ManyToOne(() => Site, {
     deleteRule: 'cascade',
   })
-  site!: Rel<Site>;
+  site!: Ref<Site>;
 
   @OneToOne(() => User, {
     deleteRule: 'set null',
     nullable: true,
   })
-  reportedBy!: Rel<User> | null;
+  reportedBy!: Ref<User> | null;
 }

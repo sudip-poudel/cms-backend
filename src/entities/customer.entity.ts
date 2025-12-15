@@ -4,7 +4,7 @@ import {
   ManyToOne,
   OneToMany,
   Property,
-  Rel,
+  Ref,
 } from '@mikro-orm/core';
 import { SoftDeletableEntity } from './softDeletable.entity';
 import { User } from './user.entity';
@@ -26,5 +26,5 @@ export class Customer extends SoftDeletableEntity {
   users = new Collection<CustomerUser>(this);
 
   @ManyToOne(() => User)
-  createdBy!: Rel<User>;
+  createdBy!: Ref<User>;
 }

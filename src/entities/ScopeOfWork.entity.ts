@@ -5,6 +5,7 @@ import {
   ManyToOne,
   OneToMany,
   Property,
+  Ref,
   Rel,
 } from '@mikro-orm/postgresql';
 import { BaseEntity } from './base.entity';
@@ -21,7 +22,7 @@ export class ScopeOfWork extends BaseEntity {
   description: string | null;
 
   @ManyToOne(() => SOWGroup, { nullable: true })
-  sowGroup: Rel<SOWGroup> | null;
+  sowGroup: Ref<SOWGroup> | null;
 
   @OneToMany(() => Checklist, (checklist) => checklist.scopeOfWork, {
     cascade: [Cascade.PERSIST, Cascade.REMOVE],
@@ -29,5 +30,5 @@ export class ScopeOfWork extends BaseEntity {
   checklist = new Collection<Checklist>(this);
 
   @ManyToOne(() => User)
-  createdBy: Rel<User>;
+  createdBy: Ref<User>;
 }

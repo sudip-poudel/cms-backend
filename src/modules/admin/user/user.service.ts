@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { assign, EntityManager, Transactional, wrap } from '@mikro-orm/core';
+import {
+  assign,
+  EntityManager,
+  ref,
+  Transactional,
+  wrap,
+} from '@mikro-orm/core';
 import {
   CreateGeneralDto,
   CreateManagerDto,
@@ -14,7 +20,7 @@ import {
   GeneralException,
 } from '@/common/error/common.errors';
 import { AssetService } from '../../asset/asset.service';
-import { AssetFor, AssetType, SOWGroup, User } from '@/entities';
+import { AssetFor, AssetType, User } from '@/entities';
 import { FILTERS } from '@/common/constants/constants';
 import { CustomerUser } from '@/entities/customerUser.entity';
 import { UserRole } from '@/entities/types/user';
@@ -149,7 +155,7 @@ export class AdminUserService {
       throw new EntityNotFoundException('Manager');
     }
 
-    let asset = manager.image;
+    let asset = manager.image?.unwrap();
 
     //TODO: fix image deletion using null data
     if (data.photo) {
@@ -178,7 +184,7 @@ export class AdminUserService {
     if (data.ended !== undefined) {
       if (data.ended) {
         manager.endedAt = new Date();
-        manager.endedBy = this.em.getReference(User, userId);
+        manager.endedBy = ref(User, userId);
       } else {
         manager.endedAt = null;
         manager.endedBy = null;
@@ -251,7 +257,7 @@ export class AdminUserService {
       throw new EntityNotFoundException('General');
     }
 
-    let asset = general.image;
+    let asset = general.image?.unwrap();
 
     if (data.photo) {
       if (asset) await this.assetService.delete(generalId, asset.id);
@@ -276,7 +282,7 @@ export class AdminUserService {
     if (data.ended !== undefined) {
       if (data.ended) {
         general.endedAt = new Date();
-        general.endedBy = this.em.getReference(User, userId);
+        general.endedBy = ref(User, userId);
       } else {
         general.endedAt = null;
         general.endedBy = null;
@@ -303,18 +309,8 @@ export class AdminUserService {
     }
 
     staff.deletedAt = new Date();
-    staff.deletedBy = this.em.getReference(User, currUserId);
+    staff.deletedBy = ref(User, currUserId);
 
     return await this.em.persistAndFlush(staff);
-  }
-
-  async testTransaction() {
-    const data = this.em.create(SOWGroup, {
-      title: 'Test Transaction',
-    });
-
-    await this.em.persistAndFlush(data);
-
-    return data;
   }
 }

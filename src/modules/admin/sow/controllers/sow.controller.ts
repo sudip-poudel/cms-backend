@@ -33,7 +33,7 @@ export class AdminSowController {
         title: sow.title,
         description: sow.description,
         group: sow.sowGroup
-          ? { id: sow.sowGroup.id, name: sow.sowGroup.title }
+          ? { id: sow.sowGroup.id, name: sow.sowGroup.$.title }
           : null,
       })),
       pagination: getPaginationResponse(data, total, query),
@@ -54,7 +54,7 @@ export class AdminSowController {
         title: sow.title,
         description: sow.description,
         group: sow.sowGroup
-          ? { id: sow.sowGroup.id, name: sow.sowGroup.title }
+          ? { id: sow.sowGroup.id, name: sow.sowGroup.$.title }
           : null,
       },
     };

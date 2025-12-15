@@ -55,8 +55,8 @@ export class ManagerJobController {
         site: j.site
           ? {
               id: j.site.id,
-              address: j.site.location,
-              title: j.site.title,
+              address: j.site.unwrap().location,
+              title: j.site.unwrap().title,
             }
           : null,
       })),
@@ -110,8 +110,8 @@ export class ManagerJobController {
         site: job.site
           ? {
               id: job.site.id,
-              address: job.site.location,
-              title: job.site.title,
+              address: job.site.unwrap().location,
+              title: job.site.unwrap().title,
             }
           : null,
         checklists: job.checklists.getItems().map((c) => ({

@@ -9,3 +9,6 @@ export * from './site.entity';
 export * from './customer.entity';
 export * from './siteCleaner.entity';
 export * from './siteManager.entity';
+export * from './customerUser.entity';
+export * from './incident.entity';
+export * from './activity.entity';

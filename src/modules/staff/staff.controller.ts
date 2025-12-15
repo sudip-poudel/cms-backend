@@ -61,7 +61,7 @@ export class StaffController {
         customer: s.site.customer
           ? {
               id: s.site.customer.id,
-              name: s.site.customer.name,
+              name: s.site.customer.unwrap().name,
             }
           : null,
         description: s.site.description,
