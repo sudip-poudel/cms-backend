@@ -16,6 +16,8 @@ import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { JobStatus, ScopeOfWorkStatus } from '@/entities/types';
 import { ApiProperty, IntersectionType } from '@nestjs/swagger';
 import {
+  IsBoolean,
+  IsDate,
   IsDateString,
   IsIn,
   IsNumber,
@@ -291,4 +293,76 @@ export class UpdateJobRequestDto {
   @EnumProperty(JobStatus)
   @Optional()
   status?: JobStatus;
+}
+
+export class AdminListJobRequestQueryDto extends IntersectionType(
+  PaginationParamDTO,
+  SearchParamDTO,
+) {
+  @IsUUID()
+  @Optional()
+  siteId?: string;
+
+  @FormDataProperty('boolean')
+  @IsBoolean()
+  @Optional()
+  isApproved?: boolean;
+}
+
+export class JobRequestDto {
+  @IsString()
+  title: string;
+
+  @IsString()
+  @Optional()
+  description: string;
+
+  @IsDateString()
+  startAt: string;
+
+  @IsUUID()
+  siteId: string;
+}
+
+class AdminListJobRequestsSiteDto {
+  @IsUUID()
+  id: string;
+
+  @IsString()
+  title: string;
+
+  @NestedDto(LocationDto)
+  location: LocationDto;
+}
+
+class AdminListJobRequestsDto {
+  @IsUUID()
+  id: string;
+
+  @IsString()
+  title: string;
+
+  @IsBoolean()
+  isApproved: boolean;
+
+  @IsString()
+  @Optional()
+  description: string | null;
+
+  @IsDate()
+  startAt: Date;
+
+  @NestedDto(AdminListJobRequestsSiteDto)
+  site: AdminListJobRequestsSiteDto;
+}
+
+export class AdminListJobRequestResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(AdminListJobRequestsDto, { isArray: true })
+  data: AdminListJobRequestsDto[];
+
+  @NestedDto(PaginationResponseDto)
+  pagination: PaginationResponseDto;
 }

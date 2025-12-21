@@ -24,12 +24,13 @@ export class AuthController {
   async getMeUser(
     @Ctx('user') ctx: UserRequestContext,
   ): Promise<GetMeResponseDto> {
-    const user = await this.authService.getMe(ctx.data.userId);
+    const { user, oneSignalId } = await this.authService.getMe(ctx.data.userId);
 
     return {
       message: SUCCESS.EntityFetched('User'),
       data: {
         id: user.id,
+        oneSignalId,
         fullName: user.fullName,
         email: user.email,
         image: user.image
@@ -48,13 +49,16 @@ export class AuthController {
   async getMeCustomer(
     @Ctx('customer') ctx: UserRequestContext,
   ): Promise<GetMeResponseDto> {
-    const user = await this.authService.getMeCustomer(ctx.data.userId);
+    const { user, oneSignalId } = await this.authService.getMeCustomer(
+      ctx.data.userId,
+    );
 
     return {
       message: SUCCESS.EntityFetched('Customer'),
       data: {
         id: user.id,
         fullName: user.fullName,
+        oneSignalId,
         email: user.email,
         image: user.image
           ? {
@@ -113,7 +117,7 @@ export class AuthController {
     @Body() data: VerrifyOtpDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<LoginUserResponseDto> {
-    const { token, user } = await this.authService.verifyOtp(data);
+    const { token, user, oneSignalId } = await this.authService.verifyOtp(data);
     attachTokenResponse(res, token);
 
     return {
@@ -123,6 +127,7 @@ export class AuthController {
         user: {
           id: user.id,
           fullName: user.fullName,
+          oneSignalId,
           email: user.email,
         },
       },
@@ -136,7 +141,8 @@ export class AuthController {
     @Body() data: VerrifyOtpDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<LoginManagerResponseDto> {
-    const { token, user } = await this.authService.verifyManagerOtp(data);
+    const { token, user, oneSignalId } =
+      await this.authService.verifyManagerOtp(data);
     attachTokenResponse(res, token);
 
     return {
@@ -146,6 +152,7 @@ export class AuthController {
         user: {
           id: user.id,
           fullName: user.fullName,
+          oneSignalId,
           email: user.email,
           customerId: user.customer.id,
         },

@@ -14,7 +14,7 @@ export class ActivitySubscriber {
     const job = await this.em.getRepository(Job).findOne(
       { id: jobId },
       {
-        populate: ['site'],
+        populate: ['site.customer'],
       },
     );
 
@@ -36,7 +36,7 @@ export class ActivitySubscriber {
     const activity = this.em.create(Activity<'jobCreated'>, {
       title: 'Job Created',
       type: 'jobCreated',
-      description: `Job "${job.title}" was created by ${user.fullName}.`,
+      description: `${user.fullName} created job ${job.title}.`,
       user: user.id,
       customer: job.site?.$.customer.id,
     });

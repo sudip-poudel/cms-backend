@@ -32,6 +32,8 @@ export default async (): Promise<ConfigDto> => {
       apiKey: process.env.CLOUDINARY_API_KEY,
       apiSecret: process.env.CLOUDINARY_API_SECRET,
     },
+    oneSignalAppId: process.env.ONESIGNAL_APP_ID,
+    oneSignalApiKey: process.env.ONESIGNAL_API_KEY,
   };
 
   const transformedVal = plainToInstance(ConfigDto, instanceToPlain(val));

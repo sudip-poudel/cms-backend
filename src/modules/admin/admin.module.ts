@@ -5,6 +5,7 @@ import { SowModule } from './sow/sow.module';
 import { SiteModule } from './site/site.module';
 import { JobModule } from './job/job.module';
 import { AdminCustomerModule } from './customer/customer.module';
+import { IncidentModule } from './incident/incident.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { AdminCustomerModule } from './customer/customer.module';
     SowModule,
     SiteModule,
     JobModule,
+    IncidentModule,
   ],
   controllers: [],
   providers: [],

@@ -1,0 +1,64 @@
+import { NestedDto } from '@/common/decorators';
+import { IdNameDto } from '@/common/dto/idName.dto';
+import {
+  PaginationParamDTO,
+  PaginationResponseDto,
+} from '@/common/dto/pagination.dto';
+import { SearchParamDTO } from '@/common/dto/searchParam.dto';
+import { IntersectionType } from '@nestjs/swagger';
+import { IsDate, IsString, IsUUID } from 'class-validator';
+
+export class AdminListIncidentQueryDto extends IntersectionType(
+  SearchParamDTO,
+  PaginationParamDTO,
+) {}
+
+class AdminGetIncidentSiteDto {
+  @IsUUID()
+  id: string;
+
+  @IsString()
+  title: string;
+
+  @IsString()
+  address: string;
+}
+
+class AdminGetIncidentDto {
+  @IsUUID()
+  id: string;
+
+  @IsString()
+  title: string;
+
+  @IsString()
+  description: string | null;
+
+  @NestedDto(AdminGetIncidentSiteDto)
+  site: AdminGetIncidentSiteDto;
+
+  @NestedDto(IdNameDto, { optional: true })
+  reportedBy: IdNameDto | null;
+
+  @IsDate()
+  createdAt: Date;
+}
+
+export class AdminListIncidentResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(AdminGetIncidentDto)
+  data: AdminGetIncidentDto[];
+
+  @NestedDto(PaginationResponseDto)
+  pagination: PaginationResponseDto;
+}
+
+export class GetIncidentResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(AdminGetIncidentDto)
+  data: AdminGetIncidentDto;
+}

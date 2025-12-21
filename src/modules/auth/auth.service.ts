@@ -11,6 +11,7 @@ import Redis from 'ioredis';
 import { MailerService } from '@nestjs-modules/mailer';
 import { UserRole } from '@/entities/types/user';
 import { CustomerUser } from '@/entities/customerUser.entity';
+import { getOnsignalId } from '@/common/utils/getOnsignalId';
 
 @Injectable()
 export class AuthService {
@@ -91,7 +92,12 @@ export class AuthService {
     if (!user) {
       throw new EntityNotFoundException('User');
     }
-    return user;
+
+    const secret = this.configService.get('jwtSecret', { infer: true });
+
+    const oneSignalId = getOnsignalId(user.id, secret);
+
+    return { user, oneSignalId };
   }
 
   async getMeCustomer(userId: string) {
@@ -103,7 +109,12 @@ export class AuthService {
     if (!user) {
       throw new EntityNotFoundException('User');
     }
-    return user;
+
+    const secret = this.configService.get('jwtSecret', { infer: true });
+
+    const oneSignalId = getOnsignalId(user.id, secret);
+
+    return { user, oneSignalId };
   }
 
   async verifyOtp(data: VerrifyOtpDto) {
@@ -144,9 +155,12 @@ export class AuthService {
 
     await this.redis.del(`OTP_${data.email}`);
 
+    const oneSignalId = getOnsignalId(user.id, secret);
+
     return {
       token,
       user,
+      oneSignalId,
     };
   }
 
@@ -188,9 +202,12 @@ export class AuthService {
 
     await this.redis.del(`OTP_${data.email}`);
 
+    const oneSignalId = getOnsignalId(manager.id, secret);
+
     return {
       token,
       user: manager,
+      oneSignalId,
     };
   }
 }

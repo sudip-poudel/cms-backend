@@ -12,3 +12,4 @@ export * from './siteManager.entity';
 export * from './customerUser.entity';
 export * from './incident.entity';
 export * from './activity.entity';
+export * from './jobRequest.entity';

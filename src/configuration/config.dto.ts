@@ -82,4 +82,10 @@ export class ConfigDto {
 
   @NestedDto(AdminConfigDto)
   admin: AdminConfigDto;
+
+  @IsString()
+  oneSignalAppId: string;
+
+  @IsString()
+  oneSignalApiKey: string;
 }

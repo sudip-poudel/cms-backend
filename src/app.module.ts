@@ -17,6 +17,8 @@ import { ManagerModule } from './modules/manager/manager.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { StaffModule } from './modules/staff/staff.module';
 import { EntityPatcherService } from './common/entityPatcher.service';
+import { OnsignalService } from './common/onsignal.service';
+
 import { BullModule } from '@nestjs/bullmq';
 import { EventModule } from './modules/event/event.module';
 import { BullBoardModule } from '@bull-board/nestjs';
@@ -139,6 +141,7 @@ import * as basicAuth from 'express-basic-auth';
     ConnectionService,
     RedisProvider,
     EntityPatcherService,
+    OnsignalService,
   ],
   exports: [RedisProvider, ConnectionService, EntityPatcherService],
 })

@@ -23,6 +23,8 @@ declare global {
       SMTP_USER: string;
       SMTP_PASS: string;
       SENDER_EMAIL: string;
+      ONESIGNAL_APP_ID: string;
+      ONESIGNAL_API_KEY: string;
     }
   }
 }

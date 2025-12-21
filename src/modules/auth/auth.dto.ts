@@ -30,6 +30,9 @@ class LoginUserUserDto {
   fullName: string;
 
   @IsString()
+  oneSignalId: string;
+
+  @IsString()
   email: string;
 }
 
@@ -65,6 +68,9 @@ class GetMeDto {
   fullName: string;
 
   @IsString()
+  oneSignalId: string;
+
+  @IsString()
   email: string;
 
   @NestedDto(AssetDto, { optional: true })
@@ -92,6 +98,9 @@ class LoginManagerManagerDto {
 
   @IsString()
   fullName: string;
+
+  @IsString()
+  oneSignalId: string;
 
   @IsString()
   email: string;
