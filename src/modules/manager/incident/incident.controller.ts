@@ -59,7 +59,7 @@ export class ManagerIncidentConroller {
   }
 
   @Get('/:id')
-  @Require('staff')
+  @Require('customer')
   @ValidateResponse(GetIncidentResponseDto)
   @Throws(NotAuthorizedException, ValidationException)
   async incident(

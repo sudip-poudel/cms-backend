@@ -70,6 +70,10 @@ export class AuthService {
       email: data.email,
     });
 
+    if (!manager) {
+      throw new EntityNotFoundException('User');
+    }
+
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
     await this.redis.setex(`OTP_${data.email}`, 300, otp);

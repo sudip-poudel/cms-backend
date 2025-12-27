@@ -1,6 +1,6 @@
 import { SUCCESS } from '@/common/constants/successResponse';
 import { ValidateResponse } from '@/common/decorators';
-import { ControllerManager } from '@/common/decorators/controller.decorator';
+import { ControllerAdmin } from '@/common/decorators/controller.decorator';
 import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import { Throws } from '@/common/decorators/throws.decorator';
@@ -19,7 +19,7 @@ import { AdminIncidentService } from './incident.service';
 import { IdDto } from '@/common/dto/idName.dto';
 import { MessageResponseDto } from '@/common/dto/response.dto';
 
-@ControllerManager('incident')
+@ControllerAdmin('incident')
 export class AdminIncidentConroller {
   constructor(private readonly incidentService: AdminIncidentService) {}
 
