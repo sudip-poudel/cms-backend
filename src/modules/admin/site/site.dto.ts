@@ -125,6 +125,12 @@ class GetSiteDto {
   @NestedDto(LocationDto)
   location: LocationDto;
 
+  @NestedDto(IdNameDto, { isArray: true })
+  siteCleaners: IdNameDto[];
+
+  @NestedDto(IdNameDto, { isArray: true })
+  siteManagers: IdNameDto[];
+
   @NestedDto(IdNameDto, { optional: true })
   customer: IdNameDto;
 

@@ -60,7 +60,13 @@ export class AdminSiteService {
         id,
       },
       {
-        populate: ['location', 'customer', 'createdBy'],
+        populate: [
+          'location',
+          'customer',
+          'createdBy',
+          'siteManagers',
+          'siteCleaners',
+        ],
       },
     );
     if (!site) {
