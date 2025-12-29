@@ -64,8 +64,8 @@ export class AdminSiteService {
           'location',
           'customer',
           'createdBy',
-          'siteManagers',
-          'siteCleaners',
+          'siteManagers.manager',
+          'siteCleaners.cleaner',
         ],
       },
     );
