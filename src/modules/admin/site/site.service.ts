@@ -103,6 +103,7 @@ export class AdminSiteService {
     assign(
       site,
       {
+        id: site.id,
         ...patch,
         location: {
           ...site.location,
@@ -114,11 +115,11 @@ export class AdminSiteService {
 
     if (cleanerIds && cleanerIds.length > 0) {
       const { idsToAdd, idsToDelete } = addDelete(
-        site.siteCleaners.map((a) => a.id),
+        site.siteCleaners.map((a) => a.cleaner.id),
         cleanerIds,
       );
 
-      await em.nativeDelete(SiteCleaner, { site: { $in: idsToDelete } });
+      await em.nativeDelete(SiteCleaner, { cleaner: { $in: idsToDelete } });
 
       site.siteCleaners.remove((a) => idsToDelete.includes(a.id));
 
@@ -137,9 +138,11 @@ export class AdminSiteService {
 
     if (managerIds && managerIds.length > 0) {
       const { idsToAdd, idsToDelete } = addDelete(
-        site.siteManagers.getItems().map((a) => a.id),
+        site.siteManagers.getItems().map((a) => a.manager.id),
         managerIds,
       );
+
+      await em.nativeDelete(SiteManager, { manager: { $in: idsToDelete } });
 
       site.siteManagers.remove((a) => idsToDelete.includes(a.id));
 
