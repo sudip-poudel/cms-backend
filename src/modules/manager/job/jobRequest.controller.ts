@@ -1,7 +1,7 @@
 import { ControllerManager } from '@/common/decorators/controller.decorator';
 import { JobRequestService } from './jobRequest.service';
 import { Ctx, CustomerRequestContext } from '@/common/decorators/ctx.decorator';
-import { Body, Query } from '@nestjs/common';
+import { Body, Get, Post, Query } from '@nestjs/common';
 import {
   JobRequestDto,
   ManagerListJobRequestQueryDto,
@@ -9,11 +9,20 @@ import {
 } from './job.dto';
 import { SUCCESS } from '@/common/constants/successResponse';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
+import { Require } from '@/common/decorators/requiredRole.decorator';
+import { ValidateResponse } from '@/common/decorators';
+import { MessageResponseDto } from '@/common/dto/response.dto';
+import { Throws } from '@/common/decorators/throws.decorator';
+import { NotAuthorizedException } from '@/common/error/common.errors';
 
 @ControllerManager('')
 export class ManagerJobRequestController {
   constructor(private readonly jobRequestService: JobRequestService) {}
 
+  @Get('')
+  @Require('customer')
+  @ValidateResponse(ManagerListJobRequestResponseDto)
+  @Throws(NotAuthorizedException)
   async jobRequests(
     @Ctx('customer') ctx: CustomerRequestContext,
     @Query() query: ManagerListJobRequestQueryDto,
@@ -48,10 +57,13 @@ export class ManagerJobRequestController {
     };
   }
 
+  @Post('')
+  @Require('customer')
+  @ValidateResponse(MessageResponseDto)
   async requestJob(
     @Ctx('customer') ctx: CustomerRequestContext,
     @Body() data: JobRequestDto,
-  ): Promise<{ message: string }> {
+  ): Promise<MessageResponseDto> {
     await this.jobRequestService.requestJob(ctx, ctx.data.userId, data);
     return {
       message: SUCCESS.EntityCreated('Job Request'),

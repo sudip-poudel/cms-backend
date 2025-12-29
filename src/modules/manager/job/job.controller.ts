@@ -46,6 +46,12 @@ export class ManagerJobController {
         status: j.status,
         startAt: j.startAt.toISOString(),
         createdAt: j.createdAt.toISOString(),
+        customer: j.site?.$.customer
+          ? {
+              id: j.site.$.customer.id,
+              name: j.site.$.customer.$.name,
+            }
+          : null,
         assignedStaff: j.assignedTo
           ? {
               id: j.assignedTo.id,

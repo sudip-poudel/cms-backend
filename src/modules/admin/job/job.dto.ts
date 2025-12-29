@@ -53,6 +53,10 @@ export class CreateJobRequestDto {
 
   @IsUUID()
   customerId: string;
+
+  @IsUUID()
+  @Optional()
+  jobRequestId?: string;
 }
 
 export class ListJobQueryDto extends IntersectionType(
@@ -207,6 +211,9 @@ export class ListJobDto {
 
   @IsNumber()
   jobNumber!: number;
+
+  @NestedDto(IdNameDto, { optional: true })
+  customer!: IdNameDto | null;
 
   @NestedDto(IdNameDto, { optional: true })
   assignedStaff!: IdNameDto | null;

@@ -6,7 +6,7 @@ import { SiteManager, Site, CustomerUser, JobRequest } from '@/entities';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
-export class JobRequestService {
+export class AdminJobRequestService {
   constructor(private connection: ConnectionService) {}
 
   async jobRequests(ctx: RequestContext, filters: AdminListJobRequestQueryDto) {

@@ -1,7 +1,7 @@
-import { ControllerManager } from '@/common/decorators/controller.decorator';
-import { JobRequestService } from './jobRequest.service';
+import { ControllerAdmin } from '@/common/decorators/controller.decorator';
+import { AdminJobRequestService } from './jobRequest.service';
 import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
-import { Body, Query } from '@nestjs/common';
+import { Body, Get, Post, Query } from '@nestjs/common';
 import {
   JobRequestDto,
   AdminListJobRequestQueryDto,
@@ -9,11 +9,21 @@ import {
 } from './job.dto';
 import { SUCCESS } from '@/common/constants/successResponse';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
+import { ValidateResponse } from '@/common/decorators';
+import { Require } from '@/common/decorators/requiredRole.decorator';
+import { Throws } from '@/common/decorators/throws.decorator';
+import { NotAuthorizedException } from '@/common/error/common.errors';
+import { ManagerListJobRequestResponseDto } from '@/modules/manager/job/job.dto';
+import { MessageResponseDto } from '@/common/dto/response.dto';
 
-@ControllerManager('')
-export class ManagerJobRequestController {
-  constructor(private readonly jobRequestService: JobRequestService) {}
+@ControllerAdmin('')
+export class AdminJobRequestController {
+  constructor(private readonly jobRequestService: AdminJobRequestService) {}
 
+  @Get('')
+  @Require('admin')
+  @ValidateResponse(ManagerListJobRequestResponseDto)
+  @Throws(NotAuthorizedException)
   async jobRequests(
     @Ctx('user') ctx: UserRequestContext,
     @Query() query: AdminListJobRequestQueryDto,
@@ -48,6 +58,9 @@ export class ManagerJobRequestController {
     };
   }
 
+  @Post('')
+  @Require('admin')
+  @ValidateResponse(MessageResponseDto)
   async requestJob(
     @Ctx('customer') ctx: UserRequestContext,
     @Body() data: JobRequestDto,

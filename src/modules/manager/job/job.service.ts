@@ -1,14 +1,12 @@
 import { EntityManager } from '@mikro-orm/core';
 import { Injectable } from '@nestjs/common';
-import { CustomerUser, Job, JobRequest, Site, SiteManager } from '@/entities';
+import { Job } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { ListJobQueryDto } from '@/modules/admin/job/job.dto';
 import { ConfigService } from '@nestjs/config';
 import { AppConfig } from '@/configuration/config';
 import { sign } from 'jsonwebtoken';
 import { dateFilter } from '@/common/utils/dateFilter';
-import { RequestContext } from '@/common/requestContext';
-import { JobRequestDto } from './job.dto';
 import { ConnectionService } from '@/connection.service';
 
 @Injectable()

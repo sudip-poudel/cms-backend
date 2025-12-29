@@ -30,6 +30,8 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { Transaction } from '@/common/decorators/transaction.decorator';
 import { UpdateChecklistSowRequestDto } from '../user/dto/user.dto';
 import { ControllerAdmin } from '@/common/decorators/controller.decorator';
+import { Throws } from '@/common/decorators/throws.decorator';
+import { NotAuthorizedException } from '@/common/error/common.errors';
 
 @ControllerAdmin('job')
 export class AdminJobController {
@@ -38,6 +40,7 @@ export class AdminJobController {
   @Get('')
   @Require('admin')
   @ValidateResponse(ListJobResponseDto)
+  @Throws(NotAuthorizedException)
   async jobs(@Query() query: ListJobQueryDto): Promise<ListJobResponseDto> {
     const [jobs, total] = await this.jobService.findMany(query);
 
@@ -55,6 +58,12 @@ export class AdminJobController {
           ? {
               id: j.assignedTo.id,
               name: j.assignedTo.fullName,
+            }
+          : null,
+        customer: j.site?.$.customer
+          ? {
+              id: j.site.$.customer.id,
+              name: j.site.$.customer.$.name,
             }
           : null,
         site: j.site
