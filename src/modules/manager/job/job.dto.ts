@@ -64,7 +64,7 @@ class ManagerListJobRequestsSiteDto {
 }
 
 class ManagerListJobRequestsDto {
-  @IsUUID()
+  @IsString()
   id: string;
 
   @IsString()

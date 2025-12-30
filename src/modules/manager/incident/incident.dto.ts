@@ -48,7 +48,7 @@ export class ManagerListIncidentResponseDto {
   @IsString()
   message: string;
 
-  @NestedDto(ManagerGetIncidentDto)
+  @NestedDto(ManagerGetIncidentDto, { isArray: true })
   data: ManagerGetIncidentDto[];
 
   @NestedDto(PaginationResponseDto)

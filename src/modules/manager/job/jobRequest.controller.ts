@@ -15,11 +15,11 @@ import { MessageResponseDto } from '@/common/dto/response.dto';
 import { Throws } from '@/common/decorators/throws.decorator';
 import { NotAuthorizedException } from '@/common/error/common.errors';
 
-@ControllerManager('job')
+@ControllerManager('job-request')
 export class ManagerJobRequestController {
   constructor(private readonly jobRequestService: JobRequestService) {}
 
-  @Get('request')
+  @Get('')
   @Require('customer')
   @ValidateResponse(ManagerListJobRequestResponseDto)
   @Throws(NotAuthorizedException)
@@ -57,7 +57,7 @@ export class ManagerJobRequestController {
     };
   }
 
-  @Post('request')
+  @Post('')
   @Require('customer')
   @ValidateResponse(MessageResponseDto)
   async requestJob(

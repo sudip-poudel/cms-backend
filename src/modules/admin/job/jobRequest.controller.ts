@@ -16,7 +16,7 @@ import { NotAuthorizedException } from '@/common/error/common.errors';
 import { ManagerListJobRequestResponseDto } from '@/modules/manager/job/job.dto';
 import { MessageResponseDto } from '@/common/dto/response.dto';
 
-@ControllerAdmin('')
+@ControllerAdmin('job-request')
 export class AdminJobRequestController {
   constructor(private readonly jobRequestService: AdminJobRequestService) {}
 
