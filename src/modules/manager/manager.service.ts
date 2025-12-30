@@ -34,7 +34,7 @@ export class ManagerService {
         manager: em.getReference(CustomerUser, userId),
       },
       {
-        populate: ['site'],
+        populate: ['site', 'site.customer'],
       },
     );
   }
