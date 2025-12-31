@@ -120,13 +120,15 @@ export class AdminSiteService {
       { ignoreUndefined: true },
     );
 
-    if (cleanerIds && cleanerIds.length > 0) {
+    if (cleanerIds) {
       const { idsToAdd, idsToDelete } = addDelete(
         site.siteCleaners.map((a) => a.cleaner.id),
         cleanerIds,
       );
 
-      await em.nativeDelete(SiteCleaner, { cleaner: { $in: idsToDelete } });
+      await em.nativeDelete(SiteCleaner, {
+        cleaner: { $in: idsToDelete.length ? idsToDelete : [] },
+      });
 
       site.siteCleaners.remove((a) => idsToDelete.includes(a.id));
 
@@ -143,7 +145,7 @@ export class AdminSiteService {
       return site;
     }
 
-    if (managerIds && managerIds.length > 0) {
+    if (managerIds) {
       const { idsToAdd, idsToDelete } = addDelete(
         site.siteManagers.getItems().map((a) => a.manager.id),
         managerIds,

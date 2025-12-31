@@ -9,7 +9,7 @@ import { Injectable } from '@nestjs/common';
 export class AdminJobRequestService {
   constructor(private connection: ConnectionService) {}
 
-  async jobRequests(ctx: RequestContext, filters: AdminListJobRequestQueryDto) {
+  async findMany(ctx: RequestContext, filters: AdminListJobRequestQueryDto) {
     const em = this.connection.db(ctx);
 
     return em.findAndCount(
@@ -25,6 +25,22 @@ export class AdminJobRequestService {
         populate: ['site.location', 'requestedBy'],
       },
     );
+  }
+
+  async findOne(ctx: RequestContext, id: string) {
+    const em = this.connection.db(ctx);
+
+    const jobRequest = await em.findOne(
+      JobRequest,
+      { id },
+      { populate: ['site.location', 'requestedBy.customer'] },
+    );
+
+    if (!jobRequest) {
+      throw new EntityNotFoundException('Job Request');
+    }
+
+    return jobRequest;
   }
 
   async requestJob(

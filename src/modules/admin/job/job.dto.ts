@@ -361,6 +361,9 @@ class AdminListJobRequestsDto {
 
   @NestedDto(AdminListJobRequestsSiteDto)
   site: AdminListJobRequestsSiteDto;
+
+  @NestedDto(IdNameDto)
+  requestedBy: IdNameDto;
 }
 
 export class AdminListJobRequestResponseDto {
@@ -372,4 +375,39 @@ export class AdminListJobRequestResponseDto {
 
   @NestedDto(PaginationResponseDto)
   pagination: PaginationResponseDto;
+}
+
+class AdminGetJobRequestsDto {
+  @IsUUID()
+  id: string;
+
+  @IsString()
+  title: string;
+
+  @IsBoolean()
+  isApproved: boolean;
+
+  @IsString()
+  @Optional()
+  description: string | null;
+
+  @IsDate()
+  startAt: Date;
+
+  @NestedDto(AdminListJobRequestsSiteDto)
+  site: AdminListJobRequestsSiteDto;
+
+  @NestedDto(IdNameDto)
+  requestedBy: IdNameDto;
+
+  @NestedDto(IdNameDto)
+  customer: IdNameDto;
+}
+
+export class AdminGetJobRequestResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(AdminGetJobRequestsDto)
+  data: AdminGetJobRequestsDto;
 }

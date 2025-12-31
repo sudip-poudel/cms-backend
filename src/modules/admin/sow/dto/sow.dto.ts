@@ -1,4 +1,5 @@
 import { NestedDto, Optional } from '@/common/decorators';
+import { DateFilterDto } from '@/common/dto/dateFilter.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
@@ -23,6 +24,7 @@ export class CreateScopeOfWorkRequestDto {
 export class ListSOWQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
+  DateFilterDto,
 ) {}
 
 class ListSOWDto {

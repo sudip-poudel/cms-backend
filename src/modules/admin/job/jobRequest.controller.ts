@@ -1,11 +1,12 @@
 import { ControllerAdmin } from '@/common/decorators/controller.decorator';
 import { AdminJobRequestService } from './jobRequest.service';
 import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
-import { Body, Get, Post, Query } from '@nestjs/common';
+import { Body, Get, Param, Post, Query } from '@nestjs/common';
 import {
   JobRequestDto,
   AdminListJobRequestQueryDto,
   AdminListJobRequestResponseDto,
+  AdminGetJobRequestResponseDto,
 } from './job.dto';
 import { SUCCESS } from '@/common/constants/successResponse';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
@@ -14,6 +15,7 @@ import { Require } from '@/common/decorators/requiredRole.decorator';
 import { Throws } from '@/common/decorators/throws.decorator';
 import { NotAuthorizedException } from '@/common/error/common.errors';
 import { MessageResponseDto } from '@/common/dto/response.dto';
+import { IdDto } from '@/common/dto/idName.dto';
 
 @ControllerAdmin('job-request')
 export class AdminJobRequestController {
@@ -27,7 +29,7 @@ export class AdminJobRequestController {
     @Ctx('user') ctx: UserRequestContext,
     @Query() query: AdminListJobRequestQueryDto,
   ): Promise<AdminListJobRequestResponseDto> {
-    const [jobRequests, count] = await this.jobRequestService.jobRequests(
+    const [jobRequests, count] = await this.jobRequestService.findMany(
       ctx,
       query,
     );
@@ -40,6 +42,10 @@ export class AdminJobRequestController {
         description: j.description,
         isApproved: j.isApproved,
         startAt: j.startAt,
+        requestedBy: {
+          id: j.requestedBy.id,
+          name: j.requestedBy.unwrap().fullName,
+        },
         site: {
           id: j.site.id,
           title: j.site.unwrap().title,
@@ -54,6 +60,48 @@ export class AdminJobRequestController {
         },
       })),
       pagination: getPaginationResponse(jobRequests, count, query),
+    };
+  }
+
+  @Get('/:id')
+  @Require('admin')
+  @ValidateResponse(AdminGetJobRequestResponseDto)
+  @Throws(NotAuthorizedException)
+  async jobRequest(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() param: IdDto,
+  ): Promise<AdminGetJobRequestResponseDto> {
+    const jobRequest = await this.jobRequestService.findOne(ctx, param.id);
+
+    return {
+      message: SUCCESS.EntityFetched('Job Requests'),
+      data: {
+        id: jobRequest.id,
+        title: jobRequest.title,
+        description: jobRequest.description,
+        isApproved: jobRequest.isApproved,
+        startAt: jobRequest.startAt,
+        site: {
+          id: jobRequest.site.id,
+          title: jobRequest.site.unwrap().title,
+          location: {
+            address: jobRequest.site.unwrap().location.address,
+            latitude: jobRequest.site.unwrap().location.latitude,
+            longitude: jobRequest.site.unwrap().location.longitude,
+            placeId: jobRequest.site.unwrap().location.placeId,
+            postcode: jobRequest.site.unwrap().location.postcode,
+            tolerableRadius: jobRequest.site.unwrap().location.tolerableRadius,
+          },
+        },
+        requestedBy: {
+          id: jobRequest.requestedBy.id,
+          name: jobRequest.requestedBy.unwrap().fullName,
+        },
+        customer: {
+          id: jobRequest.requestedBy.unwrap().customer.id,
+          name: jobRequest.requestedBy.unwrap().customer.unwrap().name,
+        },
+      },
     };
   }
 

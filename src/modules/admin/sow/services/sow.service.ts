@@ -7,6 +7,7 @@ import {
   UpdateScopeOfWorkRequestDto,
 } from '../dto/sow.dto';
 import { EntityNotFoundException } from '@/common/error/common.errors';
+import { dateFilter } from '@/common/utils/dateFilter';
 
 @Injectable()
 export class AdminSowService {
@@ -38,7 +39,10 @@ export class AdminSowService {
   findMany(query: ListSOWQueryDto) {
     return this.em.findAndCount(
       ScopeOfWork,
-      {},
+      {
+        createdAt: dateFilter(query.dateFrom, query.dateTo),
+        title: query.search ? { $ilike: `%${query.search}%` } : undefined,
+      },
       {
         populate: ['sowGroup'],
         limit: query.take,
@@ -69,7 +73,7 @@ export class AdminSowService {
     }
 
     if (data.sowGroupId) {
-      const sow = await this.em.findOne(SOWGroup, { id });
+      const sow = await this.em.findOne(SOWGroup, { id: data.sowGroupId });
       if (!sow) {
         throw new EntityNotFoundException('Scope Of Work Group');
       }

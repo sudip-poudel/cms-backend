@@ -79,10 +79,13 @@ export class AdminSiteController {
           placeId: site.location.placeId,
           tolerableRadius: site.location.tolerableRadius,
         },
-        siteCleaners: site.siteCleaners.getItems().map((sc) => ({
-          id: sc.cleaner.id,
-          name: sc.cleaner.fullName,
-        })),
+        siteCleaners: site.siteCleaners
+          .getItems()
+          .filter((a) => a.cleaner !== null)
+          .map((sc) => ({
+            id: sc.cleaner.id,
+            name: sc.cleaner.fullName,
+          })),
         siteManagers: site.siteManagers.getItems().map((sm) => ({
           id: sm.manager.id,
           name: sm.manager.fullName,

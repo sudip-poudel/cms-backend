@@ -18,7 +18,7 @@ export class JobRequest extends SoftDeletableEntity {
   startAt!: Date;
 
   @ManyToOne(() => CustomerUser, { joinColumn: 'requestedByUserId' })
-  requestedBy!: CustomerUser;
+  requestedBy!: Ref<CustomerUser>;
 
   @Property({ type: Boolean, default: false })
   isApproved: boolean & Opt;
