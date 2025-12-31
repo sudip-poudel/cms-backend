@@ -272,7 +272,7 @@ export class AdminUserController {
   }
 
   /**
-   * Delete a manager user.
+   * Delete a user.
    */
   @Delete('/:id')
   @Require('admin')
@@ -284,6 +284,25 @@ export class AdminUserController {
     await this.userService.deleteUser(ctx.data.userId, param.id);
     return {
       message: SUCCESS.EntityDeleted('User'),
+      data: {
+        id: param.id,
+      },
+    };
+  }
+
+  /**
+   * Delete a user.
+   */
+  @Delete('/:id')
+  @Require('admin')
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async deleteManager(
+    @Ctx('user') _ctx: UserRequestContext,
+    @Param() param: IdDto,
+  ): Promise<MessageResponseWithIdDataDto> {
+    await this.userService.deleteManager(param.id);
+    return {
+      message: SUCCESS.EntityDeleted('Manager'),
       data: {
         id: param.id,
       },

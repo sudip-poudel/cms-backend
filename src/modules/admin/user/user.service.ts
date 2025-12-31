@@ -313,4 +313,16 @@ export class AdminUserService {
 
     return await this.em.persistAndFlush(staff);
   }
+
+  async deleteManager(managerId: string) {
+    const manager = await this.em.findOne(CustomerUser, {
+      id: managerId,
+    });
+
+    if (!manager) {
+      throw new EntityNotFoundException('Manager');
+    }
+
+    return await this.em.removeAndFlush(manager);
+  }
 }
