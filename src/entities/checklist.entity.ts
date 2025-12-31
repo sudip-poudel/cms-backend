@@ -27,6 +27,6 @@ export class Checklist extends SoftDeletableEntity {
   @OneToMany(() => Asset, (asset) => asset.checklistSow, { nullable: true })
   attachments = new Collection<Asset>(this);
 
-  @ManyToOne(() => Job)
+  @ManyToOne(() => Job, { deleteRule: 'cascade' })
   job: Job;
 }
