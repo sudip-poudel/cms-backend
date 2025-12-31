@@ -114,7 +114,7 @@ export class AdminUserController {
     const manager = await this.userService.getGeneral(param.id);
 
     return {
-      message: SUCCESS.EntityFetched('Manager'),
+      message: SUCCESS.EntityFetched('Cleaner'),
       data: {
         id: manager.id,
         fullName: manager.fullName,
@@ -251,16 +251,22 @@ export class AdminUserController {
    */
   @Patch('general/:id')
   @Require('admin')
+  @ApiConsumes('multipart/form-data')
+  @ApiConsumes('application/json')
   @ValidateResponse(MessageResponseWithIdDataDto)
+  @UseInterceptors(FileInterceptor('photo'))
   async updateGeneral(
     @Ctx('user') ctx: UserRequestContext,
     @Param() param: IdDto,
-    @Body() data: UpdateGeneralDto,
+    @Body() body: UpdateGeneralDto,
+    @UploadedFile() photo: Express.Multer.File,
   ): Promise<MessageResponseWithIdDataDto> {
+    body.photo = photo;
+
     const manager = await this.userService.updateGeneral(
       param.id,
       ctx.data.userId,
-      data,
+      body,
     );
 
     return {

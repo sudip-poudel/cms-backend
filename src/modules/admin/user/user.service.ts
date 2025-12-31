@@ -25,12 +25,14 @@ import { FILTERS } from '@/common/constants/constants';
 import { CustomerUser } from '@/entities/customerUser.entity';
 import { UserRole } from '@/entities/types/user';
 import { Customer } from '@/entities/customer.entity';
+import { EntityPatcherService } from '@/common/entityPatcher.service';
 
 @Injectable()
 export class AdminUserService {
   constructor(
     private em: EntityManager,
     private readonly assetService: AssetService,
+    private entityPatcher: EntityPatcherService,
   ) {}
 
   getManagers(filters: ListManagerQueryDto) {
@@ -257,30 +259,40 @@ export class AdminUserService {
       throw new EntityNotFoundException('General');
     }
 
+    if (data.email) {
+      const emailExists = await this.em.findOne(
+        User,
+        {
+          email: data.email,
+          id: { $ne: generalId },
+        },
+        {
+          filters: { [FILTERS.softDeleted]: false },
+        },
+      );
+      if (emailExists) {
+        throw new EntityAlreadyExistsException('User with this email');
+      }
+    }
+
+    const { photo, ended, ...patch } = data;
+
+    this.entityPatcher.patch(general, patch);
+
     let asset = general.image?.unwrap();
 
-    if (data.photo) {
+    if (photo) {
       if (asset) await this.assetService.delete(generalId, asset.id);
       asset = await this.assetService.create({
         assetFor: AssetFor.USER,
         assetType: AssetType.IMAGE,
-        file: data.photo,
+        file: photo,
         userId: general.id,
       });
     }
 
-    assign(
-      general,
-      {
-        id: generalId,
-        fullName: data.fullName,
-        email: data.email,
-      },
-      { ignoreUndefined: true },
-    );
-
-    if (data.ended !== undefined) {
-      if (data.ended) {
+    if (ended !== undefined) {
+      if (ended) {
         general.endedAt = new Date();
         general.endedBy = ref(User, userId);
       } else {
