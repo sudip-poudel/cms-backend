@@ -297,9 +297,9 @@ export class AdminUserController {
   }
 
   /**
-   * Delete a user.
+   * Delete a manager.
    */
-  @Delete('/:id')
+  @Delete('manager/:id')
   @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async deleteManager(
