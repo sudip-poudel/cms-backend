@@ -1,5 +1,6 @@
 import {
   Body,
+  Delete,
   Get,
   Param,
   Patch,
@@ -205,6 +206,19 @@ export class AdminJobController {
     await this.jobService.update(ctx, param.id, body);
     return {
       message: SUCCESS.EntityUpdated('Job'),
+      data: { id: param.id },
+    };
+  }
+
+  @Delete('/:id')
+  @Require('admin')
+  @Transaction()
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  async delete(@Ctx('user') ctx: UserRequestContext, @Param() param: IdDto) {
+    await this.jobService.delete(ctx, param.id);
+
+    return {
+      message: SUCCESS.EntityDeleted('Job'),
       data: { id: param.id },
     };
   }
