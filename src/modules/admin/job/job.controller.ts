@@ -214,7 +214,10 @@ export class AdminJobController {
   @Require('admin')
   @Transaction()
   @ValidateResponse(MessageResponseWithIdDataDto)
-  async delete(@Ctx('user') ctx: UserRequestContext, @Param() param: IdDto) {
+  async delete(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() param: IdDto,
+  ): Promise<MessageResponseWithIdDataDto> {
     await this.jobService.delete(ctx, param.id);
 
     return {

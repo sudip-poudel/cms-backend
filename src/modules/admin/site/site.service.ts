@@ -13,6 +13,7 @@ import { ConnectionService } from '@/connection.service';
 import { SiteCleaner } from '@/entities/siteCleaner.entity';
 import { addDelete } from '@/common/utils/addDelete';
 import { CustomerUser } from '@/entities/customerUser.entity';
+import { dateFilter } from '@/common/utils/dateFilter';
 
 @Injectable()
 export class AdminSiteService {
@@ -84,6 +85,7 @@ export class AdminSiteService {
       {
         title: filters.search ? { $ilike: `%${filters.search}%` } : undefined,
         customer: { id: filters.clientId },
+        createdAt: dateFilter(filters.dateFrom, filters.dateTo),
       },
       {
         populate: ['location', 'customer', 'createdBy'],

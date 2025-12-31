@@ -1,4 +1,5 @@
 import { NestedDto, Optional } from '@/common/decorators';
+import { DateFilterDto } from '@/common/dto/dateFilter.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
@@ -19,6 +20,7 @@ export class CreateCustomerRequestDto {
 export class ListCustomersQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
+  DateFilterDto,
 ) {}
 
 export class UpdateCustomerRequestDto extends PartialType(

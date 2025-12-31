@@ -199,6 +199,7 @@ export class AdminUserController {
   @Patch('manager/:id')
   @Require('admin')
   @UseInterceptors(FileInterceptor('photo'))
+  @ApiConsumes('multipart/form-data', 'application/json')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async updateManager(
     @Ctx('user') ctx: UserRequestContext,

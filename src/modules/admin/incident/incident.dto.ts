@@ -1,4 +1,5 @@
 import { NestedDto } from '@/common/decorators';
+import { DateFilterDto } from '@/common/dto/dateFilter.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
@@ -11,6 +12,7 @@ import { IsDate, IsString, IsUUID } from 'class-validator';
 export class AdminListIncidentQueryDto extends IntersectionType(
   SearchParamDTO,
   PaginationParamDTO,
+  DateFilterDto,
 ) {}
 
 class AdminGetIncidentSiteDto {

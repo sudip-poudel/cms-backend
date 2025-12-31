@@ -9,6 +9,7 @@ import { Customer, User } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { ConnectionService } from '@/connection.service';
 import { RequestContext } from '@/common/requestContext';
+import { dateFilter } from '@/common/utils/dateFilter';
 
 @Injectable()
 export class AdminCustomerService {
@@ -18,6 +19,7 @@ export class AdminCustomerService {
     return this.connection.getRepository(ctx, Customer).findAndCount(
       {
         name: query.search ? { $ilike: `%${query.search}%` } : undefined,
+        createdAt: dateFilter(query.dateFrom, query.dateTo),
       },
       {
         populate: ['sites', 'createdBy'],

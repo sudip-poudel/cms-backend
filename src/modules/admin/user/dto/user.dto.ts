@@ -5,6 +5,7 @@ import {
   Optional,
 } from '@/common/decorators';
 import { AssetDto } from '@/common/dto/assset.dto';
+import { DateFilterDto } from '@/common/dto/dateFilter.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
@@ -184,6 +185,7 @@ export class UpdateChecklistSowRequestDto {
 export class ListManagerQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
+  DateFilterDto,
 ) {
   @IsUUID()
   @Optional()
@@ -193,6 +195,7 @@ export class ListManagerQueryDto extends IntersectionType(
 export class ListGeneralsQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
+  DateFilterDto,
 ) {}
 
 export class GetManagerResponseDto {

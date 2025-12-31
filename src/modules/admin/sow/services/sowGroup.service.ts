@@ -1,4 +1,4 @@
-import { ScopeOfWork, SOWGroup } from '@/entities';
+import { SOWGroup } from '@/entities';
 import { assign, EntityManager, Transactional } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import {
@@ -65,9 +65,9 @@ export class AdminSowGroupService {
 
   @Transactional()
   async delete(id: string) {
-    const sow = await this.em.findOne(ScopeOfWork, { id });
+    const sow = await this.em.findOne(SOWGroup, { id });
     if (!sow) {
-      throw new EntityNotFoundException('Scope of Work');
+      throw new EntityNotFoundException('SOW Grooup');
     }
     await this.em.remove(sow).flush();
 

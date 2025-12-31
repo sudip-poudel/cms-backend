@@ -1,4 +1,5 @@
 import { NestedDto, Optional } from '@/common/decorators';
+import { DateFilterDto } from '@/common/dto/dateFilter.dto';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import { LocationDto } from '@/common/dto/location.dto';
 import {
@@ -50,6 +51,7 @@ export class CreateSiteRequestDto {
 export class ListSiteQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
+  DateFilterDto,
 ) {
   @IsUUID()
   @Optional()

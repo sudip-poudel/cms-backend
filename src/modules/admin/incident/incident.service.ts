@@ -4,6 +4,7 @@ import { IncidentReport } from '@/entities/incident.entity';
 import { Injectable } from '@nestjs/common';
 import { AdminListIncidentQueryDto } from './incident.dto';
 import { EntityNotFoundException } from '@/common/error/common.errors';
+import { dateFilter } from '@/common/utils/dateFilter';
 
 @Injectable()
 export class AdminIncidentService {
@@ -13,6 +14,7 @@ export class AdminIncidentService {
     return this.connection.getRepository(ctx, IncidentReport).findAndCount(
       {
         title: filter.search ? { $like: `%${filter.search}%` } : undefined,
+        createdAt: dateFilter(filter.dateFrom, filter.dateTo),
       },
       {
         populate: ['reportedBy', 'site'],

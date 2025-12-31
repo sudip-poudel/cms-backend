@@ -26,6 +26,7 @@ import { CustomerUser } from '@/entities/customerUser.entity';
 import { UserRole } from '@/entities/types/user';
 import { Customer } from '@/entities/customer.entity';
 import { EntityPatcherService } from '@/common/entityPatcher.service';
+import { dateFilter } from '@/common/utils/dateFilter';
 
 @Injectable()
 export class AdminUserService {
@@ -40,6 +41,7 @@ export class AdminUserService {
       CustomerUser,
       {
         customer: filters.customerId,
+        createdAt: dateFilter(filters.dateFrom, filters.dateTo),
         fullName: filters.search
           ? { $ilike: `%${filters.search}%` }
           : undefined,
@@ -57,6 +59,7 @@ export class AdminUserService {
       User,
       {
         role: UserRole.STAFF,
+        createdAt: dateFilter(filters.dateFrom, filters.dateTo),
         fullName: filters.search
           ? { $ilike: `%${filters.search}%` }
           : undefined,
