@@ -13,7 +13,6 @@ import { ValidateResponse } from '@/common/decorators';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import { Throws } from '@/common/decorators/throws.decorator';
 import { NotAuthorizedException } from '@/common/error/common.errors';
-import { ManagerListJobRequestResponseDto } from '@/modules/manager/job/job.dto';
 import { MessageResponseDto } from '@/common/dto/response.dto';
 
 @ControllerAdmin('job-request')
@@ -22,7 +21,7 @@ export class AdminJobRequestController {
 
   @Get('')
   @Require('admin')
-  @ValidateResponse(ManagerListJobRequestResponseDto)
+  @ValidateResponse(AdminListJobRequestResponseDto)
   @Throws(NotAuthorizedException)
   async jobRequests(
     @Ctx('user') ctx: UserRequestContext,
