@@ -33,6 +33,11 @@ class CreateSiteLocationDto {
   longitude: number;
 }
 
+export class SiteIdDto {
+  @IsUUID()
+  siteId: string;
+}
+
 export class CreateSiteRequestDto {
   @IsString()
   title: string;
@@ -146,4 +151,27 @@ export class GetSiteResponseDto {
 
   @NestedDto(GetSiteDto)
   data: GetSiteDto;
+}
+
+export class ListSiteCleansersQueryDto extends IntersectionType(
+  PaginationParamDTO,
+) {}
+
+class ListSiteCleanersDto {
+  @IsString()
+  id: string;
+
+  @IsString()
+  name: string;
+}
+
+export class ListSiteCleanersResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(ListSiteCleanersDto, { isArray: true })
+  data: ListSiteCleanersDto[];
+
+  @NestedDto(PaginationResponseDto)
+  pagination: PaginationResponseDto;
 }

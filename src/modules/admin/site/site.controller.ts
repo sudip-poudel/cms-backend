@@ -5,8 +5,11 @@ import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 import {
   CreateSiteRequestDto,
   GetSiteResponseDto,
+  ListSiteCleanersResponseDto,
+  ListSiteCleansersQueryDto,
   ListSiteQueryDto,
   ListSiteResponseDto,
+  SiteIdDto,
   UpdateSiteRequestDto,
 } from './site.dto';
 import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
@@ -48,6 +51,30 @@ export class AdminSiteController {
         createdBy: site.createdBy
           ? { id: site.createdBy.id, name: site.createdBy.unwrap().fullName }
           : null,
+      })),
+      pagination: getPaginationResponse(data, total, query),
+    };
+  }
+
+  @Get('/cleaners/:siteId')
+  @Require('admin')
+  @ValidateResponse(ListSiteCleanersResponseDto)
+  async siteCleaners(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() param: SiteIdDto,
+    @Query() query: ListSiteCleansersQueryDto,
+  ): Promise<ListSiteCleanersResponseDto> {
+    const [data, total] = await this.siteService.siteCleaners(
+      ctx,
+      param.siteId,
+      query,
+    );
+
+    return {
+      message: SUCCESS.EntityFetched('Site Cleaners'),
+      data: data.map((site) => ({
+        id: site.cleaner.id,
+        name: site.cleaner.fullName,
       })),
       pagination: getPaginationResponse(data, total, query),
     };

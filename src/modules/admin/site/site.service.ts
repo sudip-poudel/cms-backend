@@ -2,6 +2,7 @@ import { assign } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import {
   CreateSiteRequestDto,
+  ListSiteCleansersQueryDto,
   ListSiteQueryDto,
   UpdateSiteRequestDto,
 } from './site.dto';
@@ -180,5 +181,22 @@ export class AdminSiteService {
     await em.remove(site).flush();
 
     return true;
+  }
+
+  async siteCleaners(
+    ctx: RequestContext,
+    siteId: string,
+    query: ListSiteCleansersQueryDto,
+  ) {
+    const em = this.connection.db(ctx);
+    return em.findAndCount(
+      SiteCleaner,
+      { site: siteId },
+      {
+        populate: ['cleaner'],
+        limit: query.take,
+        offset: (query.page || 0) * (query.take || 0),
+      },
+    );
   }
 }
