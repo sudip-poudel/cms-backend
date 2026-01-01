@@ -13,6 +13,7 @@ import {
   AssetType,
   Checklist,
   Job,
+  JobRequest,
   ScopeOfWork,
   Site,
   User,
@@ -81,6 +82,17 @@ export class AdminJobService {
       createdBy: this.em.getReference(User, userId),
     });
 
+    if (data.jobRequestId) {
+      const jobRequest = await this.em.findOne(JobRequest, {
+        id: data.jobRequestId,
+      });
+      if (!jobRequest) {
+        throw new EntityNotFoundException('Job Request');
+      }
+      jobRequest.isApproved = true;
+
+      this.em.persist(jobRequest);
+    }
     await this.em.persistAndFlush(job);
 
     return job;
