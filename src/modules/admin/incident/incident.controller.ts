@@ -9,15 +9,19 @@ import {
   ValidationException,
 } from '@/common/error/common.errors';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
-import { Delete, Get, Param, Query } from '@nestjs/common';
+import { Body, Delete, Get, Param, Patch, Query } from '@nestjs/common';
 import {
   GetIncidentResponseDto,
   AdminListIncidentQueryDto,
   AdminListIncidentResponseDto,
+  AdminUpdateIncidentRequestDto,
 } from './incident.dto';
 import { AdminIncidentService } from './incident.service';
 import { IdDto } from '@/common/dto/idName.dto';
-import { MessageResponseDto } from '@/common/dto/response.dto';
+import {
+  MessageResponseDto,
+  MessageResponseWithIdDataDto,
+} from '@/common/dto/response.dto';
 
 @ControllerAdmin('incident')
 export class AdminIncidentConroller {
@@ -42,6 +46,9 @@ export class AdminIncidentConroller {
           title: c.site.$.title,
           address: c.site.$.location.address,
         },
+        status: c.status,
+        type: c.type,
+        priority: c.priority,
         description: c.description,
         reportedBy: c.reportedBy
           ? {
@@ -71,6 +78,9 @@ export class AdminIncidentConroller {
         id: incident.id,
         title: incident.title,
         description: incident.description,
+        type: incident.type,
+        priority: incident.priority,
+        status: incident.status,
         reportedBy: incident.reportedBy
           ? {
               id: incident.reportedBy.id,
@@ -83,6 +93,25 @@ export class AdminIncidentConroller {
           address: incident.site.$.location.address,
         },
         createdAt: incident.createdAt,
+      },
+    };
+  }
+
+  @Patch('/:id')
+  @Require('admin')
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  @Throws(NotAuthorizedException, ValidationException)
+  async updateIncident(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() param: IdDto,
+    @Body() body: AdminUpdateIncidentRequestDto,
+  ): Promise<MessageResponseWithIdDataDto> {
+    await this.incidentService.update(ctx, param.id, body);
+
+    return {
+      message: SUCCESS.EntityUpdated('Incident Report'),
+      data: {
+        id: param.id,
       },
     };
   }

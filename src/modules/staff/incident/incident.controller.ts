@@ -48,6 +48,9 @@ export class StaffIncidentConroller {
           title: c.site.$.title,
           address: c.site.$.location.address,
         },
+        type: c.type,
+        priority: c.priority,
+        status: c.status,
         reportedBy: c.reportedBy
           ? {
               id: c.reportedBy.id,
@@ -80,6 +83,9 @@ export class StaffIncidentConroller {
         id: incident.id,
         title: incident.title,
         description: incident.description,
+        status: incident.status,
+        type: incident.type,
+        priority: incident.priority,
         site: {
           id: incident.site.id,
           title: incident.site.$.title,

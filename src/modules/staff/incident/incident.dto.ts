@@ -1,10 +1,15 @@
-import { NestedDto, Optional } from '@/common/decorators';
+import { EnumProperty, NestedDto, Optional } from '@/common/decorators';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
   PaginationResponseDto,
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
+import {
+  IncidentPriority,
+  IncidentStatus,
+  IncidentType,
+} from '@/entities/types';
 import { ApiProperty, IntersectionType } from '@nestjs/swagger';
 import { IsDate, IsString, IsUUID } from 'class-validator';
 
@@ -20,6 +25,14 @@ export class StaffCreateIncidentReportRequestDTO {
   @IsString()
   @Optional()
   description?: string;
+
+  @EnumProperty(IncidentType)
+  @Optional()
+  type?: IncidentType;
+
+  @EnumProperty(IncidentPriority)
+  @Optional()
+  priority?: IncidentPriority;
 
   @IsUUID()
   siteId: string;
@@ -51,6 +64,15 @@ class StaffGetIncidentDto {
 
   @IsString()
   title: string;
+
+  @EnumProperty(IncidentType)
+  type: IncidentType;
+
+  @EnumProperty(IncidentPriority)
+  priority: IncidentPriority;
+
+  @EnumProperty(IncidentStatus)
+  status: IncidentStatus;
 
   @IsString()
   description: string | null;

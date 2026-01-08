@@ -6,7 +6,6 @@ import {
   OneToMany,
   Property,
   Ref,
-  Rel,
 } from '@mikro-orm/postgresql';
 import { BaseEntity } from './base.entity';
 import { SOWGroup } from './SOWGroup.entity';

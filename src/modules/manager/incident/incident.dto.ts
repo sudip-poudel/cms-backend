@@ -1,10 +1,15 @@
-import { NestedDto } from '@/common/decorators';
+import { EnumProperty, NestedDto } from '@/common/decorators';
 import { IdNameDto } from '@/common/dto/idName.dto';
 import {
   PaginationParamDTO,
   PaginationResponseDto,
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
+import {
+  IncidentPriority,
+  IncidentStatus,
+  IncidentType,
+} from '@/entities/types';
 import { IntersectionType } from '@nestjs/swagger';
 import { IsDate, IsString, IsUUID } from 'class-validator';
 
@@ -30,6 +35,15 @@ class ManagerGetIncidentDto {
 
   @IsString()
   title: string;
+
+  @EnumProperty(IncidentType)
+  type: IncidentType;
+
+  @EnumProperty(IncidentPriority)
+  priority: IncidentPriority;
+
+  @EnumProperty(IncidentStatus)
+  status: IncidentStatus;
 
   @IsString()
   description: string | null;

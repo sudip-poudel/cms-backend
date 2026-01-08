@@ -92,6 +92,8 @@ export class StaffIncidentService {
     const incident = em.getRepository(IncidentReport).create({
       title: data.title,
       description: data.description,
+      priority: data.priority,
+      type: data.type,
       reportedBy: staffId,
       site: em.getReference(Site, data.siteId),
       assets,

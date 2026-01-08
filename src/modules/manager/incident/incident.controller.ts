@@ -45,6 +45,9 @@ export class ManagerIncidentConroller {
           title: c.site.$.title,
           address: c.site.$.location.address,
         },
+        status: c.status,
+        type: c.type,
+        priority: c.priority,
         description: c.description,
         reportedBy: c.reportedBy
           ? {
@@ -78,6 +81,9 @@ export class ManagerIncidentConroller {
         id: incident.id,
         title: incident.title,
         description: incident.description,
+        type: incident.type,
+        priority: incident.priority,
+        status: incident.status,
         reportedBy: incident.reportedBy
           ? {
               id: incident.reportedBy.id,
