@@ -2,7 +2,6 @@ import { Body, Controller, Get, Post, Res } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import {
   GetMeResponseDto,
-  LoginManagerResponseDto,
   LoginUserRequestDto,
   LoginUserResponseDto,
   VerrifyOtpDto,
@@ -20,7 +19,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Get('user/me')
-  @Require('admin', 'staff')
+  @Require('admin', 'cleaner')
   async getMeUser(
     @Ctx('user') ctx: UserRequestContext,
   ): Promise<GetMeResponseDto> {
@@ -32,7 +31,13 @@ export class AuthController {
         id: user.id,
         oneSignalId,
         fullName: user.fullName,
+        role: user.role,
         email: user.email,
+        cleaner: user.cleaner ? { id: user.cleaner.unwrap().id } : null,
+        customerUser: user.customerUser
+          ? { id: user.customerUser.unwrap().id }
+          : null,
+        manager: user.manager ? { id: user.manager.unwrap().id } : null,
         image: user.image
           ? {
               id: user.image.id,
@@ -44,73 +49,18 @@ export class AuthController {
     };
   }
 
-  @Get('customer/me')
-  @Require('customer')
-  async getMeCustomer(
-    @Ctx('customer') ctx: UserRequestContext,
-  ): Promise<GetMeResponseDto> {
-    const { user, oneSignalId } = await this.authService.getMeCustomer(
-      ctx.data.userId,
-    );
-
-    return {
-      message: SUCCESS.EntityFetched('Customer'),
-      data: {
-        id: user.id,
-        fullName: user.fullName,
-        oneSignalId,
-        email: user.email,
-        image: user.image
-          ? {
-              id: user.image.id,
-              url: user.image.$.url,
-              name: user.image.$.name,
-            }
-          : null,
-      },
-    };
-  }
-
-  @Post('login/admin')
+  @Post('login')
   @IsPublic()
   @ValidateResponse(MessageResponseDto)
-  async adminLogin(
-    @Body() data: LoginUserRequestDto,
-  ): Promise<MessageResponseDto> {
-    await this.authService.adminLogin(data);
+  async login(@Body() data: LoginUserRequestDto): Promise<MessageResponseDto> {
+    await this.authService.login(data);
 
     return {
       message: SUCCESS.OtpSent(),
     };
   }
 
-  @Post('login/staff')
-  @IsPublic()
-  @ValidateResponse(MessageResponseDto)
-  async staffLogin(
-    @Body() data: LoginUserRequestDto,
-  ): Promise<MessageResponseDto> {
-    await this.authService.staffLogin(data);
-
-    return {
-      message: SUCCESS.OtpSent(),
-    };
-  }
-
-  @Post('login/manager')
-  @IsPublic()
-  @ValidateResponse(MessageResponseDto)
-  async managerLogin(
-    @Body() data: LoginUserRequestDto,
-  ): Promise<MessageResponseDto> {
-    await this.authService.managerLogin(data);
-
-    return {
-      message: SUCCESS.OtpSent(),
-    };
-  }
-
-  @Post('verify-otp/user')
+  @Post('verify-otp')
   @IsPublic()
   @ValidateResponse(LoginUserResponseDto)
   async verifyUserOtp(
@@ -129,32 +79,6 @@ export class AuthController {
           fullName: user.fullName,
           oneSignalId,
           email: user.email,
-        },
-      },
-    };
-  }
-
-  @Post('verify-otp/manager')
-  @IsPublic()
-  @ValidateResponse(LoginManagerResponseDto)
-  async verifyManagerOtp(
-    @Body() data: VerrifyOtpDto,
-    @Res({ passthrough: true }) res: Response,
-  ): Promise<LoginManagerResponseDto> {
-    const { token, user, oneSignalId } =
-      await this.authService.verifyManagerOtp(data);
-    attachTokenResponse(res, token);
-
-    return {
-      message: SUCCESS.LoginSuccessful(),
-      data: {
-        token,
-        user: {
-          id: user.id,
-          fullName: user.fullName,
-          oneSignalId,
-          email: user.email,
-          customerId: user.customer.id,
         },
       },
     };

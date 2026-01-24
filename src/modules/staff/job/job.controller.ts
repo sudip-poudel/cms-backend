@@ -33,7 +33,7 @@ export class StaffJobController {
   constructor(private readonly jobService: StaffJobService) {}
 
   @Get('')
-  @Require('staff')
+  @Require('cleaner')
   @ValidateResponse(ListJobResponseDto)
   async jobs(
     @Ctx('user') ctx: UserRequestContext,
@@ -79,7 +79,7 @@ export class StaffJobController {
   }
 
   @Patch('checklistSow/:id')
-  @Require('staff')
+  @Require('cleaner')
   @UseInterceptors(FilesInterceptor('attachments'))
   @ValidateResponse(MessageResponseWithIdDataDto)
   async updateChecklistSow(
@@ -99,7 +99,7 @@ export class StaffJobController {
   }
 
   @Get(':id')
-  @Require('staff')
+  @Require('cleaner')
   @ValidateResponse(GetJobResponseDto)
   async job(
     @Ctx('user') ctx: UserRequestContext,
@@ -152,7 +152,7 @@ export class StaffJobController {
   }
 
   @Post('start')
-  @Require('staff')
+  @Require('cleaner')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async startJob(
     @Ctx('user') ctx: UserRequestContext,
@@ -166,7 +166,7 @@ export class StaffJobController {
   }
 
   @Patch(':id')
-  @Require('staff')
+  @Require('cleaner')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async updateJob(
     @Ctx('user') ctx: UserRequestContext,

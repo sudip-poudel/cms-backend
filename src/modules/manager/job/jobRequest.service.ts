@@ -2,7 +2,7 @@ import { RequestContext } from '@/common/requestContext';
 import { ConnectionService } from '@/connection.service';
 import { JobRequestDto, ManagerListJobRequestQueryDto } from './job.dto';
 import { EntityNotFoundException } from '@/common/error/common.errors';
-import { SiteManager, Site, CustomerUser, JobRequest } from '@/entities';
+import { SiteManager, Site, CustomerUser, JobRequest, User } from '@/entities';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -55,7 +55,7 @@ export class JobRequestService {
       title: data.title,
       description: data.description,
       startAt: data.startAt,
-      requestedBy: em.getReference(CustomerUser, managerId),
+      requestedBy: em.getReference(User, managerId),
       site: em.getReference(Site, data.siteId),
     });
 

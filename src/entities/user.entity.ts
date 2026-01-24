@@ -8,11 +8,16 @@ import {
   Opt,
   Property,
   Ref,
+  Unique,
 } from '@mikro-orm/postgresql';
 import { Asset } from './asset.entity';
 import { SoftDeletableEntity } from './softDeletable.entity';
 import { UserRole } from './types/user';
 import { SiteCleaner } from './siteCleaner.entity';
+import { Cleaner } from './cleaner.entity';
+import { CustomerUser } from './customerUser.entity';
+import { USER_EMAIL_UNIQUE_CONSTRAINT } from '@/common/constants/constants';
+import { Manager } from './manager.entity';
 
 export enum AuthMode {
   PASSWORD = 'password',
@@ -20,6 +25,10 @@ export enum AuthMode {
 }
 
 @Entity()
+@Unique({
+  properties: ['email'],
+  name: USER_EMAIL_UNIQUE_CONSTRAINT,
+})
 export class User extends SoftDeletableEntity {
   @Property({ type: 'text' })
   fullName!: string;
@@ -52,6 +61,18 @@ export class User extends SoftDeletableEntity {
   @ManyToOne(() => User, { nullable: true })
   endedBy: Ref<User> | null;
 
+  @ManyToOne(() => User, { nullable: true })
+  createdBy!: Ref<User> | null;
+
   @OneToOne(() => Asset, { nullable: true })
   image: Ref<Asset> | null;
+
+  @OneToOne(() => Cleaner, (c) => c.user, { nullable: true })
+  cleaner: Ref<Cleaner> | null;
+
+  @OneToOne(() => CustomerUser, (c) => c.user, { nullable: true })
+  customerUser: Ref<CustomerUser> | null;
+
+  @OneToOne(() => Manager, (c) => c.user, { nullable: true })
+  manager: Ref<Manager> | null;
 }

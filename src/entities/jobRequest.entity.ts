@@ -1,7 +1,7 @@
 import { Entity, ManyToOne, Opt, Property, Ref } from '@mikro-orm/core';
 import { Site } from './site.entity';
 import { SoftDeletableEntity } from './softDeletable.entity';
-import { CustomerUser } from './customerUser.entity';
+import { User } from './user.entity';
 
 @Entity()
 export class JobRequest extends SoftDeletableEntity {
@@ -17,8 +17,8 @@ export class JobRequest extends SoftDeletableEntity {
   @Property({ type: 'timestamptz' })
   startAt!: Date;
 
-  @ManyToOne(() => CustomerUser, { joinColumn: 'requestedByUserId' })
-  requestedBy!: Ref<CustomerUser>;
+  @ManyToOne(() => User)
+  requestedBy!: Ref<User>;
 
   @Property({ type: Boolean, default: false })
   isApproved: boolean & Opt;

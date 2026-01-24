@@ -2,7 +2,7 @@ import { RequestContext } from '@/common/requestContext';
 import { ConnectionService } from '@/connection.service';
 import { AdminListJobRequestQueryDto, JobRequestDto } from './job.dto';
 import { EntityNotFoundException } from '@/common/error/common.errors';
-import { SiteManager, Site, CustomerUser, JobRequest } from '@/entities';
+import { SiteManager, Site, CustomerUser, JobRequest, User } from '@/entities';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -33,7 +33,7 @@ export class AdminJobRequestService {
     const jobRequest = await em.findOne(
       JobRequest,
       { id },
-      { populate: ['site.location', 'requestedBy.customer'] },
+      { populate: ['site.location', 'site.customer', 'requestedBy'] },
     );
 
     if (!jobRequest) {
@@ -43,16 +43,12 @@ export class AdminJobRequestService {
     return jobRequest;
   }
 
-  async requestJob(
-    ctx: RequestContext,
-    managerId: string,
-    data: JobRequestDto,
-  ) {
+  async requestJob(ctx: RequestContext, userId: string, data: JobRequestDto) {
     const em = this.connection.db(ctx);
 
     const checkSite = await em.findOne(SiteManager, {
       site: em.getReference(Site, data.siteId),
-      manager: em.getReference(CustomerUser, managerId),
+      manager: em.getReference(CustomerUser, userId),
     });
 
     if (!checkSite) {
@@ -63,7 +59,7 @@ export class AdminJobRequestService {
       title: data.title,
       description: data.description,
       startAt: data.startAt,
-      requestedBy: em.getReference(CustomerUser, managerId),
+      requestedBy: em.getReference(User, userId),
       site: em.getReference(Site, data.siteId),
     });
 

@@ -34,7 +34,17 @@ export class UserSeeder extends Seeder {
           email: faker.internet.email(),
           authMode: AuthMode.PASSWORD,
           password,
-          role: UserRole.STAFF,
+          role: UserRole.CLEANER,
+        }),
+      );
+
+      users.push(
+        em.create(User, {
+          fullName: faker.person.fullName(),
+          email: faker.internet.email(),
+          authMode: AuthMode.PASSWORD,
+          password,
+          role: UserRole.MANAGER,
         }),
       );
     }
@@ -47,7 +57,7 @@ export class UserSeeder extends Seeder {
           email: faker.internet.email(),
           authMode: AuthMode.PASSWORD,
           password,
-          role: UserRole.STAFF,
+          role: UserRole.CLEANER,
         }),
       );
     }

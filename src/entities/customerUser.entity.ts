@@ -1,29 +1,24 @@
-import { Entity, ManyToOne, OneToOne, Property, Ref } from '@mikro-orm/core';
+import {
+  Collection,
+  Entity,
+  ManyToOne,
+  OneToMany,
+  OneToOne,
+  Ref,
+} from '@mikro-orm/core';
 import { SoftDeletableEntity } from './softDeletable.entity';
 import { Customer } from './customer.entity';
-import { Asset } from './asset.entity';
 import { User } from './user.entity';
+import { SiteCustomerUser } from './siteCustomerUser.entity';
 
 @Entity()
 export class CustomerUser extends SoftDeletableEntity {
-  @Property({ type: String })
-  fullName!: string;
+  @OneToOne(() => User, { owner: true })
+  user: Ref<User>;
 
-  @Property({ type: String })
-  email: string;
-
-  @OneToOne(() => User, { nullable: true })
-  endedBy: Ref<User> | null;
-
-  @Property({ type: 'timestamptz', nullable: true })
-  endedAt: Date | null;
-
-  @ManyToOne(() => Customer, { joinColumn: 'customerId' })
+  @ManyToOne(() => Customer)
   customer: Ref<Customer>;
 
-  @ManyToOne(() => User, { joinColumn: 'createdById' })
-  createdBy!: Ref<User>;
-
-  @OneToOne(() => Asset, { nullable: true })
-  image: Ref<Asset> | null;
+  @OneToMany(() => SiteCustomerUser, (scu) => scu.customerUser)
+  assignedSites = new Collection<SiteCustomerUser>(this);
 }

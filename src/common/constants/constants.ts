@@ -19,3 +19,5 @@ export const FILTERS = {
 };
 
 export const ACTIVITY_QUEUE = 'activity-queue';
+
+export const USER_EMAIL_UNIQUE_CONSTRAINT = 'USER_EMAIL_UNIQUE_CONSTRAINT';

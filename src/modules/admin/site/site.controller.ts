@@ -6,7 +6,7 @@ import {
   CreateSiteRequestDto,
   GetSiteResponseDto,
   ListSiteCleanersResponseDto,
-  ListSiteCleansersQueryDto,
+  ListSiteCleanersQueryDto,
   ListSiteQueryDto,
   ListSiteResponseDto,
   SiteIdDto,
@@ -62,7 +62,7 @@ export class AdminSiteController {
   async siteCleaners(
     @Ctx('user') ctx: UserRequestContext,
     @Param() param: SiteIdDto,
-    @Query() query: ListSiteCleansersQueryDto,
+    @Query() query: ListSiteCleanersQueryDto,
   ): Promise<ListSiteCleanersResponseDto> {
     const [data, total] = await this.siteService.siteCleaners(
       ctx,
@@ -74,7 +74,7 @@ export class AdminSiteController {
       message: SUCCESS.EntityFetched('Site Cleaners'),
       data: data.map((site) => ({
         id: site.cleaner.id,
-        name: site.cleaner.fullName,
+        name: site.cleaner.user.unwrap().fullName,
       })),
       pagination: getPaginationResponse(data, total, query),
     };
@@ -111,11 +111,11 @@ export class AdminSiteController {
           .filter((a) => a.cleaner !== null)
           .map((sc) => ({
             id: sc.cleaner.id,
-            name: sc.cleaner.fullName,
+            name: sc.cleaner.user.unwrap().fullName,
           })),
         siteManagers: site.siteManagers.getItems().map((sm) => ({
           id: sm.manager.id,
-          name: sm.manager.fullName,
+          name: sm.manager.user.unwrap().fullName,
         })),
         createdBy: site.createdBy
           ? { id: site.createdBy.id, name: site.createdBy.unwrap().fullName }

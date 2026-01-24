@@ -84,6 +84,10 @@ export class UpdateSiteRequestDto {
   @Optional()
   managerIds?: string[];
 
+  @IsUUID(undefined, { each: true })
+  @Optional()
+  customerUserIds?: string[];
+
   @NestedDto(UpdateSiteLocationDto, { optional: true })
   location?: UpdateSiteLocationDto;
 }
@@ -153,7 +157,7 @@ export class GetSiteResponseDto {
   data: GetSiteDto;
 }
 
-export class ListSiteCleansersQueryDto extends IntersectionType(
+export class ListSiteCleanersQueryDto extends IntersectionType(
   PaginationParamDTO,
 ) {}
 

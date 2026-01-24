@@ -42,7 +42,10 @@ export const checkUserPermission = (
     if (user.type === UserRole.ADMIN) {
       return true;
     }
-    if (user.type === UserRole.STAFF && requiredPermissions.includes('staff')) {
+    if (
+      user.type === UserRole.CLEANER &&
+      requiredPermissions.includes('cleaner')
+    ) {
       return true;
     }
   } else if ('customerId' in user) {

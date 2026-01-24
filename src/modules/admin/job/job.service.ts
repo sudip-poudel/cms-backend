@@ -187,12 +187,12 @@ export class AdminJobService {
       throw new EntityNotFoundException('Job');
     }
 
-    const staff = await em.findOne(User, {
+    const cleaner = await em.findOne(User, {
       id: staffId,
-      role: UserRole.STAFF,
+      role: UserRole.CLEANER,
     });
 
-    if (!staff) {
+    if (!cleaner) {
       throw new EntityNotFoundException('Staff');
     }
 
@@ -212,6 +212,7 @@ export class AdminJobService {
       },
       { populate: ['site', 'site.location'] },
     );
+
     if (!job) {
       throw new EntityNotFoundException('Job');
     }
