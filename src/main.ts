@@ -4,14 +4,14 @@ import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppConfig } from './configuration/config';
 import { Logger } from 'pino-nestjs';
-import * as cookieParser from 'cookie-parser';
+import cookieParser from 'cookie-parser';
 import {
   HttpException,
   HttpStatus,
   Logger as NestLogger,
 } from '@nestjs/common';
-import * as cors from 'cors';
-import * as multer from 'multer';
+import cors from 'cors';
+import multer from 'multer';
 import { ValidationPipe } from '@nestjs/common';
 import { ValidationException } from './common/error/common.errors';
 import { ResponseInterceptor } from './common/interceptor/response.interceptor';

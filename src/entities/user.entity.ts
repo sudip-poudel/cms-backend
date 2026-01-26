@@ -52,9 +52,6 @@ export class User extends SoftDeletableEntity {
   })
   role: UserRole;
 
-  @OneToMany(() => SiteCleaner, (sc) => sc.cleaner)
-  sitesAssigned = new Collection<SiteCleaner>(this);
-
   @Property({ type: 'timestamptz', nullable: true })
   endedAt: Date | null;
 

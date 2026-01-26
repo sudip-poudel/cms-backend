@@ -3,7 +3,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { User, AuthMode } from '../entities/user.entity';
 import { UserRole } from '../entities/types/user';
 import { faker } from '@faker-js/faker';
-import * as bcrypt from 'bcrypt';
+import bcrypt from 'bcrypt';
 
 export class UserSeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {

@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import * as pino from 'pino';
+import pino from 'pino';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { LoggerModule } from 'pino-nestjs';
 import { AuthModule } from './modules/auth/auth.module';
@@ -24,7 +24,7 @@ import { EventModule } from './modules/event/event.module';
 import { BullBoardModule } from '@bull-board/nestjs';
 import { ExpressAdapter } from '@bull-board/express';
 import { WorkerModule } from './workers/worker.module';
-import * as basicAuth from 'express-basic-auth';
+import basicAuth from 'express-basic-auth';
 
 @Global()
 @Module({
