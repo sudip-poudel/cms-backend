@@ -16,7 +16,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { ValidationException } from './common/error/common.errors';
 import { ResponseInterceptor } from './common/interceptor/response.interceptor';
 import { apiReference } from '@scalar/nestjs-api-reference';
-import * as basicAuth from 'express-basic-auth';
+import basicAuth from 'express-basic-auth';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
