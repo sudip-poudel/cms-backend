@@ -15,6 +15,7 @@ import * as multer from 'multer';
 import { ValidationPipe } from '@nestjs/common';
 import { ValidationException } from './common/error/common.errors';
 import { ResponseInterceptor } from './common/interceptor/response.interceptor';
+import { apiReference } from '@scalar/nestjs-api-reference';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -32,12 +33,12 @@ async function bootstrap() {
 
   const documentFactory = SwaggerModule.createDocument(app, config);
 
-  SwaggerModule.setup('api', app, documentFactory, {
-    swaggerOptions: {
-      persistAuthorization: true,
-      tagsSorter: 'alpha',
-    },
-  });
+  app.use(
+    '/api',
+    apiReference({
+      content: documentFactory,
+    }),
+  );
 
   app.use(
     cors({
