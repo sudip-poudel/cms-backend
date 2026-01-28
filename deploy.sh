@@ -58,7 +58,7 @@ log "Building the app..."
 yarn build
 
 log "Running migrations..."
-yarn run db:migrate
+npx mikro-orm schema:update --run
 
 # Restart app using PM2
 log "Starting or restarting app with PM2..."

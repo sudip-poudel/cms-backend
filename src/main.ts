@@ -68,7 +68,7 @@ async function bootstrap() {
   );
 
   app.use(cookieParser());
-  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
+  await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap().catch((err) => {
   console.error('Error during application bootstrap:', err);
