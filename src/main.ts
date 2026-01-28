@@ -40,6 +40,10 @@ async function bootstrap() {
     }),
   );
 
+  app.use('/api-json', (_req, res) => {
+    res.json(documentFactory);
+  });
+
   app.use(
     cors({
       origin: configService.get('corsOrigin', { infer: true }),
