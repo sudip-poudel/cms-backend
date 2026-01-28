@@ -3,6 +3,7 @@ declare global {
     interface ProcessEnv {
       BULL_BOARD_PASSWORD: string;
       NODE_ENV: 'dev' | 'production' | 'test';
+      DOCS_PASSWORD: string;
       PORT?: string;
       DB_URL: string;
       JWT_SECRET: string;

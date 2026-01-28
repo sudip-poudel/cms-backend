@@ -8,6 +8,7 @@ export default async (): Promise<ConfigDto> => {
   const val: AppConfig = {
     nodeEnv: process.env.NODE_ENV,
     queueUiPassword: process.env.BULL_BOARD_PASSWORD,
+    docsPassword: process.env.DOCS_PASSWORD,
     url: {
       dbUrl: process.env.DB_URL,
       redisUrl: process.env.REDIS_URL,

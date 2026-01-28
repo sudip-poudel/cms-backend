@@ -66,6 +66,9 @@ export class ConfigDto {
   jwtSecret: string;
 
   @IsString()
+  docsPassword: string;
+
+  @IsString()
   queueUiPassword: string;
 
   @Transform(({ value }) =>
