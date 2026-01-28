@@ -51,7 +51,7 @@ fi
 log "Installing production dependencies..."
 yarn install --frozen-lockfile
 
-pm2 delete "$APP_NAME" || true
+# pm2 delete "$APP_NAME" || true
 
 # Build the app
 log "Building the app..."
@@ -62,7 +62,8 @@ npx mikro-orm schema:update --run
 
 # Restart app using PM2
 log "Starting or restarting app with PM2..."
-pm2 start dist/main.js --name "$APP_NAME" --watch --ignore-watch="node_modules" --env production
+# pm2 start dist/main.js --name "$APP_NAME" --watch --ignore-watch="node_modules" --env production
+pm2 reload $APP_NAME
 
 # Save PM2 process list
 log "Saving PM2 process list..."
