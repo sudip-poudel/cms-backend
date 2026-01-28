@@ -98,8 +98,8 @@ export class AdminJobRequestController {
           name: jobRequest.requestedBy.unwrap().fullName,
         },
         customer: {
-          id: jobRequest.requestedBy.unwrap().customer.id,
-          name: jobRequest.requestedBy.unwrap().customer.unwrap().name,
+          id: jobRequest.site.unwrap().customer.id,
+          name: jobRequest.site.unwrap().customer.unwrap().name,
         },
       },
     };

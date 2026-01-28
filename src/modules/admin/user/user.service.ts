@@ -7,12 +7,14 @@ import {
   wrap,
 } from '@mikro-orm/core';
 import {
-  CreateGeneralDto,
+  CreateCustomerUserRequestDto,
+  CreateCleanerDto,
   CreateManagerDto,
   ListGeneralsQueryDto,
   ListManagerQueryDto,
-  UpdateGeneralDto,
+  UpdateCleanerDto,
   UpdateManagerDto,
+  UpdateCustomerUserDto,
 } from './dto/user.dto';
 import {
   EntityAlreadyExistsException,
@@ -20,13 +22,12 @@ import {
   GeneralException,
 } from '@/common/error/common.errors';
 import { AssetService } from '../../asset/asset.service';
-import { AssetFor, AssetType, User } from '@/entities';
+import { AssetFor, AssetType, Customer, CustomerUser, User } from '@/entities';
 import { FILTERS } from '@/common/constants/constants';
-import { CustomerUser } from '@/entities/customerUser.entity';
 import { UserRole } from '@/entities/types/user';
-import { Customer } from '@/entities/customer.entity';
 import { EntityPatcherService } from '@/common/entityPatcher.service';
 import { dateFilter } from '@/common/utils/dateFilter';
+import { Manager } from '@/entities/manager.entity';
 
 @Injectable()
 export class AdminUserService {
@@ -38,9 +39,9 @@ export class AdminUserService {
 
   getManagers(filters: ListManagerQueryDto) {
     return this.em.findAndCount(
-      CustomerUser,
+      User,
       {
-        customer: filters.customerId,
+        role: UserRole.MANAGER,
         createdAt: dateFilter(filters.dateFrom, filters.dateTo),
         fullName: filters.search
           ? { $ilike: `%${filters.search}%` }
@@ -49,16 +50,16 @@ export class AdminUserService {
       {
         limit: filters.take,
         offset: (filters.page || 0) * (filters.take || 0),
-        populate: ['customer', 'image', 'createdBy'],
+        populate: ['customerUser.customer', 'image', 'createdBy'],
       },
     );
   }
 
-  getGenerals(filters: ListGeneralsQueryDto) {
+  getCleaners(filters: ListGeneralsQueryDto) {
     return this.em.findAndCount(
       User,
       {
-        role: UserRole.STAFF,
+        role: UserRole.CLEANER,
         createdAt: dateFilter(filters.dateFrom, filters.dateTo),
         fullName: filters.search
           ? { $ilike: `%${filters.search}%` }
@@ -74,25 +75,25 @@ export class AdminUserService {
 
   async getManager(managerId: string) {
     const manager = await this.em.findOne(
-      CustomerUser,
+      User,
       { id: managerId },
       { populate: ['image', 'createdBy'] },
     );
 
     if (!manager) {
-      throw new EntityNotFoundException('General');
+      throw new EntityNotFoundException('Manager');
     }
 
     return manager;
   }
-  async getGeneral(generalId: string) {
+  async getCleaner(cleanerId: string) {
     const general = await this.em.findOne(
       User,
-      { id: generalId, role: UserRole.STAFF },
-      { populate: ['image'] },
+      { id: cleanerId, role: UserRole.CLEANER },
+      { populate: ['image', 'cleaner', 'createdBy'] },
     );
     if (!general) {
-      throw new EntityNotFoundException('General');
+      throw new EntityNotFoundException('Cleaner');
     }
 
     return general;
@@ -109,52 +110,69 @@ export class AdminUserService {
         })
       : null;
 
-    const managerExists = await this.em.findOne(
-      CustomerUser,
+    const user = await this.em.findOne(
+      User,
       {
         email: data.email,
-        customer: data.customerId,
       },
       {
+        populate: ['manager'],
         filters: { [FILTERS.softDeleted]: false },
       },
     );
-    if (managerExists && !managerExists.deletedAt) {
+    if (user && !user.deletedAt) {
       throw new EntityAlreadyExistsException('Manager');
     }
 
-    if (managerExists && managerExists.deletedAt) {
-      assign(managerExists, {
-        id: managerExists.id,
+    if (user && user.deletedAt) {
+      const isManager = user.role === UserRole.MANAGER;
+
+      if (!isManager) {
+        throw new GeneralException('User already exists as' + user.role, 400);
+      }
+
+      if (!user.manager) {
+        throw new GeneralException('User does not have manager profile', 400);
+      }
+
+      assign(user, {
+        id: user.id,
         deletedAt: null,
         deletedById: null,
         createdBy: createdByuserId,
       });
+
       await this.em.flush();
-      return managerExists;
+
+      return user;
     }
 
-    const manager = this.em.create(CustomerUser, {
+    const newManager = new Manager();
+
+    const newUser = this.em.create(User, {
+      role: UserRole.MANAGER,
       fullName: data.fullName,
       email: data.email,
-      customer: this.em.getReference(Customer, data.customerId),
       image: asset,
-      createdBy: createdByuserId,
+      createdBy: ref(User, createdByuserId),
+      manager: newManager,
     });
-    await this.em.flush();
-    return manager;
+
+    await this.em.persistAndFlush(newUser);
+
+    return newUser;
   }
 
   @Transactional()
   async updateManager(
-    userId: string,
+    currUserId: string,
     managerId: string,
     data: UpdateManagerDto,
   ) {
     const manager = await this.em.findOne(
-      CustomerUser,
+      User,
       { id: managerId },
-      { populate: ['image'] },
+      { populate: ['image', 'manager'] },
     );
     if (!manager) {
       throw new EntityNotFoundException('Manager');
@@ -165,7 +183,7 @@ export class AdminUserService {
     //TODO: fix image deletion using null data
     if (data.photo) {
       if (asset) {
-        await this.assetService.delete(userId, asset.id);
+        await this.assetService.delete(currUserId, asset.id);
         manager.image = null;
       }
       if (data.photo !== null) {
@@ -180,7 +198,6 @@ export class AdminUserService {
     wrap(manager).assign(
       {
         id: managerId,
-        fullName: data.fullName,
         image: asset,
       },
       { ignoreUndefined: true },
@@ -189,7 +206,7 @@ export class AdminUserService {
     if (data.ended !== undefined) {
       if (data.ended) {
         manager.endedAt = new Date();
-        manager.endedBy = ref(User, userId);
+        manager.endedBy = ref(User, currUserId);
       } else {
         manager.endedAt = null;
         manager.endedBy = null;
@@ -201,7 +218,7 @@ export class AdminUserService {
     return manager;
   }
 
-  async createGeneral(_createdByuserId: string, data: CreateGeneralDto) {
+  async createCleaner(_createdByuserId: string, data: CreateCleanerDto) {
     const file = data.photo;
 
     const asset = file
@@ -212,54 +229,63 @@ export class AdminUserService {
         })
       : null;
 
-    const generalExists = await this.em.findOne(
+    const user = await this.em.findOne(
       User,
       {
         email: data.email,
       },
       {
-        populate: ['image'],
+        populate: ['image', 'cleaner'],
         filters: { [FILTERS.softDeleted]: false },
       },
     );
-    if (generalExists && !generalExists.deletedAt) {
-      throw new EntityAlreadyExistsException('General');
+    if (user && !user.deletedAt) {
+      throw new EntityAlreadyExistsException('User');
     }
 
-    if (generalExists && generalExists.deletedAt) {
-      assign(generalExists, {
-        id: generalExists.id,
+    if (user && user.deletedAt) {
+      const isCleaner = user.role === UserRole.MANAGER;
+
+      if (!isCleaner) {
+        throw new GeneralException('User already exists as' + user.role, 400);
+      }
+
+      if (!user.cleaner) {
+        throw new GeneralException('User does not have cleaner profile', 400);
+      }
+      assign(user, {
         deletedAt: null,
         deletedById: null,
         image: asset,
       });
       await this.em.flush();
-      return generalExists;
+      return user;
     }
 
-    const general = this.em.create(User, {
-      role: UserRole.STAFF,
+    const cleaner = this.em.create(User, {
+      role: UserRole.CLEANER,
       fullName: data.fullName,
       email: data.email,
       image: asset,
     });
 
     await this.em.flush();
-    return general;
+
+    return cleaner;
   }
 
-  async updateGeneral(
-    generalId: string,
+  async updateCleaner(
+    cleanerId: string,
     userId: string,
-    data: UpdateGeneralDto,
+    data: UpdateCleanerDto,
   ) {
-    const general = await this.em.findOne(
+    const cleaner = await this.em.findOne(
       User,
-      { id: generalId, role: UserRole.STAFF },
-      { populate: ['image'] },
+      { id: cleanerId, role: UserRole.CLEANER },
+      { populate: ['image', 'cleaner'] },
     );
-    if (!general) {
-      throw new EntityNotFoundException('General');
+    if (!cleaner) {
+      throw new EntityNotFoundException('Cleaner');
     }
 
     if (data.email) {
@@ -267,7 +293,7 @@ export class AdminUserService {
         User,
         {
           email: data.email,
-          id: { $ne: generalId },
+          id: { $ne: cleanerId },
         },
         {
           filters: { [FILTERS.softDeleted]: false },
@@ -280,33 +306,175 @@ export class AdminUserService {
 
     const { photo, ended, ...patch } = data;
 
-    this.entityPatcher.patch(general, patch);
+    this.entityPatcher.patch(cleaner, patch);
 
-    let asset = general.image?.unwrap();
+    let asset = cleaner.image?.unwrap();
 
     if (photo) {
-      if (asset) await this.assetService.delete(generalId, asset.id);
+      if (asset) await this.assetService.delete(cleanerId, asset.id);
       asset = await this.assetService.create({
         assetFor: AssetFor.USER,
         assetType: AssetType.IMAGE,
         file: photo,
-        userId: general.id,
+        userId: cleaner.id,
       });
     }
 
     if (ended !== undefined) {
       if (ended) {
-        general.endedAt = new Date();
-        general.endedBy = ref(User, userId);
+        cleaner.endedAt = new Date();
+        cleaner.endedBy = ref(User, userId);
       } else {
-        general.endedAt = null;
-        general.endedBy = null;
+        cleaner.endedAt = null;
+        cleaner.endedBy = null;
       }
     }
 
-    await this.em.persistAndFlush(general);
+    await this.em.persistAndFlush(cleaner);
 
-    return general;
+    return cleaner;
+  }
+
+  async createCustomerUser(
+    _createdByuserId: string,
+    data: CreateCustomerUserRequestDto,
+  ) {
+    const file = data.photo;
+
+    const asset = file
+      ? await this.assetService.create({
+          assetFor: AssetFor.USER,
+          assetType: AssetType.IMAGE,
+          file,
+        })
+      : null;
+
+    const customer = await this.em.findOne(Customer, { id: data.customerId });
+
+    if (!customer) {
+      throw new EntityNotFoundException('Customer');
+    }
+
+    const user = await this.em.findOne(
+      User,
+      {
+        email: data.email,
+      },
+      {
+        populate: ['image', 'customerUser.customer'],
+        filters: { [FILTERS.softDeleted]: false },
+      },
+    );
+    if (user && !user.deletedAt) {
+      throw new EntityAlreadyExistsException('User');
+    }
+
+    if (user && user.deletedAt) {
+      const isCustomerUser = user.role === UserRole.CUSTOMER_MANAGER;
+
+      if (!isCustomerUser) {
+        throw new GeneralException('User already exists as' + user.role, 400);
+      }
+
+      if (!user.customerUser) {
+        throw new GeneralException('User does not have customer profile', 500);
+      }
+      assign(user, {
+        deletedAt: null,
+        deletedById: null,
+        customerUser: {
+          customer: data.customerId,
+        },
+        image: asset,
+      });
+      await this.em.flush();
+      return user;
+    }
+
+    const customerUser = new CustomerUser();
+    customerUser.customer = ref(Customer, data.customerId);
+
+    const cleaner = this.em.create(User, {
+      role: UserRole.CUSTOMER_MANAGER,
+      fullName: data.fullName,
+      customerUser: customerUser,
+      email: data.email,
+      image: asset,
+    });
+
+    await this.em.flush();
+
+    return cleaner;
+  }
+
+  async updateCustomerUser(
+    customerUserId: string,
+    userId: string,
+    data: UpdateCustomerUserDto,
+  ) {
+    const customerUser = await this.em.findOne(
+      User,
+      { id: customerUserId, role: UserRole.CUSTOMER_MANAGER },
+      { populate: ['image', 'customerUser'] },
+    );
+    if (!customerUser || !customerUser.customerUser) {
+      throw new EntityNotFoundException('User');
+    }
+
+    // TODO: can remove the check as e have db unique email now
+    if (data.email) {
+      const emailExists = await this.em.findOne(
+        User,
+        {
+          email: data.email,
+          id: { $ne: customerUserId },
+        },
+        {
+          filters: { [FILTERS.softDeleted]: false },
+        },
+      );
+      if (emailExists) {
+        throw new EntityAlreadyExistsException('User with this email');
+      }
+    }
+
+    const { photo, ended, customerId, ...patch } = data;
+
+    if (customerId) {
+      const customer = await this.em.findOne(Customer, { id: customerId });
+      if (!customer) {
+        throw new EntityNotFoundException('Customer');
+      }
+      customerUser.customerUser.unwrap().customer = ref(Customer, customerId);
+    }
+
+    this.entityPatcher.patch(customerUser, patch);
+
+    let asset = customerUser.image?.unwrap();
+
+    if (photo) {
+      if (asset) await this.assetService.delete(customerUserId, asset.id);
+      asset = await this.assetService.create({
+        assetFor: AssetFor.USER,
+        assetType: AssetType.IMAGE,
+        file: photo,
+        userId: customerUser.id,
+      });
+    }
+
+    if (ended !== undefined) {
+      if (ended) {
+        customerUser.endedAt = new Date();
+        customerUser.endedBy = ref(User, userId);
+      } else {
+        customerUser.endedAt = null;
+        customerUser.endedBy = null;
+      }
+    }
+
+    await this.em.persistAndFlush(customerUser);
+
+    return customerUser;
   }
 
   async deleteUser(currUserId: string, userId: string) {
@@ -314,30 +482,17 @@ export class AdminUserService {
       throw new GeneralException('You cannot delete yourself');
     }
 
-    const staff = await this.em.findOne(User, {
+    const user = await this.em.findOne(User, {
       id: userId,
-      role: UserRole.STAFF,
     });
 
-    if (!staff) {
+    if (!user) {
       throw new EntityNotFoundException('User');
     }
 
-    staff.deletedAt = new Date();
-    staff.deletedBy = ref(User, currUserId);
+    user.deletedAt = new Date();
+    user.deletedBy = ref(User, currUserId);
 
-    return await this.em.persistAndFlush(staff);
-  }
-
-  async deleteManager(managerId: string) {
-    const manager = await this.em.findOne(CustomerUser, {
-      id: managerId,
-    });
-
-    if (!manager) {
-      throw new EntityNotFoundException('Manager');
-    }
-
-    return await this.em.removeAndFlush(manager);
+    return await this.em.persistAndFlush(user);
   }
 }

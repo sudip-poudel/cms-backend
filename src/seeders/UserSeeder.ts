@@ -3,7 +3,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { User, AuthMode } from '../entities/user.entity';
 import { UserRole } from '../entities/types/user';
 import { faker } from '@faker-js/faker';
-import * as bcrypt from 'bcrypt';
+import bcrypt from 'bcrypt';
 
 export class UserSeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {
@@ -34,7 +34,17 @@ export class UserSeeder extends Seeder {
           email: faker.internet.email(),
           authMode: AuthMode.PASSWORD,
           password,
-          role: UserRole.STAFF,
+          role: UserRole.CLEANER,
+        }),
+      );
+
+      users.push(
+        em.create(User, {
+          fullName: faker.person.fullName(),
+          email: faker.internet.email(),
+          authMode: AuthMode.PASSWORD,
+          password,
+          role: UserRole.MANAGER,
         }),
       );
     }
@@ -47,7 +57,7 @@ export class UserSeeder extends Seeder {
           email: faker.internet.email(),
           authMode: AuthMode.PASSWORD,
           password,
-          role: UserRole.STAFF,
+          role: UserRole.CLEANER,
         }),
       );
     }

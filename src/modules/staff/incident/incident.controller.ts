@@ -25,7 +25,7 @@ export class StaffIncidentConroller {
   constructor(private readonly incidentService: StaffIncidentService) {}
 
   @Get('')
-  @Require('staff')
+  @Require('cleaner')
   @ValidateResponse(StaffListIncidentResponseDto)
   @Throws(NotAuthorizedException, ValidationException)
   async incidents(
@@ -64,7 +64,7 @@ export class StaffIncidentConroller {
   }
 
   @Get('/:id')
-  @Require('staff')
+  @Require('cleaner')
   @ValidateResponse(StaffGetIncidentResponseDto)
   @Throws(NotAuthorizedException, ValidationException)
   async incident(
@@ -103,7 +103,7 @@ export class StaffIncidentConroller {
   }
 
   @Post('')
-  @Require('staff')
+  @Require('cleaner')
   @ValidateResponse(MessageResponseWithIdDataDto)
   @Throws(NotAuthorizedException, ValidationException)
   async create(

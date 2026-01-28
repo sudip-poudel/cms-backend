@@ -24,4 +24,4 @@ export type Permission = {
 //   action: PermissionAction;
 // };
 
-export type RequiredPermission = 'admin' | 'customer' | 'staff';
+export type RequiredPermission = 'admin' | 'customer' | 'cleaner' | 'manager';

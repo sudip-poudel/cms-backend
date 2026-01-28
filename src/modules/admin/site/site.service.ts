@@ -2,7 +2,7 @@ import { assign } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import {
   CreateSiteRequestDto,
-  ListSiteCleansersQueryDto,
+  ListSiteCleanersQueryDto,
   ListSiteQueryDto,
   UpdateSiteRequestDto,
 } from './site.dto';
@@ -15,6 +15,9 @@ import { SiteCleaner } from '@/entities/siteCleaner.entity';
 import { addDelete } from '@/common/utils/addDelete';
 import { CustomerUser } from '@/entities/customerUser.entity';
 import { dateFilter } from '@/common/utils/dateFilter';
+import { Cleaner } from '@/entities/cleaner.entity';
+import { unique } from '@/common/utils/unique';
+import { SiteCustomerUser } from '@/entities/siteCustomerUser.entity';
 
 @Injectable()
 export class AdminSiteService {
@@ -101,14 +104,22 @@ export class AdminSiteService {
     const site = await em.findOne(
       Site,
       { id },
-      { populate: ['location', 'siteCleaners', 'siteManagers'] },
+      {
+        populate: [
+          'location',
+          'siteCleaners',
+          'siteManagers',
+          'siteCustomerUsers',
+        ],
+      },
     );
 
     if (!site) {
       throw new EntityNotFoundException('Site');
     }
 
-    const { location, cleanerIds, managerIds, ...patch } = data;
+    const { location, cleanerIds, managerIds, customerUserIds, ...patch } =
+      data;
 
     assign(
       site,
@@ -124,6 +135,16 @@ export class AdminSiteService {
     );
 
     if (cleanerIds) {
+      const uniqueCleanerIds = unique(cleanerIds);
+
+      const cleanersExists = await em.count(Cleaner, {
+        id: { $in: uniqueCleanerIds },
+      });
+
+      if (cleanersExists !== uniqueCleanerIds.length) {
+        throw new EntityNotFoundException('Cleaner');
+      }
+
       const { idsToAdd, idsToDelete } = addDelete(
         site.siteCleaners.map((a) => a.cleaner.id),
         cleanerIds,
@@ -136,7 +157,7 @@ export class AdminSiteService {
       site.siteCleaners.remove((a) => idsToDelete.includes(a.id));
 
       for (const id of idsToAdd) {
-        const cleanerRef = em.getReference(User, id);
+        const cleanerRef = em.getReference(Cleaner, id);
         const siteCleaner = em.create(SiteCleaner, {
           site: site,
           cleaner: cleanerRef,
@@ -148,7 +169,49 @@ export class AdminSiteService {
       return site;
     }
 
+    if (customerUserIds) {
+      const uniqueCustomerUserIds = unique(customerUserIds);
+
+      const customerUsersExists = await em.count(CustomerUser, {
+        id: { $in: uniqueCustomerUserIds },
+      });
+
+      if (customerUsersExists !== uniqueCustomerUserIds.length) {
+        throw new EntityNotFoundException('Customer User');
+      }
+
+      const { idsToAdd, idsToDelete } = addDelete(
+        site.siteCustomerUsers.getItems().map((a) => a.customerUser.id),
+        customerUserIds,
+      );
+
+      await em.nativeDelete(SiteCustomerUser, {
+        customerUser: { $in: idsToDelete },
+      });
+
+      site.siteCustomerUsers.remove((a) => idsToDelete.includes(a.id));
+
+      for (const id of idsToAdd) {
+        const customerUserRef = em.getReference(CustomerUser, id);
+        const siteCustomerUser = em.create(SiteCustomerUser, {
+          site: site,
+          customerUser: customerUserRef,
+        });
+        site.siteCustomerUsers.add(siteCustomerUser);
+      }
+    }
+
     if (managerIds) {
+      const uniqueManagerIds = unique(managerIds);
+
+      const managersExists = await em.count(CustomerUser, {
+        id: { $in: uniqueManagerIds },
+      });
+
+      if (managersExists !== uniqueManagerIds.length) {
+        throw new EntityNotFoundException('Manager');
+      }
+
       const { idsToAdd, idsToDelete } = addDelete(
         site.siteManagers.getItems().map((a) => a.manager.id),
         managerIds,
@@ -186,14 +249,14 @@ export class AdminSiteService {
   async siteCleaners(
     ctx: RequestContext,
     siteId: string,
-    query: ListSiteCleansersQueryDto,
+    query: ListSiteCleanersQueryDto,
   ) {
     const em = this.connection.db(ctx);
     return em.findAndCount(
       SiteCleaner,
       { site: siteId },
       {
-        populate: ['cleaner'],
+        populate: ['cleaner.user'],
         limit: query.take,
         offset: (query.page || 0) * (query.take || 0),
       },

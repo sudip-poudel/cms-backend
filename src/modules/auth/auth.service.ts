@@ -5,13 +5,12 @@ import { User } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { AppConfig } from '@/configuration/config';
 import { ConfigService } from '@nestjs/config';
-import { CustomerPayload, signPayload, UserPayload } from '@/common/utils/jwt';
+import { AuthPayload, signPayload, UserPayload } from '@/common/utils/jwt';
 import { REDIS_KEY } from '@/common/constants/constants';
 import Redis from 'ioredis';
 import { MailerService } from '@nestjs-modules/mailer';
-import { UserRole } from '@/entities/types/user';
-import { CustomerUser } from '@/entities/customerUser.entity';
 import { getOnsignalId } from '@/common/utils/getOnsignalId';
+import { UserRole } from '@/entities/types';
 
 @Injectable()
 export class AuthService {
@@ -22,11 +21,8 @@ export class AuthService {
     @Inject(REDIS_KEY) private readonly redis: Redis,
   ) {}
 
-  async adminLogin(data: LoginUserRequestDto) {
-    const user = await this.em.findOne(User, {
-      email: data.email,
-      role: UserRole.ADMIN,
-    });
+  async login(data: LoginUserRequestDto) {
+    const user = await this.em.findOne(User, { email: data.email });
     if (!user) {
       throw new EntityNotFoundException('User');
     }
@@ -44,71 +40,11 @@ export class AuthService {
     return user;
   }
 
-  async staffLogin(data: LoginUserRequestDto) {
-    const staff = await this.em.findOne(User, {
-      email: data.email,
-      role: UserRole.STAFF,
-    });
-    if (!staff) {
-      throw new EntityNotFoundException('User');
-    }
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-
-    await this.redis.setex(`OTP_${data.email}`, 300, otp);
-
-    void this.mailerService.sendMail({
-      to: data.email,
-      subject: 'OTP Code for CMS',
-      text: `Your OTP code is ${otp}. It is valid for 5 minutes.`,
-    });
-
-    return staff;
-  }
-
-  async managerLogin(data: LoginUserRequestDto) {
-    const manager = await this.em.findOne(CustomerUser, {
-      email: data.email,
-    });
-
-    if (!manager) {
-      throw new EntityNotFoundException('User');
-    }
-
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-
-    await this.redis.setex(`OTP_${data.email}`, 300, otp);
-
-    void this.mailerService.sendMail({
-      to: data.email,
-      subject: 'OTP Code for CMS',
-      text: `Your OTP code is ${otp}. It is valid for 5 minutes.`,
-    });
-
-    return manager;
-  }
-
   async getMe(userId: string) {
     const user = await this.em.findOne(
       User,
       { id: userId },
-      { populate: ['image'] },
-    );
-    if (!user) {
-      throw new EntityNotFoundException('User');
-    }
-
-    const secret = this.configService.get('jwtSecret', { infer: true });
-
-    const oneSignalId = getOnsignalId(user.id, secret);
-
-    return { user, oneSignalId };
-  }
-
-  async getMeCustomer(userId: string) {
-    const user = await this.em.findOne(
-      CustomerUser,
-      { id: userId },
-      { populate: ['image'] },
+      { populate: ['image', 'customerUser', 'cleaner', 'manager'] },
     );
     if (!user) {
       throw new EntityNotFoundException('User');
@@ -146,16 +82,21 @@ export class AuthService {
 
     const secret = this.configService.get('jwtSecret', { infer: true });
 
-    const token = signPayload<UserPayload>(
-      {
-        type: user.role,
-        userId: user.id,
-      },
-      secret,
-      {
-        expiresIn: '15d',
-      },
-    );
+    const payload: AuthPayload =
+      user.role === UserRole.CUSTOMER_MANAGER
+        ? {
+            type: user.role,
+            userId: user.id,
+            customerId: user.customerUser?.unwrap().id,
+          }
+        : {
+            type: user.role,
+            userId: user.id,
+          };
+
+    const token = signPayload<AuthPayload>(payload, secret, {
+      expiresIn: '15d',
+    });
 
     await this.redis.del(`OTP_${data.email}`);
 
@@ -166,6 +107,47 @@ export class AuthService {
       user,
       oneSignalId,
     };
+  }
+
+  /*
+
+  async managerLogin(data: LoginUserRequestDto) {
+    const manager = await this.em.findOne(CustomerUser, {
+      email: data.email,
+    });
+
+    if (!manager) {
+      throw new EntityNotFoundException('User');
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    await this.redis.setex(`OTP_${data.email}`, 300, otp);
+
+    void this.mailerService.sendMail({
+      to: data.email,
+      subject: 'OTP Code for CMS',
+      text: `Your OTP code is ${otp}. It is valid for 5 minutes.`,
+    });
+
+    return manager;
+  }
+
+  async getMeCustomer(userId: string) {
+    const user = await this.em.findOne(
+      CustomerUser,
+      { id: userId },
+      { populate: ['image'] },
+    );
+    if (!user) {
+      throw new EntityNotFoundException('User');
+    }
+
+    const secret = this.configService.get('jwtSecret', { infer: true });
+
+    const oneSignalId = getOnsignalId(user.id, secret);
+
+    return { user, oneSignalId };
   }
 
   async verifyManagerOtp(data: VerrifyOtpDto) {
@@ -214,4 +196,28 @@ export class AuthService {
       oneSignalId,
     };
   }
+
+  async adminLogin(data: LoginUserRequestDto) {
+    const user = await this.em.findOne(User, {
+      email: data.email,
+      role: UserRole.ADMIN,
+    });
+    if (!user) {
+      throw new EntityNotFoundException('User');
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    await this.redis.setex(`OTP_${data.email}`, 300, otp);
+
+    void this.mailerService.sendMail({
+      to: data.email,
+      subject: 'OTP Code for CMS',
+      text: `Your OTP code is ${otp}. It is valid for 5 minutes.`,
+    });
+
+    return user;
+  }
+
+  */
 }

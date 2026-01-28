@@ -16,6 +16,7 @@ import { Customer } from './customer.entity';
 import { SiteCleaner } from './siteCleaner.entity';
 import { SiteManager } from './siteManager.entity';
 import { IncidentReport } from './incident.entity';
+import { SiteCustomerUser } from './siteCustomerUser.entity';
 
 @Entity()
 export class Site extends SoftDeletableEntity {
@@ -39,6 +40,12 @@ export class Site extends SoftDeletableEntity {
     cascade: [Cascade.ALL],
   })
   siteManagers = new Collection<SiteManager>(this);
+
+  @OneToMany(() => SiteCustomerUser, (sm) => sm.site, {
+    nullable: true,
+    cascade: [Cascade.ALL],
+  })
+  siteCustomerUsers = new Collection<SiteCustomerUser>(this);
 
   @OneToMany(() => IncidentReport, (ir) => ir.site, {
     nullable: true,

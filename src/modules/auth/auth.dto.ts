@@ -1,5 +1,7 @@
 import { EnumProperty, NestedDto } from '@/common/decorators';
 import { AssetDto } from '@/common/dto/assset.dto';
+import { IdDto } from '@/common/dto/idName.dto';
+import { UserRole } from '@/entities/types';
 import { PermissionAction, PermissionResource } from '@/types/permission';
 import { IsString, IsUUID } from 'class-validator';
 
@@ -72,6 +74,18 @@ class GetMeDto {
 
   @IsString()
   email: string;
+
+  @NestedDto(IdDto, { optional: true })
+  cleaner: IdDto | null;
+
+  @EnumProperty(UserRole)
+  role: UserRole;
+
+  @NestedDto(IdDto, { optional: true })
+  manager: IdDto | null;
+
+  @NestedDto(IdDto, { optional: true })
+  customerUser: IdDto | null;
 
   @NestedDto(AssetDto, { optional: true })
   image: AssetDto | null;

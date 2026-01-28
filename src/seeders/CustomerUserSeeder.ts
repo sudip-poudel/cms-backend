@@ -4,6 +4,7 @@ import { CustomerUser } from '../entities/customerUser.entity';
 import { Customer } from '../entities/customer.entity';
 import { User } from '../entities/user.entity';
 import { faker } from '@faker-js/faker';
+import { UserRole } from '@/entities/types';
 
 export class CustomerUserSeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {
@@ -21,10 +22,13 @@ export class CustomerUserSeeder extends Seeder {
       for (let i = 0; i < 3; i++) {
         customerUsers.push(
           em.create(CustomerUser, {
-            fullName: faker.person.fullName(),
-            email: faker.internet.email(),
+            user: em.create(User, {
+              role: UserRole.CUSTOMER_MANAGER,
+              fullName: faker.person.fullName(),
+              email: faker.internet.email(),
+              createdBy: faker.helpers.arrayElement(users),
+            }),
             customer: customer,
-            createdBy: faker.helpers.arrayElement(users),
           }),
         );
       }

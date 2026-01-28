@@ -17,7 +17,7 @@ export class StaffController {
   constructor(private readonly staffService: StaffService) {}
 
   @Get('summary')
-  @Require('staff')
+  @Require('cleaner')
   @Throws(NotAuthorizedException)
   @ValidateResponse(DashboardSummaryResponseDto)
   async getSummary(
@@ -41,7 +41,7 @@ export class StaffController {
   }
 
   @Get('site')
-  @Require('staff')
+  @Require('cleaner')
   @Throws(NotAuthorizedException)
   @ValidateResponse(StaffListSiteResponseDto)
   async getSiteSummary(

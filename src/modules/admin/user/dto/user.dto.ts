@@ -22,7 +22,7 @@ import {
   IsUUID,
 } from 'class-validator';
 
-export class CreateManagerDto {
+export class CreateCustomerUserRequestDto {
   @IsString()
   @ApiProperty()
   email: string;
@@ -32,6 +32,47 @@ export class CreateManagerDto {
 
   @IsString()
   customerId: string;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    required: false,
+  })
+  photo?: Express.Multer.File;
+}
+
+export class UpdateCustomerUserDto {
+  @IsString()
+  @Optional()
+  email?: string;
+
+  @IsString()
+  @Optional()
+  fullName?: string;
+
+  @IsString()
+  @Optional()
+  customerId?: string;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    required: false,
+  })
+  photo?: Express.Multer.File;
+
+  @IsBoolean()
+  @Optional()
+  ended?: boolean;
+}
+
+export class CreateManagerDto {
+  @IsString()
+  @ApiProperty()
+  email: string;
+
+  @IsString()
+  fullName: string;
 
   @ApiProperty({
     type: 'string',
@@ -61,7 +102,7 @@ export class UpdateManagerDto {
   photo?: Express.Multer.File | null;
 }
 
-export class CreateGeneralDto {
+export class CreateCleanerDto {
   @IsString()
   @ApiProperty()
   email: string;
@@ -77,7 +118,7 @@ export class CreateGeneralDto {
   photo?: Express.Multer.File;
 }
 
-export class UpdateGeneralDto {
+export class UpdateCleanerDto {
   @IsString()
   @Optional()
   fullName: string;
@@ -113,8 +154,8 @@ class ListManagerDto {
   @IsDate()
   createdAt: Date;
 
-  @NestedDto(IdNameDto)
-  createdBy: IdNameDto;
+  @NestedDto(IdNameDto, { optional: true })
+  createdBy: IdNameDto | null;
 
   @NestedDto(AssetDto, { optional: true })
   image: AssetDto | null;
@@ -144,14 +185,14 @@ class ListGeneralDto {
   @IsDateString()
   createdAt: string;
 
-  // @NestedDto(IdNameDto)
-  // createdBy: IdNameDto;
+  @NestedDto(IdNameDto, { optional: true })
+  createdBy: IdNameDto | null;
 
   @NestedDto(AssetDto, { optional: true })
   image: AssetDto | null;
 }
 
-export class ListGeneralResponseDto {
+export class ListCleanerResponseDto {
   @IsString()
   message: string;
 
@@ -206,7 +247,7 @@ export class GetManagerResponseDto {
   data: ListManagerDto;
 }
 
-export class GetGeneralResponseDto {
+export class GetCleanerResponseDto {
   @IsString()
   message: string;
 

@@ -16,14 +16,15 @@ import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
 import { SUCCESS } from '@/common/constants/successResponse';
 import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 import {
-  CreateGeneralDto,
+  CreateCleanerDto,
+  CreateCustomerUserRequestDto,
   CreateManagerDto,
-  GetGeneralResponseDto,
+  GetCleanerResponseDto,
   GetManagerResponseDto,
-  ListGeneralResponseDto,
+  ListCleanerResponseDto,
   ListManagerQueryDto,
   ListManagerResponseDto,
-  UpdateGeneralDto,
+  UpdateCleanerDto,
   UpdateManagerDto,
 } from './dto/user.dto';
 import { IdDto } from '@/common/dto/idName.dto';
@@ -38,7 +39,7 @@ export class AdminUserController {
   constructor(private readonly userService: AdminUserService) {}
 
   @Get('managers')
-  @Require('admin', 'staff')
+  @Require('admin', 'cleaner')
   @ValidateResponse(ListManagerResponseDto)
   async getManagers(
     @Ctx('user') _ctx: UserRequestContext,
@@ -60,10 +61,12 @@ export class AdminUserController {
             }
           : null,
         createdAt: manager.createdAt,
-        createdBy: {
-          id: manager.createdBy.id,
-          name: manager.createdBy.$.fullName,
-        },
+        createdBy: manager.createdBy
+          ? {
+              id: manager.createdBy.id,
+              name: manager.createdBy.$.fullName,
+            }
+          : null,
       })),
 
       pagination: getPaginationResponse(managers, total, query),
@@ -71,66 +74,75 @@ export class AdminUserController {
   }
 
   /**
-   * List all generals.
+   * List all cleaners.
    */
-  @Get('general')
+  @Get('cleaner')
   @Require('admin')
-  @ValidateResponse(ListGeneralResponseDto)
+  @ValidateResponse(ListCleanerResponseDto)
   async getGenerals(
     @Ctx('user') _ctx: UserRequestContext,
     @Query() query: ListManagerQueryDto,
-  ): Promise<ListGeneralResponseDto> {
-    const [generals, total] = await this.userService.getGenerals(query);
+  ): Promise<ListCleanerResponseDto> {
+    const [cleaners, total] = await this.userService.getCleaners(query);
 
     return {
-      message: SUCCESS.EntityFetched('Managers'),
-      data: generals.map((manager) => ({
-        id: manager.id,
-        fullName: manager.fullName,
-        email: manager.email,
-        image: manager.image
+      message: SUCCESS.EntityFetched('Cleaners'),
+      data: cleaners.map((c) => ({
+        id: c.id,
+        fullName: c.fullName,
+        email: c.email,
+        image: c.image
           ? {
-              id: manager.image.id,
-              url: manager.image.$.url,
-              name: manager.image.$.name,
+              id: c.image.id,
+              url: c.image.$.url,
+              name: c.image.$.name,
             }
           : null,
-        createdAt: manager.createdAt.toISOString(),
+
+        createdBy: c.createdBy
+          ? {
+              id: c.createdBy.id,
+              name: c.createdBy.unwrap().fullName,
+            }
+          : null,
+        createdAt: c.createdAt.toISOString(),
       })),
-      pagination: getPaginationResponse(generals, total, query),
+      pagination: getPaginationResponse(cleaners, total, query),
     };
   }
 
   /**
    * Get a manager
    */
-  @Get('general/:id')
+  @Get('cleaner/:id')
   @Require('admin')
-  @ValidateResponse(GetGeneralResponseDto)
+  @ValidateResponse(GetCleanerResponseDto)
   async getGeneral(
     @Ctx('user') _ctx: UserRequestContext,
     @Param() param: IdDto,
-  ): Promise<GetGeneralResponseDto> {
-    const manager = await this.userService.getGeneral(param.id);
+  ): Promise<GetCleanerResponseDto> {
+    const cleaner = await this.userService.getCleaner(param.id);
 
     return {
       message: SUCCESS.EntityFetched('Cleaner'),
       data: {
-        id: manager.id,
-        fullName: manager.fullName,
-        email: manager.email,
-        image: manager.image
+        id: cleaner.id,
+        fullName: cleaner.fullName,
+        email: cleaner.email,
+        createdBy: cleaner.createdBy
           ? {
-              id: manager.image.id,
-              url: manager.image.$.url,
-              name: manager.image.$.name,
+              id: cleaner.createdBy.id,
+              name: cleaner.createdBy.$.fullName,
             }
           : null,
-        createdAt: manager.createdAt.toISOString(),
-        // createdBy: {
-        //   id: manager.createdBy.id,
-        //   name: manager.createdBy.fullName,
-        // },
+        image: cleaner.image
+          ? {
+              id: cleaner.image.id,
+              url: cleaner.image.$.url,
+              name: cleaner.image.$.name,
+            }
+          : null,
+        createdAt: cleaner.createdAt.toISOString(),
       },
     };
   }
@@ -161,10 +173,12 @@ export class AdminUserController {
             }
           : null,
         createdAt: manager.createdAt,
-        createdBy: {
-          id: manager.createdBy.id,
-          name: manager.createdBy.$.fullName,
-        },
+        createdBy: manager.createdBy
+          ? {
+              id: manager.createdBy.id,
+              name: manager.createdBy.$.fullName,
+            }
+          : null,
       },
     };
   }
@@ -224,21 +238,21 @@ export class AdminUserController {
   }
 
   /**
-   * Create a new general user.
+   * Create a new cleaner.
    */
-  @Post('createGeneral')
+  @Post('createCleaner')
   @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
   @UseInterceptors(FileInterceptor('photo'))
   @ApiConsumes('multipart/form-data', 'application/json')
   async createGeneral(
     @Ctx('user') ctx: UserRequestContext,
-    @Body() data: CreateGeneralDto,
+    @Body() data: CreateCleanerDto,
     @UploadedFile() photo?: Express.Multer.File,
   ): Promise<MessageResponseWithIdDataDto> {
     if (photo) data.photo = photo;
 
-    const manager = await this.userService.createGeneral(ctx.data.userId, data);
+    const manager = await this.userService.createCleaner(ctx.data.userId, data);
     return {
       message: SUCCESS.EntityCreated('General'),
       data: {
@@ -248,9 +262,9 @@ export class AdminUserController {
   }
 
   /**
-   * Update a general user.
+   * Update a cleaner.
    */
-  @Patch('general/:id')
+  @Patch('cleaner/:id')
   @Require('admin')
   @ApiConsumes('multipart/form-data')
   @ApiConsumes('application/json')
@@ -259,12 +273,12 @@ export class AdminUserController {
   async updateGeneral(
     @Ctx('user') ctx: UserRequestContext,
     @Param() param: IdDto,
-    @Body() body: UpdateGeneralDto,
+    @Body() body: UpdateCleanerDto,
     @UploadedFile() photo: Express.Multer.File,
   ): Promise<MessageResponseWithIdDataDto> {
     body.photo = photo;
 
-    const manager = await this.userService.updateGeneral(
+    const manager = await this.userService.updateCleaner(
       param.id,
       ctx.data.userId,
       body,
@@ -272,6 +286,64 @@ export class AdminUserController {
 
     return {
       message: SUCCESS.EntityUpdated('General'),
+      data: {
+        id: manager.id,
+      },
+    };
+  }
+
+  /**
+   * Create a new custoer manager.
+   */
+  @Post('createCustomerManager')
+  @Require('admin')
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  @UseInterceptors(FileInterceptor('photo'))
+  @ApiConsumes('multipart/form-data', 'application/json')
+  async createCustomerUser(
+    @Ctx('user') ctx: UserRequestContext,
+    @Body() data: CreateCustomerUserRequestDto,
+    @UploadedFile() photo?: Express.Multer.File,
+  ): Promise<MessageResponseWithIdDataDto> {
+    if (photo) data.photo = photo;
+
+    const manager = await this.userService.createCustomerUser(
+      ctx.data.userId,
+      data,
+    );
+    return {
+      message: SUCCESS.EntityCreated('Customer Manager'),
+      data: {
+        id: manager.id,
+      },
+    };
+  }
+
+  /**
+   * Update a cleaner.
+   */
+  @Patch('customerUser/:id')
+  @Require('admin')
+  @ApiConsumes('multipart/form-data')
+  @ApiConsumes('application/json')
+  @ValidateResponse(MessageResponseWithIdDataDto)
+  @UseInterceptors(FileInterceptor('photo'))
+  async updateCustomerUser(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() param: IdDto,
+    @Body() body: UpdateCleanerDto,
+    @UploadedFile() photo: Express.Multer.File,
+  ): Promise<MessageResponseWithIdDataDto> {
+    body.photo = photo;
+
+    const manager = await this.userService.updateCustomerUser(
+      param.id,
+      ctx.data.userId,
+      body,
+    );
+
+    return {
+      message: SUCCESS.EntityUpdated('Customer manager'),
       data: {
         id: manager.id,
       },
@@ -291,25 +363,6 @@ export class AdminUserController {
     await this.userService.deleteUser(ctx.data.userId, param.id);
     return {
       message: SUCCESS.EntityDeleted('User'),
-      data: {
-        id: param.id,
-      },
-    };
-  }
-
-  /**
-   * Delete a manager.
-   */
-  @Delete('manager/:id')
-  @Require('admin')
-  @ValidateResponse(MessageResponseWithIdDataDto)
-  async deleteManager(
-    @Ctx('user') _ctx: UserRequestContext,
-    @Param() param: IdDto,
-  ): Promise<MessageResponseWithIdDataDto> {
-    await this.userService.deleteManager(param.id);
-    return {
-      message: SUCCESS.EntityDeleted('Manager'),
       data: {
         id: param.id,
       },
