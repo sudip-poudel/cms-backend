@@ -15,11 +15,6 @@ export default defineConfig({
   clientUrl: process.env.DB_URL,
   ignoreUndefinedInQuery: true,
   debug: process.env.NODE_ENV !== 'production',
-  driverOptions: {
-    connection: {
-      ssl: true,
-    },
-  },
   migrations: {
     path: path.join(__dirname, '..', 'dist', 'migrations'),
     pathTs: path.join(__dirname, 'migrations'),
