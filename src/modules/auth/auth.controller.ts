@@ -76,6 +76,7 @@ export class AuthController {
         token,
         user: {
           id: user.id,
+          role: user.role,
           fullName: user.fullName,
           oneSignalId,
           email: user.email,

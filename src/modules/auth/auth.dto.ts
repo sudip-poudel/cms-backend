@@ -34,6 +34,9 @@ class LoginUserUserDto {
   @IsString()
   oneSignalId: string;
 
+  @EnumProperty(UserRole)
+  role: UserRole;
+
   @IsString()
   email: string;
 }
