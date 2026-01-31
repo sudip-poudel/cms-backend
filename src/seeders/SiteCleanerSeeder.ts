@@ -41,6 +41,6 @@ export class SiteCleanerSeeder extends Seeder {
       }
     }
 
-    em.persist(siteCleaners);
+    await em.persist(siteCleaners).flush();
   }
 }

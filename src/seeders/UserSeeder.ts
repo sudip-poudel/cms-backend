@@ -13,17 +13,18 @@ export class UserSeeder extends Seeder {
     const existingAdmin = await em.findOne(User, {
       email: 'admin@example.com',
     });
+    let adminUser = existingAdmin ?? null;
     if (!existingAdmin) {
       // Create 1 Admin
-      users.push(
-        em.create(User, {
-          fullName: 'Admin User',
-          email: 'admin@example.com',
-          authMode: AuthMode.PASSWORD,
-          password,
-          role: UserRole.ADMIN,
-        }),
-      );
+      adminUser = em.create(User, {
+        fullName: 'Admin User',
+        email: 'admin@example.com',
+        authMode: AuthMode.PASSWORD,
+        password,
+        role: UserRole.ADMIN,
+        createdBy: null,
+      });
+      users.push(adminUser);
     }
 
     // Create 5 Staff
@@ -35,6 +36,7 @@ export class UserSeeder extends Seeder {
           authMode: AuthMode.PASSWORD,
           password,
           role: UserRole.CLEANER,
+          createdBy: adminUser,
         }),
       );
 
@@ -45,11 +47,12 @@ export class UserSeeder extends Seeder {
           authMode: AuthMode.PASSWORD,
           password,
           role: UserRole.MANAGER,
+          createdBy: adminUser,
         }),
       );
     }
 
-    // Create 10 more Staff (simulating cleaners/managers if roles were distinct, but using STAFF for now)
+    // Create 10 more cleaners
     for (let i = 0; i < 10; i++) {
       users.push(
         em.create(User, {
@@ -58,6 +61,7 @@ export class UserSeeder extends Seeder {
           authMode: AuthMode.PASSWORD,
           password,
           role: UserRole.CLEANER,
+          createdBy: adminUser,
         }),
       );
     }
@@ -76,6 +80,6 @@ export class UserSeeder extends Seeder {
     */
 
     // Let's persist all
-    em.persist(users);
+    await em.persist(users).flush();
   }
 }

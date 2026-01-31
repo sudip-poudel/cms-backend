@@ -5,6 +5,8 @@ import { Customer } from '../entities/customer.entity';
 import { User } from '../entities/user.entity';
 import { faker } from '@faker-js/faker';
 import { UserRole } from '@/entities/types';
+import { AuthMode } from '../entities/user.entity';
+import bcrypt from 'bcrypt';
 
 export class CustomerUserSeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {
@@ -16,24 +18,34 @@ export class CustomerUserSeeder extends Seeder {
       return;
     }
 
+    const adminUser =
+      users.find((user) => user.role === UserRole.ADMIN) ?? users[0];
+    const password = await bcrypt.hash('password123', 10);
+
     const customerUsers: CustomerUser[] = [];
+    const customerManagerUsers: User[] = [];
     // Create 3 users per customer
     for (const customer of customers) {
       for (let i = 0; i < 3; i++) {
+        const customerManager = em.create(User, {
+          role: UserRole.CUSTOMER_MANAGER,
+          fullName: faker.person.fullName(),
+          email: faker.internet.email(),
+          authMode: AuthMode.PASSWORD,
+          password,
+          createdBy: adminUser,
+        });
+        customerManagerUsers.push(customerManager);
+
         customerUsers.push(
           em.create(CustomerUser, {
-            user: em.create(User, {
-              role: UserRole.CUSTOMER_MANAGER,
-              fullName: faker.person.fullName(),
-              email: faker.internet.email(),
-              createdBy: faker.helpers.arrayElement(users),
-            }),
+            user: customerManager,
             customer: customer,
           }),
         );
       }
     }
 
-    em.persist(customerUsers);
+    await em.persist([...customerManagerUsers, ...customerUsers]).flush();
   }
 }

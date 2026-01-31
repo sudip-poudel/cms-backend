@@ -32,6 +32,6 @@ export class SOWSeeder extends Seeder {
       }
     }
 
-    em.persist(sows);
+    await em.persist(sows).flush();
   }
 }

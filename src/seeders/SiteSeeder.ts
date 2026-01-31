@@ -38,5 +38,6 @@ export class SiteSeeder extends Seeder {
     }
 
     em.persist(sites);
+    await em.flush();
   }
 }

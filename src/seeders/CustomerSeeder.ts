@@ -3,6 +3,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { Customer } from '../entities/customer.entity';
 import { User } from '../entities/user.entity';
 import { faker } from '@faker-js/faker';
+import { UserRole } from '../entities/types/user';
 
 export class CustomerSeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {
@@ -12,17 +13,20 @@ export class CustomerSeeder extends Seeder {
       return;
     }
 
+    const adminUser =
+      users.find((user) => user.role === UserRole.ADMIN) ?? users[0];
+
     const customers: Customer[] = [];
     for (let i = 0; i < 10; i++) {
       customers.push(
         em.create(Customer, {
           name: faker.company.name(),
           email: faker.internet.email(),
-          createdBy: faker.helpers.arrayElement(users),
+          createdBy: adminUser,
         }),
       );
     }
 
-    em.persist(customers);
+    await em.persist(customers).flush();
   }
 }
