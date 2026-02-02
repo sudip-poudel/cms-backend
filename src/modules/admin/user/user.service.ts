@@ -10,11 +10,11 @@ import {
   CreateCustomerUserRequestDto,
   CreateCleanerDto,
   CreateManagerDto,
-  ListGeneralsQueryDto,
   ListManagerQueryDto,
   UpdateCleanerDto,
   UpdateManagerDto,
   UpdateCustomerUserDto,
+  ListCleanersQueryDto,
 } from './dto/user.dto';
 import {
   EntityAlreadyExistsException,
@@ -28,6 +28,7 @@ import { UserRole } from '@/entities/types/user';
 import { EntityPatcherService } from '@/common/entityPatcher.service';
 import { dateFilter } from '@/common/utils/dateFilter';
 import { Manager } from '@/entities/manager.entity';
+import { Cleaner } from '@/entities/cleaner.entity';
 
 @Injectable()
 export class AdminUserService {
@@ -39,45 +40,66 @@ export class AdminUserService {
 
   getManagers(filters: ListManagerQueryDto) {
     return this.em.findAndCount(
-      User,
+      Manager,
       {
-        role: UserRole.MANAGER,
         createdAt: dateFilter(filters.dateFrom, filters.dateTo),
-        fullName: filters.search
-          ? { $ilike: `%${filters.search}%` }
-          : undefined,
+        user: {
+          fullName: filters.search
+            ? { $ilike: `%${filters.search}%` }
+            : undefined,
+        },
       },
       {
         limit: filters.take,
         offset: (filters.page || 0) * (filters.take || 0),
-        populate: ['customerUser.customer', 'image', 'createdBy'],
+        populate: ['user', 'user.image', 'user.createdBy'],
       },
     );
   }
 
-  getCleaners(filters: ListGeneralsQueryDto) {
+  getCleaners(filters: ListCleanersQueryDto) {
     return this.em.findAndCount(
-      User,
+      Cleaner,
       {
-        role: UserRole.CLEANER,
         createdAt: dateFilter(filters.dateFrom, filters.dateTo),
-        fullName: filters.search
-          ? { $ilike: `%${filters.search}%` }
-          : undefined,
+        user: {
+          fullName: filters.search
+            ? { $ilike: `%${filters.search}%` }
+            : undefined,
+        },
       },
       {
         limit: filters.take,
         offset: (filters.page || 0) * (filters.take || 0),
-        populate: ['image'],
+        populate: ['user.image', 'user.cleaner', 'user.createdBy'],
+      },
+    );
+  }
+
+  getCustomerUsers(filters: ListManagerQueryDto) {
+    return this.em.findAndCount(
+      CustomerUser,
+      {
+        createdAt: dateFilter(filters.dateFrom, filters.dateTo),
+        user: {
+          fullName: filters.search
+            ? { $ilike: `%${filters.search}%` }
+            : undefined,
+        },
+      },
+      {
+        limit: filters.take,
+        offset: (filters.page || 0) * (filters.take || 0),
+        populate: ['user', 'user.image', 'user.createdBy'],
       },
     );
   }
 
   async getManager(managerId: string) {
     const manager = await this.em.findOne(
-      User,
+      Manager,
       { id: managerId },
-      { populate: ['image', 'createdBy'] },
+      { populate: ['user.image', 'user.createdBy'] },
     );
 
     if (!manager) {
@@ -86,17 +108,32 @@ export class AdminUserService {
 
     return manager;
   }
-  async getCleaner(cleanerId: string) {
-    const general = await this.em.findOne(
-      User,
-      { id: cleanerId, role: UserRole.CLEANER },
-      { populate: ['image', 'cleaner', 'createdBy'] },
+
+  async getCustomerUser(customerUserId: string) {
+    const manager = await this.em.findOne(
+      CustomerUser,
+      { id: customerUserId },
+      { populate: ['user.image', 'user.createdBy'] },
     );
-    if (!general) {
+
+    if (!manager) {
+      throw new EntityNotFoundException('Manager');
+    }
+
+    return manager;
+  }
+
+  async getCleaner(cleanerId: string) {
+    const cleaner = await this.em.findOne(
+      Cleaner,
+      { id: cleanerId },
+      { populate: ['user.image', 'user.createdBy'] },
+    );
+    if (!cleaner) {
       throw new EntityNotFoundException('Cleaner');
     }
 
-    return general;
+    return cleaner;
   }
 
   @Transactional()
@@ -120,6 +157,7 @@ export class AdminUserService {
         filters: { [FILTERS.softDeleted]: false },
       },
     );
+
     if (user && !user.deletedAt) {
       throw new EntityAlreadyExistsException('Manager');
     }
@@ -170,21 +208,21 @@ export class AdminUserService {
     data: UpdateManagerDto,
   ) {
     const manager = await this.em.findOne(
-      User,
+      Manager,
       { id: managerId },
-      { populate: ['image', 'manager'] },
+      { populate: ['user.image', 'user'] },
     );
     if (!manager) {
       throw new EntityNotFoundException('Manager');
     }
 
-    let asset = manager.image?.unwrap();
+    let asset = manager.user.unwrap().image?.unwrap();
 
     //TODO: fix image deletion using null data
     if (data.photo) {
       if (asset) {
         await this.assetService.delete(currUserId, asset.id);
-        manager.image = null;
+        manager.user.unwrap().image = null;
       }
       if (data.photo !== null) {
         asset = await this.assetService.create({
@@ -198,18 +236,21 @@ export class AdminUserService {
     wrap(manager).assign(
       {
         id: managerId,
-        image: asset,
+        user: {
+          id: manager.user.id,
+          image: asset,
+        },
       },
       { ignoreUndefined: true },
     );
 
     if (data.ended !== undefined) {
       if (data.ended) {
-        manager.endedAt = new Date();
-        manager.endedBy = ref(User, currUserId);
+        manager.user.unwrap().endedAt = new Date();
+        manager.user.unwrap().endedBy = ref(User, currUserId);
       } else {
-        manager.endedAt = null;
-        manager.endedBy = null;
+        manager.user.unwrap().endedAt = null;
+        manager.user.unwrap().endedBy = null;
       }
     }
 
@@ -280,9 +321,9 @@ export class AdminUserService {
     data: UpdateCleanerDto,
   ) {
     const cleaner = await this.em.findOne(
-      User,
-      { id: cleanerId, role: UserRole.CLEANER },
-      { populate: ['image', 'cleaner'] },
+      Cleaner,
+      { id: cleanerId },
+      { populate: ['user.image', 'user'] },
     );
     if (!cleaner) {
       throw new EntityNotFoundException('Cleaner');
@@ -306,9 +347,9 @@ export class AdminUserService {
 
     const { photo, ended, ...patch } = data;
 
-    this.entityPatcher.patch(cleaner, patch);
+    this.entityPatcher.patch(cleaner.user.unwrap(), patch);
 
-    let asset = cleaner.image?.unwrap();
+    let asset = cleaner.user.unwrap().image?.unwrap();
 
     if (photo) {
       if (asset) await this.assetService.delete(cleanerId, asset.id);
@@ -322,11 +363,11 @@ export class AdminUserService {
 
     if (ended !== undefined) {
       if (ended) {
-        cleaner.endedAt = new Date();
-        cleaner.endedBy = ref(User, userId);
+        cleaner.user.unwrap().endedAt = new Date();
+        cleaner.user.unwrap().endedBy = ref(User, userId);
       } else {
-        cleaner.endedAt = null;
-        cleaner.endedBy = null;
+        cleaner.user.unwrap().endedAt = null;
+        cleaner.user.unwrap().endedBy = null;
       }
     }
 
@@ -413,15 +454,15 @@ export class AdminUserService {
     data: UpdateCustomerUserDto,
   ) {
     const customerUser = await this.em.findOne(
-      User,
-      { id: customerUserId, role: UserRole.CUSTOMER_MANAGER },
-      { populate: ['image', 'customerUser'] },
+      CustomerUser,
+      { id: customerUserId },
+      { populate: ['user.image'] },
     );
-    if (!customerUser || !customerUser.customerUser) {
-      throw new EntityNotFoundException('User');
+    if (!customerUser) {
+      throw new EntityNotFoundException('Customer User');
     }
 
-    // TODO: can remove the check as e have db unique email now
+    // TODO: can remove the check as we have db unique email now
     if (data.email) {
       const emailExists = await this.em.findOne(
         User,
@@ -445,12 +486,12 @@ export class AdminUserService {
       if (!customer) {
         throw new EntityNotFoundException('Customer');
       }
-      customerUser.customerUser.unwrap().customer = ref(Customer, customerId);
+      customerUser.customer = ref(Customer, customerId);
     }
 
-    this.entityPatcher.patch(customerUser, patch);
+    this.entityPatcher.patch(customerUser.user.unwrap(), patch);
 
-    let asset = customerUser.image?.unwrap();
+    let asset = customerUser.user.unwrap().image?.unwrap();
 
     if (photo) {
       if (asset) await this.assetService.delete(customerUserId, asset.id);
@@ -464,11 +505,11 @@ export class AdminUserService {
 
     if (ended !== undefined) {
       if (ended) {
-        customerUser.endedAt = new Date();
-        customerUser.endedBy = ref(User, userId);
+        customerUser.user.unwrap().endedAt = new Date();
+        customerUser.user.unwrap().endedBy = ref(User, userId);
       } else {
-        customerUser.endedAt = null;
-        customerUser.endedBy = null;
+        customerUser.user.unwrap().endedAt = null;
+        customerUser.user.unwrap().endedBy = null;
       }
     }
 

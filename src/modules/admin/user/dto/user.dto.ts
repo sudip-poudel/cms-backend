@@ -141,10 +141,7 @@ export class UpdateCleanerDto {
   photo?: Express.Multer.File;
 }
 
-class ListManagerDto {
-  @IsString()
-  id: string;
-
+class ListManagerUserDto {
   @IsString()
   email: string;
 
@@ -161,6 +158,14 @@ class ListManagerDto {
   image: AssetDto | null;
 }
 
+class ListManagerDto {
+  @IsString()
+  id: string;
+
+  @NestedDto(ListManagerUserDto)
+  user: ListManagerUserDto;
+}
+
 export class ListManagerResponseDto {
   @IsString()
   message: string;
@@ -172,24 +177,34 @@ export class ListManagerResponseDto {
   pagination: PaginationResponseDto;
 }
 
+class ListCustomerUserDto {
+  @IsString()
+  id: string;
+
+  @NestedDto(IdNameDto)
+  customer: IdNameDto;
+
+  @NestedDto(ListManagerUserDto)
+  user: ListManagerUserDto;
+}
+
+export class ListCustomerUserResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(ListCustomerUserDto, { isArray: true })
+  data: ListCustomerUserDto[];
+
+  @NestedDto(PaginationResponseDto)
+  pagination: PaginationResponseDto;
+}
+
 class ListGeneralDto {
   @IsString()
   id: string;
 
-  @IsString()
-  email: string;
-
-  @IsString()
-  fullName: string;
-
-  @IsDateString()
-  createdAt: string;
-
-  @NestedDto(IdNameDto, { optional: true })
-  createdBy: IdNameDto | null;
-
-  @NestedDto(AssetDto, { optional: true })
-  image: AssetDto | null;
+  @NestedDto(ListManagerUserDto)
+  user: ListManagerUserDto;
 }
 
 export class ListCleanerResponseDto {
@@ -227,13 +242,19 @@ export class ListManagerQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
   DateFilterDto,
+) {}
+
+export class ListCustomerUserQueryDto extends IntersectionType(
+  PaginationParamDTO,
+  SearchParamDTO,
+  DateFilterDto,
 ) {
   @IsUUID()
   @Optional()
   customerId?: string;
 }
 
-export class ListGeneralsQueryDto extends IntersectionType(
+export class ListCleanersQueryDto extends IntersectionType(
   PaginationParamDTO,
   SearchParamDTO,
   DateFilterDto,

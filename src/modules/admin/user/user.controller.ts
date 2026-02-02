@@ -22,12 +22,19 @@ import {
   GetCleanerResponseDto,
   GetManagerResponseDto,
   ListCleanerResponseDto,
+  ListCustomerUserQueryDto,
+  ListCustomerUserResponseDto,
   ListManagerQueryDto,
   ListManagerResponseDto,
   UpdateCleanerDto,
   UpdateManagerDto,
 } from './dto/user.dto';
-import { IdDto } from '@/common/dto/idName.dto';
+import {
+  CleanerIdDto,
+  CustomerUserIdDto,
+  IdDto,
+  ManagerIdDto,
+} from '@/common/dto/idName.dto';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
@@ -51,24 +58,69 @@ export class AdminUserController {
       message: SUCCESS.EntityFetched('Managers'),
       data: managers.map((manager) => ({
         id: manager.id,
-        fullName: manager.fullName,
-        email: manager.email,
-        image: manager.image
-          ? {
-              id: manager.image.id,
-              url: manager.image.$.url,
-              name: manager.image.$.name,
-            }
-          : null,
-        createdAt: manager.createdAt,
-        createdBy: manager.createdBy
-          ? {
-              id: manager.createdBy.id,
-              name: manager.createdBy.$.fullName,
-            }
-          : null,
+
+        user: {
+          fullName: manager.user.unwrap().fullName,
+          email: manager.user.unwrap().email,
+          image: manager.user.$.image
+            ? {
+                id: manager.user.$.image.$.id,
+                url: manager.user.$.image.$.url,
+                name: manager.user.$.image.$.name,
+              }
+            : null,
+          createdAt: manager.user.unwrap().createdAt,
+          createdBy: manager.user.$.createdBy
+            ? {
+                id: manager.user.$.createdBy.id,
+                name: manager.user.$.createdBy.$.fullName,
+              }
+            : null,
+        },
       })),
 
+      pagination: getPaginationResponse(managers, total, query),
+    };
+  }
+
+  @Get('customerUsers')
+  @Require('admin', 'cleaner')
+  @ValidateResponse(ListCustomerUserResponseDto)
+  async getCustomerUsers(
+    @Ctx('user') _ctx: UserRequestContext,
+    @Query() query: ListCustomerUserQueryDto,
+  ): Promise<ListCustomerUserResponseDto> {
+    const [managers, total] = await this.userService.getCustomerUsers(query);
+
+    return {
+      message: SUCCESS.EntityFetched('Managers'),
+      data: managers.map((manager) => ({
+        id: manager.id,
+
+        customer: {
+          id: manager.customer.unwrap().id,
+          name: manager.customer.unwrap().name,
+        },
+
+        user: {
+          fullName: manager.user.unwrap().fullName,
+          email: manager.user.unwrap().email,
+          image: manager.user.$.image
+            ? {
+                id: manager.user.$.image.$.id,
+                url: manager.user.$.image.$.url,
+                name: manager.user.$.image.$.name,
+              }
+            : null,
+          createdAt: manager.user.unwrap().createdAt,
+          createdBy: manager.user.$.createdBy
+            ? {
+                id: manager.user.$.createdBy.id,
+                name: manager.user.$.createdBy.$.fullName,
+              }
+            : null,
+        },
+      })),
       pagination: getPaginationResponse(managers, total, query),
     };
   }
@@ -89,60 +141,64 @@ export class AdminUserController {
       message: SUCCESS.EntityFetched('Cleaners'),
       data: cleaners.map((c) => ({
         id: c.id,
-        fullName: c.fullName,
-        email: c.email,
-        image: c.image
-          ? {
-              id: c.image.id,
-              url: c.image.$.url,
-              name: c.image.$.name,
-            }
-          : null,
 
-        createdBy: c.createdBy
-          ? {
-              id: c.createdBy.id,
-              name: c.createdBy.unwrap().fullName,
-            }
-          : null,
-        createdAt: c.createdAt.toISOString(),
+        user: {
+          fullName: c.user.$.fullName,
+          email: c.user.$.email,
+          image: c.user.$.image
+            ? {
+                id: c.user.$.image.id,
+                url: c.user.$.image.$.url,
+                name: c.user.$.image.$.name,
+              }
+            : null,
+          createdBy: c.user.$.createdBy
+            ? {
+                id: c.user.$.createdBy.id,
+                name: c.user.$.createdBy.unwrap().fullName,
+              }
+            : null,
+          createdAt: c.createdAt,
+        },
       })),
       pagination: getPaginationResponse(cleaners, total, query),
     };
   }
 
   /**
-   * Get a manager
+   * Get a cleaner
    */
-  @Get('cleaner/:id')
+  @Get('cleaner/:cleanerId')
   @Require('admin')
   @ValidateResponse(GetCleanerResponseDto)
   async getGeneral(
     @Ctx('user') _ctx: UserRequestContext,
-    @Param() param: IdDto,
+    @Param() param: CleanerIdDto,
   ): Promise<GetCleanerResponseDto> {
-    const cleaner = await this.userService.getCleaner(param.id);
+    const cleaner = await this.userService.getCleaner(param.cleanerId);
 
     return {
       message: SUCCESS.EntityFetched('Cleaner'),
       data: {
         id: cleaner.id,
-        fullName: cleaner.fullName,
-        email: cleaner.email,
-        createdBy: cleaner.createdBy
-          ? {
-              id: cleaner.createdBy.id,
-              name: cleaner.createdBy.$.fullName,
-            }
-          : null,
-        image: cleaner.image
-          ? {
-              id: cleaner.image.id,
-              url: cleaner.image.$.url,
-              name: cleaner.image.$.name,
-            }
-          : null,
-        createdAt: cleaner.createdAt.toISOString(),
+        user: {
+          fullName: cleaner.user.$.fullName,
+          email: cleaner.user.$.email,
+          createdBy: cleaner.user.$.createdBy
+            ? {
+                id: cleaner.user.$.createdBy.id,
+                name: cleaner.user.$.createdBy.$.fullName,
+              }
+            : null,
+          image: cleaner.user.$.image
+            ? {
+                id: cleaner.user.$.image.id,
+                url: cleaner.user.$.image.$.url,
+                name: cleaner.user.$.image.$.name,
+              }
+            : null,
+          createdAt: cleaner.user.$.createdAt,
+        },
       },
     };
   }
@@ -150,35 +206,77 @@ export class AdminUserController {
   /**
    * Get a manager
    */
-  @Get('manager/:id')
+  @Get('customerUser/:customerUserId')
+  @Require('admin')
+  @ValidateResponse(GetManagerResponseDto)
+  async getCustomerUser(
+    @Ctx('user') _ctx: UserRequestContext,
+    @Param() param: CustomerUserIdDto,
+  ): Promise<GetManagerResponseDto> {
+    const customerUser = await this.userService.getCustomerUser(
+      param.customerUserId,
+    );
+
+    return {
+      message: SUCCESS.EntityFetched('Manager'),
+      data: {
+        id: customerUser.id,
+        user: {
+          fullName: customerUser.user.$.fullName,
+          email: customerUser.user.$.email,
+          image: customerUser.user.$.image
+            ? {
+                id: customerUser.user.$.image.id,
+                url: customerUser.user.$.image.$.url,
+                name: customerUser.user.$.image.$.name,
+              }
+            : null,
+          createdAt: customerUser.user.$.createdAt,
+          createdBy: customerUser.user.$.createdBy
+            ? {
+                id: customerUser.user.$.createdBy.id,
+                name: customerUser.user.$.createdBy.$.fullName,
+              }
+            : null,
+        },
+      },
+    };
+  }
+
+  /**
+   * Get a manager
+   */
+  @Get('manager/:managerId')
   @Require('admin')
   @ValidateResponse(GetManagerResponseDto)
   async getManager(
     @Ctx('user') _ctx: UserRequestContext,
-    @Param() param: IdDto,
+    @Param() param: ManagerIdDto,
   ): Promise<GetManagerResponseDto> {
-    const manager = await this.userService.getManager(param.id);
+    const manager = await this.userService.getManager(param.managerId);
 
     return {
       message: SUCCESS.EntityFetched('Manager'),
       data: {
         id: manager.id,
-        fullName: manager.fullName,
-        email: manager.email,
-        image: manager.image
-          ? {
-              id: manager.image.id,
-              url: manager.image.$.url,
-              name: manager.image.$.name,
-            }
-          : null,
-        createdAt: manager.createdAt,
-        createdBy: manager.createdBy
-          ? {
-              id: manager.createdBy.id,
-              name: manager.createdBy.$.fullName,
-            }
-          : null,
+        user: {
+          fullName: manager.user.$.fullName,
+          email: manager.user.$.email,
+          image: manager.user.$.image
+            ? {
+                id: manager.user.$.image.id,
+                url: manager.user.$.image.$.url,
+                name: manager.user.$.image.$.name,
+              }
+            : null,
+          createdAt: manager.user.$.createdAt,
+          createdBy: manager.user.$.createdBy
+            ? {
+                id: manager.user.$.createdBy.id,
+                name: manager.user.$.createdBy.$.fullName,
+              }
+            : null,
+        },
       },
     };
   }
@@ -210,14 +308,14 @@ export class AdminUserController {
   /**
    * Update a manager .
    */
-  @Patch('manager/:id')
+  @Patch('manager/:managerId')
   @Require('admin')
   @UseInterceptors(FileInterceptor('photo'))
   @ApiConsumes('multipart/form-data', 'application/json')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async updateManager(
     @Ctx('user') ctx: UserRequestContext,
-    @Param() param: IdDto,
+    @Param() param: ManagerIdDto,
     @Body() body: UpdateManagerDto,
     @UploadedFile() photo?: Express.Multer.File,
   ): Promise<MessageResponseWithIdDataDto> {
@@ -225,7 +323,7 @@ export class AdminUserController {
 
     const manager = await this.userService.updateManager(
       ctx.data.userId,
-      param.id,
+      param.managerId,
       body,
     );
 
@@ -264,7 +362,7 @@ export class AdminUserController {
   /**
    * Update a cleaner.
    */
-  @Patch('cleaner/:id')
+  @Patch('cleaner/:cleanerId')
   @Require('admin')
   @ApiConsumes('multipart/form-data')
   @ApiConsumes('application/json')
@@ -272,14 +370,14 @@ export class AdminUserController {
   @UseInterceptors(FileInterceptor('photo'))
   async updateGeneral(
     @Ctx('user') ctx: UserRequestContext,
-    @Param() param: IdDto,
+    @Param() param: CleanerIdDto,
     @Body() body: UpdateCleanerDto,
     @UploadedFile() photo: Express.Multer.File,
   ): Promise<MessageResponseWithIdDataDto> {
     body.photo = photo;
 
     const manager = await this.userService.updateCleaner(
-      param.id,
+      param.cleanerId,
       ctx.data.userId,
       body,
     );
@@ -322,7 +420,7 @@ export class AdminUserController {
   /**
    * Update a cleaner.
    */
-  @Patch('customerUser/:id')
+  @Patch('customerUser/:customerUserId')
   @Require('admin')
   @ApiConsumes('multipart/form-data')
   @ApiConsumes('application/json')
@@ -330,14 +428,14 @@ export class AdminUserController {
   @UseInterceptors(FileInterceptor('photo'))
   async updateCustomerUser(
     @Ctx('user') ctx: UserRequestContext,
-    @Param() param: IdDto,
+    @Param() param: CustomerUserIdDto,
     @Body() body: UpdateCleanerDto,
     @UploadedFile() photo: Express.Multer.File,
   ): Promise<MessageResponseWithIdDataDto> {
     body.photo = photo;
 
     const manager = await this.userService.updateCustomerUser(
-      param.id,
+      param.customerUserId,
       ctx.data.userId,
       body,
     );
