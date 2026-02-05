@@ -25,13 +25,18 @@ export class AdminSiteController {
   constructor(private readonly siteService: AdminSiteService) {}
 
   @Get('')
-  @Require('admin')
+  @Require('admin', 'manager')
   @ValidateResponse(ListSiteResponseDto)
   async sites(
     @Ctx('user') ctx: UserRequestContext,
     @Query() query: ListSiteQueryDto,
   ): Promise<ListSiteResponseDto> {
-    const [data, total] = await this.siteService.findMany(ctx, query);
+    const [data, total] = await this.siteService.findMany(
+      ctx,
+      ctx.data.userId,
+      ctx.data.type,
+      query,
+    );
 
     return {
       message: SUCCESS.EntityFetched('Site'),

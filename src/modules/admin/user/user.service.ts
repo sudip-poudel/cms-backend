@@ -185,15 +185,16 @@ export class AdminUserService {
       return user;
     }
 
-    const newManager = new Manager();
-
     const newUser = this.em.create(User, {
       role: UserRole.MANAGER,
       fullName: data.fullName,
       email: data.email,
       image: asset,
       createdBy: ref(User, createdByuserId),
-      manager: newManager,
+    });
+
+    this.em.create(Manager, {
+      user: newUser,
     });
 
     await this.em.persistAndFlush(newUser);
@@ -308,6 +309,10 @@ export class AdminUserService {
       fullName: data.fullName,
       email: data.email,
       image: asset,
+    });
+
+    this.em.create(Cleaner, {
+      user: cleaner,
     });
 
     await this.em.flush();
@@ -432,20 +437,21 @@ export class AdminUserService {
       return user;
     }
 
-    const customerUser = new CustomerUser();
-    customerUser.customer = ref(Customer, data.customerId);
-
-    const cleaner = this.em.create(User, {
+    const customerUser = this.em.create(User, {
       role: UserRole.CUSTOMER_MANAGER,
       fullName: data.fullName,
-      customerUser: customerUser,
       email: data.email,
       image: asset,
     });
 
+    this.em.create(CustomerUser, {
+      user: customerUser,
+      customer: customer,
+    });
+
     await this.em.flush();
 
-    return cleaner;
+    return customerUser;
   }
 
   async updateCustomerUser(

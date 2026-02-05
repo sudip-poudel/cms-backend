@@ -18,6 +18,8 @@ import { dateFilter } from '@/common/utils/dateFilter';
 import { Cleaner } from '@/entities/cleaner.entity';
 import { unique } from '@/common/utils/unique';
 import { SiteCustomerUser } from '@/entities/siteCustomerUser.entity';
+import { UserRole } from '@/entities/types';
+import { Manager } from '@/entities/manager.entity';
 
 @Injectable()
 export class AdminSiteService {
@@ -82,11 +84,30 @@ export class AdminSiteService {
     return site;
   }
 
-  async findMany(ctx: RequestContext, filters: ListSiteQueryDto) {
+  async findMany(
+    ctx: RequestContext,
+    userId: string,
+    role: UserRole,
+    filters: ListSiteQueryDto,
+  ) {
     const em = this.connection.db(ctx);
+
+    let assignedSitesIds: string[] = [];
+
+    if (role === UserRole.MANAGER) {
+      const managerSites = await em.find(
+        SiteManager,
+        { manager: { user: em.getReference(User, userId) } },
+        { populate: ['site'] },
+      );
+
+      assignedSitesIds = managerSites.map((s) => s.site.id);
+    }
+
     return em.findAndCount(
       Site,
       {
+        id: assignedSitesIds.length ? { $in: assignedSitesIds } : undefined,
         title: filters.search ? { $ilike: `%${filters.search}%` } : undefined,
         customer: { id: filters.clientId },
         createdAt: dateFilter(filters.dateFrom, filters.dateTo),
@@ -204,7 +225,7 @@ export class AdminSiteService {
     if (managerIds) {
       const uniqueManagerIds = unique(managerIds);
 
-      const managersExists = await em.count(CustomerUser, {
+      const managersExists = await em.count(Manager, {
         id: { $in: uniqueManagerIds },
       });
 
