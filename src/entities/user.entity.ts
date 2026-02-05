@@ -1,9 +1,7 @@
 import {
-  Collection,
   Entity,
   Enum,
   ManyToOne,
-  OneToMany,
   OneToOne,
   Opt,
   Property,
@@ -13,7 +11,6 @@ import {
 import { Asset } from './asset.entity';
 import { SoftDeletableEntity } from './softDeletable.entity';
 import { UserRole } from './types/user';
-import { SiteCleaner } from './siteCleaner.entity';
 import { Cleaner } from './cleaner.entity';
 import { CustomerUser } from './customerUser.entity';
 import { USER_EMAIL_UNIQUE_CONSTRAINT } from '@/common/constants/constants';

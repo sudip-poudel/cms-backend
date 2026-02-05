@@ -90,7 +90,7 @@ export class AdminUserService {
       {
         limit: filters.take,
         offset: (filters.page || 0) * (filters.take || 0),
-        populate: ['user', 'user.image', 'user.createdBy'],
+        populate: ['user', 'user.image', 'user.createdBy', 'customer'],
       },
     );
   }
