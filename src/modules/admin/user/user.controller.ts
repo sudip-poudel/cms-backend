@@ -60,6 +60,7 @@ export class AdminUserController {
         id: manager.id,
 
         user: {
+          id: manager.user.id,
           fullName: manager.user.unwrap().fullName,
           email: manager.user.unwrap().email,
           image: manager.user.$.image
@@ -103,6 +104,7 @@ export class AdminUserController {
         },
 
         user: {
+          id: manager.user.id,
           fullName: manager.user.unwrap().fullName,
           email: manager.user.unwrap().email,
           image: manager.user.$.image
@@ -143,6 +145,7 @@ export class AdminUserController {
         id: c.id,
 
         user: {
+          id: c.user.id,
           fullName: c.user.$.fullName,
           email: c.user.$.email,
           image: c.user.$.image
@@ -182,6 +185,7 @@ export class AdminUserController {
       data: {
         id: cleaner.id,
         user: {
+          id: cleaner.user.id,
           fullName: cleaner.user.$.fullName,
           email: cleaner.user.$.email,
           createdBy: cleaner.user.$.createdBy
@@ -222,6 +226,7 @@ export class AdminUserController {
       data: {
         id: customerUser.id,
         user: {
+          id: customerUser.user.id,
           fullName: customerUser.user.$.fullName,
           email: customerUser.user.$.email,
           image: customerUser.user.$.image
@@ -260,6 +265,7 @@ export class AdminUserController {
       data: {
         id: manager.id,
         user: {
+          id: manager.user.id,
           fullName: manager.user.$.fullName,
           email: manager.user.$.email,
           image: manager.user.$.image

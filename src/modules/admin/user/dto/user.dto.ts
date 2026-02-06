@@ -143,6 +143,9 @@ export class UpdateCleanerDto {
 
 class ListManagerUserDto {
   @IsString()
+  id: string;
+
+  @IsString()
   email: string;
 
   @IsString()
