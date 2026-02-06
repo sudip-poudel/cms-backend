@@ -19,7 +19,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Get('user/me')
-  @Require('admin', 'cleaner')
+  @Require('admin', 'cleaner', 'manager', 'customer')
   async getMeUser(
     @Ctx('user') ctx: UserRequestContext,
   ): Promise<GetMeResponseDto> {
