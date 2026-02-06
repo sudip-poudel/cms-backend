@@ -42,8 +42,11 @@ export class AdminJobController {
   @Require('admin')
   @ValidateResponse(ListJobResponseDto)
   @Throws(NotAuthorizedException)
-  async jobs(@Query() query: ListJobQueryDto): Promise<ListJobResponseDto> {
-    const [jobs, total] = await this.jobService.findMany(query);
+  async jobs(
+    @Ctx('user') ctx: UserRequestContext,
+    @Query() query: ListJobQueryDto,
+  ): Promise<ListJobResponseDto> {
+    const [jobs, total] = await this.jobService.findMany(ctx, query);
 
     return {
       message: SUCCESS.EntityFetched('Jobs'),
@@ -137,10 +140,13 @@ export class AdminJobController {
   }
 
   @Get(':id')
-  @Require('admin')
+  @Require('admin', 'manager')
   @ValidateResponse(GetJobResponseDto)
-  async job(@Param() param: IdDto): Promise<GetJobResponseDto> {
-    const job = await this.jobService.findOne(param.id);
+  async job(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() param: IdDto,
+  ): Promise<GetJobResponseDto> {
+    const job = await this.jobService.findOne(ctx, param.id);
 
     return {
       message: SUCCESS.EntityFetched('Job'),
@@ -181,13 +187,13 @@ export class AdminJobController {
   }
 
   @Post('')
-  @Require('admin')
+  @Require('admin', 'manager')
   @ValidateResponse(MessageResponseWithIdDataDto)
   async createJob(
     @Ctx('user') ctx: UserRequestContext,
     @Body() body: CreateJobRequestDto,
   ): Promise<MessageResponseWithIdDataDto> {
-    const job = await this.jobService.create(ctx.data.userId, body);
+    const job = await this.jobService.create(ctx, ctx.data.userId, body);
     return {
       message: SUCCESS.EntityCreated('Job'),
       data: { id: job.id },

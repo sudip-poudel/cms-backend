@@ -31,12 +31,7 @@ export class AdminSiteController {
     @Ctx('user') ctx: UserRequestContext,
     @Query() query: ListSiteQueryDto,
   ): Promise<ListSiteResponseDto> {
-    const [data, total] = await this.siteService.findMany(
-      ctx,
-      ctx.data.userId,
-      ctx.data.type,
-      query,
-    );
+    const [data, total] = await this.siteService.findMany(ctx, query);
 
     return {
       message: SUCCESS.EntityFetched('Site'),
@@ -62,7 +57,7 @@ export class AdminSiteController {
   }
 
   @Get('/cleaners/:siteId')
-  @Require('admin')
+  @Require('admin', 'manager')
   @ValidateResponse(ListSiteCleanersResponseDto)
   async siteCleaners(
     @Ctx('user') ctx: UserRequestContext,

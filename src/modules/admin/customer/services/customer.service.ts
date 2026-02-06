@@ -1,7 +1,8 @@
-import { Transactional, wrap } from '@mikro-orm/postgresql';
+import { Loaded, Transactional, wrap } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import {
   CreateCustomerRequestDto,
+  ListCustomerManagersQueryDto,
   ListCustomersQueryDto,
   UpdateCustomerRequestDto,
 } from '../dto/customer.dto';
@@ -10,15 +11,23 @@ import { EntityNotFoundException } from '@/common/error/common.errors';
 import { ConnectionService } from '@/connection.service';
 import { RequestContext } from '@/common/requestContext';
 import { dateFilter } from '@/common/utils/dateFilter';
+import { unique } from '@/common/utils/unique';
+import { Manager } from '@/entities/manager.entity';
+import { UserRequestContext } from '@/common/decorators/ctx.decorator';
+import { UserRole } from '@/entities/types';
 
 @Injectable()
 export class AdminCustomerService {
   constructor(private readonly connection: ConnectionService) {}
 
-  findMany(ctx: RequestContext, query: ListCustomersQueryDto) {
+  async findMany(ctx: UserRequestContext, query: ListCustomersQueryDto) {
     return this.connection.getRepository(ctx, Customer).findAndCount(
       {
         name: query.search ? { $ilike: `%${query.search}%` } : undefined,
+        managers:
+          ctx.data.type === UserRole.MANAGER
+            ? { $some: { id: ctx.data.managerId } }
+            : undefined,
         createdAt: dateFilter(query.dateFrom, query.dateTo),
       },
       {
@@ -29,15 +38,66 @@ export class AdminCustomerService {
     );
   }
 
-  async findOne(ctx: RequestContext, id: string) {
-    const customer = await this.connection
-      .getRepository(ctx, Customer)
-      .findOne({ id }, { populate: ['sites', 'sites.location', 'createdBy'] });
+  async findOne(ctx: UserRequestContext, id: string) {
+    const user = ctx.data;
+
+    const customer = await this.connection.getRepository(ctx, Customer).findOne(
+      {
+        id,
+        managers:
+          user.type === UserRole.MANAGER
+            ? { $some: { id: user.managerId } }
+            : undefined,
+      },
+      { populate: ['sites', 'sites.location', 'createdBy'] },
+    );
 
     if (!customer) {
       throw new EntityNotFoundException('Customer');
     }
     return customer;
+  }
+
+  async findManagers(
+    ctx: RequestContext,
+    customerId: string,
+    query: ListCustomerManagersQueryDto,
+  ) {
+    const data = ctx.data;
+
+    if (data.type === UserRole.MANAGER) {
+      const isAssigned = await this.connection.db(ctx).count(Manager, {
+        id: data.managerId,
+        customers: {
+          $some: { id: customerId },
+        },
+      });
+
+      if (!isAssigned) {
+        return [[] as Loaded<Manager, 'user', '*', never>[], 0] as const;
+      }
+    }
+
+    const managers = await this.connection.db(ctx).findAndCount(
+      Manager,
+      {
+        customers: {
+          $some: {
+            id: customerId,
+          },
+        },
+        user: {
+          fullName: query.search ? { $ilike: `%${query.search}%` } : undefined,
+        },
+      },
+      {
+        populate: ['user'],
+        limit: query.take,
+        offset: (query.take || 0) * (query.page || 0),
+      },
+    );
+
+    return managers;
   }
 
   async create(
@@ -77,11 +137,22 @@ export class AdminCustomerService {
       throw new EntityNotFoundException('Customer');
     }
 
+    const uniqueManagerIds = unique(data.managerIds);
+
+    const managers = await this.connection.db(ctx).find(Manager, {
+      id: { $in: uniqueManagerIds },
+    });
+
+    if (managers.length !== uniqueManagerIds.length) {
+      throw new EntityNotFoundException('Manager');
+    }
+
     wrap(customer).assign(
       {
         id: customer.id,
         name: data.name,
         email: data.email,
+        managers,
       },
       {
         ignoreUndefined: true,

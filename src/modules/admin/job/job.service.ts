@@ -35,6 +35,7 @@ import { ConfigService } from '@nestjs/config';
 import { decodePayload } from '@/common/utils/jwt';
 import { UpdateChecklistSowRequestDto } from '../user/dto/user.dto';
 import { EntityPatcherService } from '@/common/entityPatcher.service';
+import { UserRequestContext } from '@/common/decorators/ctx.decorator';
 
 @Injectable()
 export class AdminJobService {
@@ -46,7 +47,13 @@ export class AdminJobService {
     private entityPatcher: EntityPatcherService,
   ) {}
 
-  async create(userId: string, data: CreateJobRequestDto) {
+  async create(
+    ctx: UserRequestContext,
+    userId: string,
+    data: CreateJobRequestDto,
+  ) {
+    const userData = ctx.data;
+
     const sowIds = unique(data.checklists.map((s) => s.sowId));
 
     const sows = await this.em.find(ScopeOfWork, { id: { $in: sowIds } });
@@ -55,7 +62,12 @@ export class AdminJobService {
       throw new EntityNotFoundException('Scope of Work');
     }
 
-    const customer = await this.em.findOne(Customer, { id: data.customerId });
+    const customer = await this.em.findOne(Customer, {
+      id: data.customerId,
+      ...(userData.type === UserRole.MANAGER
+        ? { managers: { $some: { id: userData.managerId } } }
+        : {}),
+    });
     if (!customer) {
       throw new EntityNotFoundException('Client');
     }
@@ -98,12 +110,31 @@ export class AdminJobService {
     return job;
   }
 
-  async findMany(filters: ListJobQueryDto) {
+  async findMany(ctx: UserRequestContext, filters: ListJobQueryDto) {
+    const user = ctx.data;
+
+    if (user.type === UserRole.MANAGER) {
+      const assignedCustomers = await this.em.find(Customer, {
+        managers: { $some: { id: user.managerId } },
+      });
+
+      if (filters.customerId) {
+        filters.customerId = assignedCustomers
+          .map((c) => c.id)
+          .includes(filters.customerId)
+          ? filters.customerId
+          : undefined;
+      }
+    }
+
     return this.em.findAndCount(
       Job,
       {
         site: {
-          customer: filters.customerId,
+          customer:
+            user.type === UserRole.MANAGER
+              ? { managers: { $some: { id: user.managerId } } }
+              : filters.customerId,
         },
         assignedTo: filters.staffId,
         title: filters.search ? { $like: `%${filters.search}%` } : undefined,
@@ -119,10 +150,21 @@ export class AdminJobService {
     );
   }
 
-  async findOne(id: string) {
+  async findOne(ctx: UserRequestContext, id: string) {
+    const data = ctx.data;
+
     const job = await this.em.findOne(
       Job,
-      { id },
+      {
+        id,
+        ...(data.type === UserRole.MANAGER
+          ? {
+              site: {
+                customer: { managers: { $some: { id: data.managerId } } },
+              },
+            }
+          : {}),
+      },
       {
         populate: [
           'site.customer',

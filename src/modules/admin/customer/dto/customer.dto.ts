@@ -7,7 +7,7 @@ import {
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { IntersectionType, PartialType } from '@nestjs/swagger';
-import { IsString } from 'class-validator';
+import { IsString, IsUUID } from 'class-validator';
 
 export class CreateCustomerRequestDto {
   @IsString()
@@ -25,7 +25,10 @@ export class ListCustomersQueryDto extends IntersectionType(
 
 export class UpdateCustomerRequestDto extends PartialType(
   CreateCustomerRequestDto,
-) {}
+) {
+  @IsUUID(undefined, { each: true })
+  managerIds: string[];
+}
 
 class ListCustomerDto {
   @IsString()
@@ -82,4 +85,28 @@ export class GetCustomerResponseDto {
 
   @NestedDto(GetCustomerDto)
   data: GetCustomerDto;
+}
+
+class ListCustomerManagersDto {
+  @IsString()
+  id: string;
+
+  @NestedDto(IdNameDto)
+  user: IdNameDto;
+}
+
+export class ListCustomerManagersQueryDto extends IntersectionType(
+  PaginationParamDTO,
+  SearchParamDTO,
+) {}
+
+export class ListCustomerManagersResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(ListCustomerManagersDto, { isArray: true })
+  data: ListCustomerManagersDto[];
+
+  @NestedDto(PaginationResponseDto)
+  pagination: PaginationResponseDto;
 }

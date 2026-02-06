@@ -32,3 +32,8 @@ export class CustomerUserIdDto {
   @IsUUID()
   customerUserId: string;
 }
+
+export class CustomerIdDto {
+  @IsUUID()
+  customerId: string;
+}

@@ -1,6 +1,7 @@
 import {
   Collection,
   Entity,
+  ManyToMany,
   ManyToOne,
   OneToMany,
   Property,
@@ -10,6 +11,7 @@ import { SoftDeletableEntity } from './softDeletable.entity';
 import { User } from './user.entity';
 import { Site } from './site.entity';
 import { CustomerUser } from './customerUser.entity';
+import { Manager } from './manager.entity';
 
 @Entity()
 export class Customer extends SoftDeletableEntity {
@@ -24,6 +26,9 @@ export class Customer extends SoftDeletableEntity {
 
   @OneToMany(() => CustomerUser, (u) => u.customer)
   users = new Collection<CustomerUser>(this);
+
+  @ManyToMany(() => Manager, (m) => m.customers, { owner: true })
+  managers = new Collection<Manager>(this);
 
   @ManyToOne(() => User)
   createdBy!: Ref<User>;

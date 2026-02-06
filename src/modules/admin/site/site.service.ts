@@ -20,6 +20,7 @@ import { unique } from '@/common/utils/unique';
 import { SiteCustomerUser } from '@/entities/siteCustomerUser.entity';
 import { UserRole } from '@/entities/types';
 import { Manager } from '@/entities/manager.entity';
+import { UserRequestContext } from '@/common/decorators/ctx.decorator';
 
 @Injectable()
 export class AdminSiteService {
@@ -58,13 +59,22 @@ export class AdminSiteService {
     return site;
   }
 
-  async findOne(ctx: RequestContext, id: string) {
+  async findOne(ctx: UserRequestContext, id: string) {
     const em = this.connection.db(ctx);
+
+    const data = ctx.data;
 
     const site = await em.findOne(
       Site,
       {
         id,
+        ...(data.type === UserRole.MANAGER
+          ? {
+              customer: {
+                managers: { $some: { id: data.managerId } },
+              },
+            }
+          : {}),
       },
       {
         populate: [
@@ -84,32 +94,37 @@ export class AdminSiteService {
     return site;
   }
 
-  async findMany(
-    ctx: RequestContext,
-    userId: string,
-    role: UserRole,
-    filters: ListSiteQueryDto,
-  ) {
+  async findMany(ctx: UserRequestContext, filters: ListSiteQueryDto) {
     const em = this.connection.db(ctx);
 
-    let assignedSitesIds: string[] = [];
+    const data = ctx.data;
 
-    if (role === UserRole.MANAGER) {
-      const managerSites = await em.find(
-        SiteManager,
-        { manager: { user: em.getReference(User, userId) } },
-        { populate: ['site'] },
-      );
-
-      assignedSitesIds = managerSites.map((s) => s.site.id);
+    if (data.type === UserRole.MANAGER) {
+      if (filters.clientId) {
+        const assignedCustomer = await this.connection
+          .db(ctx)
+          .getRepository(Customer)
+          .find({
+            managers: { $some: { id: data.managerId } },
+          });
+        filters.clientId = assignedCustomer
+          .map((c) => c.id)
+          .includes(filters.clientId)
+          ? filters.clientId
+          : undefined;
+      }
     }
 
     return em.findAndCount(
       Site,
       {
-        id: assignedSitesIds.length ? { $in: assignedSitesIds } : undefined,
         title: filters.search ? { $ilike: `%${filters.search}%` } : undefined,
-        customer: { id: filters.clientId },
+        customer: {
+          id: filters.clientId,
+          ...(data.type === UserRole.MANAGER
+            ? { managers: { $some: { id: data.managerId } } }
+            : undefined),
+        },
         createdAt: dateFilter(filters.dateFrom, filters.dateTo),
       },
       {

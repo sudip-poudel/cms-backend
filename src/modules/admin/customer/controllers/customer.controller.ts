@@ -6,6 +6,8 @@ import {
   GetCustomerResponseDto,
   UpdateCustomerRequestDto,
   ListCustomersQueryDto,
+  ListCustomerManagersResponseDto,
+  ListCustomerManagersQueryDto,
 } from '../dto/customer.dto';
 import { ValidateResponse } from '@/common/decorators';
 import { SUCCESS } from '@/common/constants/successResponse';
@@ -15,7 +17,7 @@ import {
   MessageResponseDto,
   MessageResponseWithIdDataDto,
 } from '@/common/dto/response.dto';
-import { IdDto } from '@/common/dto/idName.dto';
+import { CustomerIdDto, IdDto } from '@/common/dto/idName.dto';
 import { Require } from '@/common/decorators/requiredRole.decorator';
 import { ControllerAdmin } from '@/common/decorators/controller.decorator';
 
@@ -24,7 +26,7 @@ export class AdminCustomerController {
   constructor(private readonly customerService: AdminCustomerService) {}
 
   @Get('')
-  @Require('admin')
+  @Require('admin', 'manager')
   @ValidateResponse(ListCustomerResponseDto)
   async customers(
     @Ctx('user') ctx: UserRequestContext,
@@ -45,6 +47,33 @@ export class AdminCustomerController {
         email: c.email,
       })),
       pagination: getPaginationResponse(customers, total, query),
+    };
+  }
+
+  @Get('/managers/:customerId')
+  @Require('admin', 'manager')
+  @ValidateResponse(ListCustomerManagersResponseDto)
+  async customerManagers(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() param: CustomerIdDto,
+    @Query() query: ListCustomerManagersQueryDto,
+  ): Promise<ListCustomerManagersResponseDto> {
+    const [managers, total] = await this.customerService.findManagers(
+      ctx,
+      param.customerId,
+      query,
+    );
+
+    return {
+      message: SUCCESS.EntityFetched('Customer Managers'),
+      data: managers.map((m) => ({
+        id: m.id,
+        user: {
+          id: m.user.id,
+          name: m.user.unwrap().fullName,
+        },
+      })),
+      pagination: getPaginationResponse(managers, total, query),
     };
   }
 
@@ -70,7 +99,7 @@ export class AdminCustomerController {
   }
 
   @Get(':id')
-  @Require('admin')
+  @Require('admin', 'manager')
   @ValidateResponse(GetCustomerResponseDto)
   async customer(
     @Ctx('user') ctx: UserRequestContext,

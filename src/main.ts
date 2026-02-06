@@ -35,23 +35,33 @@ async function bootstrap() {
   const documentFactory = SwaggerModule.createDocument(app, config);
 
   app.use(
-    [`/api`, `api-json`],
+    [`/api`, `/api-json`],
     basicAuth({
       users: { admin: configService.get('docsPassword') },
       challenge: true,
     }),
   );
 
+  SwaggerModule.setup('/api', app, documentFactory, {
+    swaggerUiEnabled: false,
+    jsonDocumentUrl: '/api-json',
+    customSiteTitle: 'Merchant API Reference',
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  });
+
   app.use(
     '/api',
     apiReference({
       content: documentFactory,
+      persistAuth: true,
     }),
   );
 
-  app.use('/api-json', (_req, res) => {
-    res.json(documentFactory);
-  });
+  // app.use('/api-json', (_req, res) => {
+  //   res.json(documentFactory);
+  // });
 
   app.use(
     cors({
