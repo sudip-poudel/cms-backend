@@ -29,11 +29,34 @@ export type CustomerPayload = {
   customerId: string;
 };
 
-export type UserPayload = {
-  iat?: number;
-  exp?: number;
-  userId: string;
-  type: UserRole;
-};
+export type UserPayload =
+  | {
+      iat?: number;
+      exp?: number;
+      userId: string;
+      managerId: string;
+      type: UserRole.MANAGER;
+    }
+  | {
+      iat?: number;
+      exp?: number;
+      userId: string;
+      cleanerId: string;
+      type: UserRole.CLEANER;
+    }
+  | {
+      iat?: number;
+      exp?: number;
+      userId: string;
+      customerUserId: string;
+      customerId: string;
+      type: UserRole.CUSTOMER_MANAGER;
+    }
+  | {
+      iat?: number;
+      exp?: number;
+      userId: string;
+      type: UserRole.ADMIN;
+    };
 
 export type AuthPayload = CustomerPayload | UserPayload;

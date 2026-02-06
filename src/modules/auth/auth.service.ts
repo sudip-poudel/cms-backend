@@ -1,5 +1,10 @@
 import { EntityManager } from '@mikro-orm/postgresql';
-import { Inject, Injectable } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+} from '@nestjs/common';
 import { LoginUserRequestDto, VerrifyOtpDto } from './auth.dto';
 import { User } from '@/entities';
 import { EntityNotFoundException } from '@/common/error/common.errors';
@@ -62,7 +67,7 @@ export class AuthService {
       User,
       { email: data.email },
       {
-        populate: ['image'],
+        populate: ['image', 'customerUser.customer', 'cleaner', 'manager'],
       },
     );
     if (!user) {
@@ -82,17 +87,7 @@ export class AuthService {
 
     const secret = this.configService.get('jwtSecret', { infer: true });
 
-    const payload: AuthPayload =
-      user.role === UserRole.CUSTOMER_MANAGER
-        ? {
-            type: user.role,
-            userId: user.id,
-            customerId: user.customerUser?.unwrap().id,
-          }
-        : {
-            type: user.role,
-            userId: user.id,
-          };
+    const payload: AuthPayload = this.generatePayload(user);
 
     const token = signPayload<AuthPayload>(payload, secret, {
       expiresIn: '15d',
@@ -107,6 +102,55 @@ export class AuthService {
       user,
       oneSignalId,
     };
+  }
+
+  private generatePayload(user: User): UserPayload {
+    switch (user.role) {
+      case UserRole.MANAGER:
+        if (!user.manager) {
+          Logger.error(
+            `User with id ${user.id} has role MANAGER but no manager relation found`,
+          );
+          throw new InternalServerErrorException();
+        }
+        return {
+          type: UserRole.MANAGER,
+          userId: user.id,
+          managerId: user.manager.id,
+        };
+      case UserRole.CLEANER:
+        if (!user.cleaner) {
+          Logger.error(
+            `User with id ${user.id} has role CLEANER but no cleaner relation found`,
+          );
+          throw new InternalServerErrorException();
+        }
+
+        return {
+          type: user.role,
+          userId: user.id,
+          cleanerId: user.cleaner.id,
+        };
+      case UserRole.CUSTOMER_MANAGER:
+        if (!user.customerUser) {
+          Logger.error(
+            `User with id ${user.id} has role CUSTOMER_MANAGER but no customerUser relation found`,
+          );
+          throw new InternalServerErrorException();
+        }
+
+        return {
+          type: user.role,
+          userId: user.id,
+          customerUserId: user.customerUser.id,
+          customerId: user.customerUser.unwrap().customer.id,
+        };
+      case UserRole.ADMIN:
+        return {
+          type: user.role,
+          userId: user.id,
+        };
+    }
   }
 
   /*
