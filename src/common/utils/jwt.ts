@@ -26,7 +26,9 @@ export type CustomerPayload = {
   iat?: number;
   exp?: number;
   userId: string;
+  customerUserId: string;
   customerId: string;
+  type: UserRole.CUSTOMER_MANAGER;
 };
 
 export type UserPayload =
@@ -59,4 +61,4 @@ export type UserPayload =
       type: UserRole.ADMIN;
     };
 
-export type AuthPayload = CustomerPayload | UserPayload;
+export type AuthPayload = UserPayload | CustomerPayload;
