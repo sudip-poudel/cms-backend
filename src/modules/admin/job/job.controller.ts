@@ -39,7 +39,7 @@ export class AdminJobController {
   constructor(private readonly jobService: AdminJobService) {}
 
   @Get('')
-  @Require('admin')
+  @Require('admin', 'manager')
   @ValidateResponse(ListJobResponseDto)
   @Throws(NotAuthorizedException)
   async jobs(

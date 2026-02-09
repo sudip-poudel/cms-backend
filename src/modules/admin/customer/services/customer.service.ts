@@ -38,6 +38,25 @@ export class AdminCustomerService {
     );
   }
 
+  async findManyByManager(
+    ctx: UserRequestContext,
+    managerId: string,
+    query: ListCustomersQueryDto,
+  ) {
+    return this.connection.getRepository(ctx, Customer).findAndCount(
+      {
+        name: query.search ? { $ilike: `%${query.search}%` } : undefined,
+        managers: { $some: { id: managerId } },
+        createdAt: dateFilter(query.dateFrom, query.dateTo),
+      },
+      {
+        populate: ['sites', 'createdBy'],
+        limit: query.take,
+        offset: (query.take || 0) * (query.page || 0),
+      },
+    );
+  }
+
   async findOne(ctx: UserRequestContext, id: string) {
     const user = ctx.data;
 

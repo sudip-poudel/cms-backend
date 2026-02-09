@@ -50,6 +50,34 @@ export class AdminCustomerController {
     };
   }
 
+  /**
+   * Get assigned customer of current manager
+   */
+  @Get('/manager')
+  @Require('manager')
+  @ValidateResponse(ListCustomerResponseDto)
+  async managerCustomers(
+    @Ctx('user') ctx: UserRequestContext,
+    @Query() query: ListCustomersQueryDto,
+  ): Promise<ListCustomerResponseDto> {
+    const [customers, total] = await this.customerService.findMany(ctx, query);
+
+    return {
+      message: SUCCESS.EntityFetched('Customer'),
+
+      data: customers.map((c) => ({
+        id: c.id,
+        name: c.name,
+        createdBy: {
+          id: c.createdBy.id,
+          name: c.createdBy.unwrap().fullName,
+        },
+        email: c.email,
+      })),
+      pagination: getPaginationResponse(customers, total, query),
+    };
+  }
+
   @Get('/managers/:customerId')
   @Require('admin', 'manager')
   @ValidateResponse(ListCustomerManagersResponseDto)
