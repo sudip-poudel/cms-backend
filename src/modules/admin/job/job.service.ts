@@ -16,6 +16,7 @@ import {
   JobRequest,
   ScopeOfWork,
   Site,
+  SiteCleaner,
   User,
 } from '@/entities';
 import {
@@ -229,12 +230,18 @@ export class AdminJobService {
       throw new EntityNotFoundException('Job');
     }
 
-    const cleaner = await em.findOne(User, {
-      id: staffId,
-      role: UserRole.CLEANER,
+    // const cleaner = await em.findOne(User, {
+    //   id: staffId,
+    //   role: UserRole.CLEANER,
+    // });
+
+    const siteCleaner = await em.findOne(SiteCleaner, {
+      cleaner: {
+        user: em.getReference(User, staffId),
+      },
     });
 
-    if (!cleaner) {
+    if (!siteCleaner) {
       throw new EntityNotFoundException('Staff');
     }
 

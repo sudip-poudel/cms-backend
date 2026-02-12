@@ -13,7 +13,7 @@ import { AuthGuard } from './common/guards/auth.guard';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { RedisProvider } from './redis.provider';
 import { ConnectionService } from './connection.service';
-import { ManagerModule } from './modules/manager/manager.module';
+import { ManagerModule } from './modules/customer_manager/manager.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { StaffModule } from './modules/staff/staff.module';
 import { EntityPatcherService } from './common/entityPatcher.service';

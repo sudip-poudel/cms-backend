@@ -33,7 +33,7 @@ export class ActivitySubscriber {
       return;
     }
 
-    const activity = this.em.create(Activity<'jobCreated'>, {
+    this.em.create(Activity<'jobCreated'>, {
       title: 'Job Created',
       type: 'jobCreated',
       description: `${user.fullName} created job ${job.title}.`,

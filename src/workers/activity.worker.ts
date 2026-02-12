@@ -10,9 +10,12 @@ export class ActivityWorker extends WorkerHost {
     super();
   }
 
-  process(job: Job<ActivityEvents, any, keyof ActivityEventsMap>): any {
+  async process(job: Job<ActivityEvents, any, keyof ActivityEventsMap>) {
     switch (job.name) {
       case 'jobCreated':
+        await this.activitSubscriber.onJobCreated(
+          job.data as ActivityEventsMap['jobCreated'],
+        );
         break;
       default:
         break;

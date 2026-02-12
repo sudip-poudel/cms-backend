@@ -167,6 +167,9 @@ class ListSiteCleanersDto {
 
   @IsString()
   name: string;
+
+  @IsUUID()
+  userId: string;
 }
 
 export class ListSiteCleanersResponseDto {

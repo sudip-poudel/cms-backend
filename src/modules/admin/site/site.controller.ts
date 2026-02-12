@@ -75,6 +75,7 @@ export class AdminSiteController {
       data: data.map((site) => ({
         id: site.cleaner.id,
         name: site.cleaner.user.unwrap().fullName,
+        userId: site.cleaner.user.id,
       })),
       pagination: getPaginationResponse(data, total, query),
     };

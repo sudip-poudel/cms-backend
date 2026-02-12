@@ -7,7 +7,7 @@ import { StaffService } from './staff.service';
 import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
 import { SUCCESS } from '@/common/constants/successResponse';
 import { JobStatus } from '@/entities/types';
-import { DashboardSummaryResponseDto } from '../manager/dto/manager.dto';
+import { DashboardSummaryResponseDto } from '../customer_manager/dto/manager.dto';
 import { ValidateResponse } from '@/common/decorators';
 import { getPaginationResponse } from '@/common/utils/pagination.util';
 import { ListStaffSitesQueryDto, StaffListSiteResponseDto } from './staff.dto';
