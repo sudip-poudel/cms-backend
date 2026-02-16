@@ -82,7 +82,7 @@ export class AdminSiteController {
   }
 
   @Get('/:id')
-  @Require('admin')
+  @Require('admin', 'manager')
   @ValidateResponse(GetSiteResponseDto)
   async site(
     @Ctx('user') ctx: UserRequestContext,
