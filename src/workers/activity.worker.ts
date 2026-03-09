@@ -17,6 +17,12 @@ export class ActivityWorker extends WorkerHost {
           job.data as ActivityEventsMap['jobCreated'],
         );
         break;
+
+      case 'jobAssigned':
+        await this.activitSubscriber.onJobAssigned(
+          job.data as ActivityEventsMap['jobAssigned'],
+        );
+        break;
       default:
         break;
     }

@@ -7,9 +7,11 @@ import { SiteUpdatedEvent } from './siteUpdated.event';
 import { ManagerCreatedEvent } from './managerCreated.event';
 import { ManagerDeletedEvent } from './managerDeleted.event';
 import { ManagerUpdatedEvent } from './managerUpdated.event';
+import { JobAssignedEvent } from './jobAssigned.event';
 
 export type ActivityEventsMap = {
   jobCreated: JobCreatedEvent;
+  jobAssigned: JobAssignedEvent;
   incidentCreated: IncidentCreatedEvent;
   incidentDeleted: IncidentDeletedEvent;
   incidentUpdated: IncidentUpdatedEvent;

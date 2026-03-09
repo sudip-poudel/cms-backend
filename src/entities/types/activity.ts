@@ -1,6 +1,7 @@
 export type TActivity =
   | 'jobCreated'
   | 'jobUpdated'
+  | 'jobAssigned'
   | 'jobDeleted'
   | 'customerUpdated'
   | 'customerDeleted'
