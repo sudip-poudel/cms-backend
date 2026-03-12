@@ -7,5 +7,5 @@ export class ManagerDeletedEvent extends BaseEvent {
 
   userId!: string;
 
-  managerId!: string;
+  managerName!: string;
 }

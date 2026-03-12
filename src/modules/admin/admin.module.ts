@@ -6,6 +6,7 @@ import { SiteModule } from './site/site.module';
 import { JobModule } from './job/job.module';
 import { AdminCustomerModule } from './customer/customer.module';
 import { IncidentModule } from './incident/incident.module';
+import { ActivityModule } from './activity/activity.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { IncidentModule } from './incident/incident.module';
     SiteModule,
     JobModule,
     IncidentModule,
+    ActivityModule,
   ],
   controllers: [],
   providers: [],

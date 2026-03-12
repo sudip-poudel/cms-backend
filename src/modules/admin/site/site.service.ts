@@ -21,10 +21,22 @@ import { SiteCustomerUser } from '@/entities/siteCustomerUser.entity';
 import { UserRole } from '@/entities/types';
 import { Manager } from '@/entities/manager.entity';
 import { UserRequestContext } from '@/common/decorators/ctx.decorator';
+import { EventService } from '@/modules/event/event.service';
+import {
+  EntityDiff,
+  EntityPatcherService,
+} from '@/common/entityPatcher.service';
+import { SiteCreatedEvent } from '@/modules/event/payloads/siteCreated.event';
+import { SiteUpdatedEvent } from '@/modules/event/payloads/siteUpdated.event';
+import { SiteDeletedEvent } from '@/modules/event/payloads/siteDeleted.event';
 
 @Injectable()
 export class AdminSiteService {
-  constructor(private readonly connection: ConnectionService) {}
+  constructor(
+    private readonly connection: ConnectionService,
+    private readonly eventService: EventService,
+    private readonly entityPatcher: EntityPatcherService,
+  ) {}
 
   async create(
     ctx: RequestContext,
@@ -56,6 +68,15 @@ export class AdminSiteService {
     });
 
     await em.flush();
+
+    await this.eventService.emit(
+      'siteCreated',
+      new SiteCreatedEvent({
+        userId,
+        siteId: site.id,
+      }),
+    );
+
     return site;
   }
 
@@ -156,11 +177,15 @@ export class AdminSiteService {
     const { location, cleanerIds, managerIds, customerUserIds, ...patch } =
       data;
 
+    const diff = this.entityPatcher.patchAndGenerateDiff(
+      site,
+      patch,
+    ) as EntityDiff<Site>[];
+
     assign(
       site,
       {
         id: site.id,
-        ...patch,
         location: {
           ...site.location,
           ...location,
@@ -267,6 +292,18 @@ export class AdminSiteService {
     }
 
     await em.flush();
+
+    if (diff.length > 0) {
+      await this.eventService.emit(
+        'siteUpdated',
+        new SiteUpdatedEvent({
+          userId: ctx.data.userId,
+          siteId: site.id,
+          diff,
+        }),
+      );
+    }
+
     return site;
   }
 
@@ -277,6 +314,14 @@ export class AdminSiteService {
       throw new EntityNotFoundException('Site');
     }
     await em.remove(site).flush();
+
+    await this.eventService.emit(
+      'siteDeleted',
+      new SiteDeletedEvent({
+        userId: ctx.data.userId,
+        siteTitle: site.title,
+      }),
+    );
 
     return true;
   }

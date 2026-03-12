@@ -11,5 +11,5 @@ export class SiteUpdatedEvent extends BaseEvent {
 
   siteId!: string;
 
-  diff: EntityDiff<Site>;
+  diff!: EntityDiff<Site>[];
 }

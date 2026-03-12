@@ -16,12 +16,15 @@ import {
   User,
 } from '@/entities';
 import { AssetService } from '@/modules/asset/asset.service';
+import { EventService } from '@/modules/event/event.service';
+import { IncidentCreatedEvent } from '@/modules/event/payloads/incidentCreated.event';
 
 @Injectable()
 export class StaffIncidentService {
   constructor(
     private connection: ConnectionService,
     private assetService: AssetService,
+    private eventService: EventService,
   ) {}
 
   async findMany(
@@ -100,6 +103,14 @@ export class StaffIncidentService {
     });
 
     await em.flush();
+
+    await this.eventService.emit(
+      'incidentCreated',
+      new IncidentCreatedEvent({
+        userId: staffId,
+        incidentId: incident.id,
+      }),
+    );
 
     return incident;
   }

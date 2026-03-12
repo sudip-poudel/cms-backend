@@ -7,5 +7,5 @@ export class SiteDeletedEvent extends BaseEvent {
 
   userId!: string;
 
-  siteId!: string;
+  siteTitle!: string;
 }

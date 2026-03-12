@@ -7,5 +7,5 @@ export class IncidentDeletedEvent extends BaseEvent {
 
   userId!: string;
 
-  incidentId!: string;
+  incidentTitle!: string;
 }

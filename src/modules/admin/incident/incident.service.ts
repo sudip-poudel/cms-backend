@@ -9,12 +9,16 @@ import {
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { dateFilter } from '@/common/utils/dateFilter';
 import { EntityPatcherService } from '@/common/entityPatcher.service';
+import { EventService } from '@/modules/event/event.service';
+import { IncidentUpdatedEvent } from '@/modules/event/payloads/incidentUpdated.event';
+import { IncidentDeletedEvent } from '@/modules/event/payloads/incidentDeleted.event';
 
 @Injectable()
 export class AdminIncidentService {
   constructor(
     private connection: ConnectionService,
     private entityPatcher: EntityPatcherService,
+    private eventService: EventService,
   ) {}
 
   async findMany(ctx: RequestContext, filter: AdminListIncidentQueryDto) {
@@ -60,9 +64,20 @@ export class AdminIncidentService {
       throw new EntityNotFoundException('Incident');
     }
 
-    this.entityPatcher.patch(incident, data);
+    const diff = this.entityPatcher.patchAndGenerateDiff(incident, data);
 
     await em.persistAndFlush(incident);
+
+    if (diff.length > 0) {
+      await this.eventService.emit(
+        'incidentUpdated',
+        new IncidentUpdatedEvent({
+          userId: ctx.data.userId,
+          incidentId: incident.id,
+          diff,
+        }),
+      );
+    }
 
     return incident;
   }
@@ -77,5 +92,13 @@ export class AdminIncidentService {
     }
 
     await this.connection.db(ctx).removeAndFlush(incident);
+
+    await this.eventService.emit(
+      'incidentDeleted',
+      new IncidentDeletedEvent({
+        userId: ctx.data.userId,
+        incidentTitle: incident.title,
+      }),
+    );
   }
 }
