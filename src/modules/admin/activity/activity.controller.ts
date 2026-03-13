@@ -18,7 +18,7 @@ export class AdminActivityController {
   constructor(private readonly activityService: AdminActivityService) {}
 
   @Get('')
-  @Require('admin')
+  @Require('admin', 'manager')
   @ValidateResponse(ListActivityResponseDto)
   @Throws(NotAuthorizedException, ValidationException)
   async activities(
