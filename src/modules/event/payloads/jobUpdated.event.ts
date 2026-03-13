@@ -11,5 +11,5 @@ export class JobUpdatedEvent extends BaseEvent {
 
   jobId!: string;
 
-  diff: EntityDiff<Job>;
+  diff!: EntityDiff<Job>[];
 }

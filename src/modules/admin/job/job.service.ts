@@ -37,6 +37,11 @@ import { decodePayload } from '@/common/utils/jwt';
 import { UpdateChecklistSowRequestDto } from '../user/dto/user.dto';
 import { EntityPatcherService } from '@/common/entityPatcher.service';
 import { UserRequestContext } from '@/common/decorators/ctx.decorator';
+import { EventService } from '@/modules/event/event.service';
+import { JobAssignedEvent } from '@/modules/event/payloads/jobAssigned.event';
+import { JobUpdatedEvent } from '@/modules/event/payloads/jobUpdated.event';
+import { JobDeletedEvent } from '@/modules/event/payloads/jobDeleted.event';
+import { JobCreatedEvent } from '@/modules/event/payloads/jobCreated.event';
 
 @Injectable()
 export class AdminJobService {
@@ -45,6 +50,7 @@ export class AdminJobService {
     private connection: ConnectionService,
     private configService: ConfigService<AppConfig, true>,
     private assetService: AssetService,
+    private eventService: EventService,
     private entityPatcher: EntityPatcherService,
   ) {}
 
@@ -107,6 +113,14 @@ export class AdminJobService {
       this.em.persist(jobRequest);
     }
     await this.em.persistAndFlush(job);
+
+    await this.eventService.emit(
+      'jobCreated',
+      new JobCreatedEvent({
+        userId,
+        jobId: job.id,
+      }),
+    );
 
     return job;
   }
@@ -225,7 +239,13 @@ export class AdminJobService {
 
   async assignJob(ctx: RequestContext, jobId: string, staffId: string) {
     const em = this.connection.db(ctx);
-    const job = await em.findOne(Job, { id: jobId });
+    const job = await em.findOne(
+      Job,
+      { id: jobId },
+      {
+        populate: ['assignedTo'],
+      },
+    );
     if (!job) {
       throw new EntityNotFoundException('Job');
     }
@@ -247,6 +267,16 @@ export class AdminJobService {
 
     job.assignedTo = em.getReference(User, staffId);
     await em.persistAndFlush(job);
+
+    await this.eventService.emit(
+      'jobAssigned',
+      new JobAssignedEvent({
+        fromUserId: job.assignedTo.id,
+        toUserId: staffId,
+        userId: ctx.data.userId,
+        jobId: job.id,
+      }),
+    );
     return job;
   }
 
@@ -310,9 +340,20 @@ export class AdminJobService {
     if (!job) {
       throw new EntityNotFoundException('Job');
     }
-    this.entityPatcher.patch(job, data);
+    const diff = this.entityPatcher.patchAndGenerateDiff(job, data);
 
     await em.persistAndFlush(job);
+
+    if (diff.length > 0) {
+      await this.eventService.emit(
+        'jobUpdated',
+        new JobUpdatedEvent({
+          userId: ctx.data.userId,
+          jobId: job.id,
+          diff,
+        }),
+      );
+    }
   }
 
   async completeJob(staffId: string, jobId: string) {
@@ -376,5 +417,13 @@ export class AdminJobService {
     }
 
     await em.removeAndFlush(job);
+
+    await this.eventService.emit(
+      'jobDeleted',
+      new JobDeletedEvent({
+        userId: ctx.data.userId,
+        jobTitle: job.title,
+      }),
+    );
   }
 }

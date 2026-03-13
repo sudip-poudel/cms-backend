@@ -29,6 +29,14 @@ import { EntityPatcherService } from '@/common/entityPatcher.service';
 import { dateFilter } from '@/common/utils/dateFilter';
 import { Manager } from '@/entities/manager.entity';
 import { Cleaner } from '@/entities/cleaner.entity';
+import { EventService } from '@/modules/event/event.service';
+import { ManagerCreatedEvent } from '@/modules/event/payloads/managerCreated.event';
+import { ManagerUpdatedEvent } from '@/modules/event/payloads/managerUpdated.event';
+import { CleanerCreatedEvent } from '@/modules/event/payloads/cleanerCreated.event';
+import { CleanerUpdatedEvent } from '@/modules/event/payloads/cleanerUpdated.event';
+import { CustomerUserCreatedEvent } from '@/modules/event/payloads/customerUserCreated.event';
+import { CustomerUserUpdatedEvent } from '@/modules/event/payloads/customerUserUpdated.event';
+import { UserDeletedEvent } from '@/modules/event/payloads/userDeleted.event';
 
 @Injectable()
 export class AdminUserService {
@@ -36,6 +44,7 @@ export class AdminUserService {
     private em: EntityManager,
     private readonly assetService: AssetService,
     private entityPatcher: EntityPatcherService,
+    private eventService: EventService,
   ) {}
 
   getManagers(filters: ListManagerQueryDto) {
@@ -182,6 +191,14 @@ export class AdminUserService {
 
       await this.em.flush();
 
+      await this.eventService.emit(
+        'managerCreated',
+        new ManagerCreatedEvent({
+          userId: createdByuserId,
+          managerId: user.manager.id,
+        }),
+      );
+
       return user;
     }
 
@@ -193,11 +210,19 @@ export class AdminUserService {
       createdBy: ref(User, createdByuserId),
     });
 
-    this.em.create(Manager, {
+    const newManager = this.em.create(Manager, {
       user: newUser,
     });
 
     await this.em.persistAndFlush(newUser);
+
+    await this.eventService.emit(
+      'managerCreated',
+      new ManagerCreatedEvent({
+        userId: createdByuserId,
+        managerId: newManager.id,
+      }),
+    );
 
     return newUser;
   }
@@ -216,6 +241,11 @@ export class AdminUserService {
     if (!manager) {
       throw new EntityNotFoundException('Manager');
     }
+
+    const diff = this.entityPatcher.patchAndGenerateDiff(
+      manager.user.unwrap(),
+      { fullName: data.fullName },
+    );
 
     let asset = manager.user.unwrap().image?.unwrap();
 
@@ -256,6 +286,17 @@ export class AdminUserService {
     }
 
     await this.em.persistAndFlush(manager);
+
+    if (diff.length > 0) {
+      await this.eventService.emit(
+        'managerUpdated',
+        new ManagerUpdatedEvent({
+          userId: currUserId,
+          managerId,
+          diff,
+        }),
+      );
+    }
 
     return manager;
   }
@@ -301,6 +342,15 @@ export class AdminUserService {
         image: asset,
       });
       await this.em.flush();
+
+      await this.eventService.emit(
+        'cleanerCreated',
+        new CleanerCreatedEvent({
+          userId: _createdByuserId,
+          cleanerId: user.cleaner.id,
+        }),
+      );
+
       return user;
     }
 
@@ -311,11 +361,19 @@ export class AdminUserService {
       image: asset,
     });
 
-    this.em.create(Cleaner, {
+    const cleanerProfile = this.em.create(Cleaner, {
       user: cleaner,
     });
 
     await this.em.flush();
+
+    await this.eventService.emit(
+      'cleanerCreated',
+      new CleanerCreatedEvent({
+        userId: _createdByuserId,
+        cleanerId: cleanerProfile.id,
+      }),
+    );
 
     return cleaner;
   }
@@ -352,7 +410,10 @@ export class AdminUserService {
 
     const { photo, ended, ...patch } = data;
 
-    this.entityPatcher.patch(cleaner.user.unwrap(), patch);
+    const diff = this.entityPatcher.patchAndGenerateDiff(
+      cleaner.user.unwrap(),
+      patch,
+    );
 
     let asset = cleaner.user.unwrap().image?.unwrap();
 
@@ -377,6 +438,17 @@ export class AdminUserService {
     }
 
     await this.em.persistAndFlush(cleaner);
+
+    if (diff.length > 0) {
+      await this.eventService.emit(
+        'cleanerUpdated',
+        new CleanerUpdatedEvent({
+          userId,
+          cleanerId,
+          diff,
+        }),
+      );
+    }
 
     return cleaner;
   }
@@ -434,6 +506,15 @@ export class AdminUserService {
         image: asset,
       });
       await this.em.flush();
+
+      await this.eventService.emit(
+        'customerUserCreated',
+        new CustomerUserCreatedEvent({
+          userId: _createdByuserId,
+          customerUserId: user.customerUser.id,
+        }),
+      );
+
       return user;
     }
 
@@ -444,12 +525,20 @@ export class AdminUserService {
       image: asset,
     });
 
-    this.em.create(CustomerUser, {
+    const customerUserProfile = this.em.create(CustomerUser, {
       user: customerUser,
       customer: customer,
     });
 
     await this.em.flush();
+
+    await this.eventService.emit(
+      'customerUserCreated',
+      new CustomerUserCreatedEvent({
+        userId: _createdByuserId,
+        customerUserId: customerUserProfile.id,
+      }),
+    );
 
     return customerUser;
   }
@@ -495,7 +584,10 @@ export class AdminUserService {
       customerUser.customer = ref(Customer, customerId);
     }
 
-    this.entityPatcher.patch(customerUser.user.unwrap(), patch);
+    const diff = this.entityPatcher.patchAndGenerateDiff(
+      customerUser.user.unwrap(),
+      patch,
+    );
 
     let asset = customerUser.user.unwrap().image?.unwrap();
 
@@ -521,6 +613,17 @@ export class AdminUserService {
 
     await this.em.persistAndFlush(customerUser);
 
+    if (diff.length > 0) {
+      await this.eventService.emit(
+        'customerUserUpdated',
+        new CustomerUserUpdatedEvent({
+          userId,
+          customerUserId,
+          diff,
+        }),
+      );
+    }
+
     return customerUser;
   }
 
@@ -540,6 +643,15 @@ export class AdminUserService {
     user.deletedAt = new Date();
     user.deletedBy = ref(User, currUserId);
 
-    return await this.em.persistAndFlush(user);
+    await this.em.persistAndFlush(user);
+
+    await this.eventService.emit(
+      'userDeleted',
+      new UserDeletedEvent({
+        userId: currUserId,
+        deletedUserName: user.fullName,
+        deletedUserRole: user.role,
+      }),
+    );
   }
 }

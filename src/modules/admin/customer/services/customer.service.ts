@@ -15,10 +15,19 @@ import { unique } from '@/common/utils/unique';
 import { Manager } from '@/entities/manager.entity';
 import { UserRequestContext } from '@/common/decorators/ctx.decorator';
 import { UserRole } from '@/entities/types';
+import { EventService } from '@/modules/event/event.service';
+import { EntityPatcherService } from '@/common/entityPatcher.service';
+import { CustomerCreatedEvent } from '@/modules/event/payloads/customerCreated.event';
+import { CustomerUpdatedEvent } from '@/modules/event/payloads/customerUpdated.event';
+import { CustomerDeletedEvent } from '@/modules/event/payloads/customerDeleted.event';
 
 @Injectable()
 export class AdminCustomerService {
-  constructor(private readonly connection: ConnectionService) {}
+  constructor(
+    private readonly connection: ConnectionService,
+    private readonly eventService: EventService,
+    private readonly entityPatcher: EntityPatcherService,
+  ) {}
 
   async findMany(ctx: UserRequestContext, query: ListCustomersQueryDto) {
     return this.connection.getRepository(ctx, Customer).findAndCount(
@@ -132,16 +141,33 @@ export class AdminCustomerService {
 
     await this.connection.db(ctx).persistAndFlush(customer);
 
+    await this.eventService.emit(
+      'customerCreated',
+      new CustomerCreatedEvent({
+        userId,
+        customerId: customer.id,
+      }),
+    );
+
     return customer;
   }
 
   @Transactional()
-  async remove(ctx: RequestContext, id: string) {
+  async remove(ctx: UserRequestContext, id: string) {
     const customer = await this.connection.db(ctx).findOne(Customer, { id });
     if (!customer) {
-      return false;
+      throw new EntityNotFoundException('Customer');
     }
     await this.connection.db(ctx).removeAndFlush(customer);
+
+    await this.eventService.emit(
+      'customerDeleted',
+      new CustomerDeletedEvent({
+        userId: ctx.data.userId,
+        customerName: customer.name,
+      }),
+    );
+
     return true;
   }
 
@@ -166,11 +192,14 @@ export class AdminCustomerService {
       throw new EntityNotFoundException('Manager');
     }
 
+    const diff = this.entityPatcher.patchAndGenerateDiff(customer, {
+      name: data.name,
+      email: data.email,
+    });
+
     wrap(customer).assign(
       {
         id: customer.id,
-        name: data.name,
-        email: data.email,
         managers,
       },
       {
@@ -179,6 +208,18 @@ export class AdminCustomerService {
     );
 
     await this.connection.db(ctx).persistAndFlush(customer);
+
+    if (diff.length > 0) {
+      await this.eventService.emit(
+        'customerUpdated',
+        new CustomerUpdatedEvent({
+          userId: ctx.data.userId,
+          customerId: customer.id,
+          diff,
+        }),
+      );
+    }
+
     return customer;
   }
 }
