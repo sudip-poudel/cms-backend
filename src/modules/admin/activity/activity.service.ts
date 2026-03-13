@@ -1,16 +1,20 @@
-import { RequestContext } from '@/common/requestContext';
 import { dateFilter } from '@/common/utils/dateFilter';
 import { ConnectionService } from '@/connection.service';
 import { Activity } from '@/entities/activity.entity';
-import { TActivity } from '@/entities/types';
+import { TActivity, UserRole } from '@/entities/types';
 import { Injectable } from '@nestjs/common';
 import { ListActivityQueryDto } from './activity.dto';
+import { UserRequestContext } from '@/common/decorators/ctx.decorator';
 
 @Injectable()
 export class AdminActivityService {
   constructor(private connection: ConnectionService) {}
 
-  async findMany(ctx: RequestContext, filter: ListActivityQueryDto) {
+  async findMany(ctx: UserRequestContext, filter: ListActivityQueryDto) {
+    if (ctx.data.type === UserRole.MANAGER) {
+      filter.userId = ctx.data.userId;
+    }
+
     return this.connection.getRepository(ctx, Activity<TActivity>).findAndCount(
       {
         description: filter.search
