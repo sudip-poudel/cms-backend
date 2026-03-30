@@ -28,7 +28,7 @@ export class AdminIncidentConroller {
   constructor(private readonly incidentService: AdminIncidentService) {}
 
   @Get('')
-  @Require('admin')
+  @Require('admin', 'manager')
   @ValidateResponse(AdminListIncidentResponseDto)
   @Throws(NotAuthorizedException, ValidationException)
   async incidents(

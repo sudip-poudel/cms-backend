@@ -29,13 +29,13 @@ export class StaffIncidentService {
 
   async findMany(
     ctx: RequestContext,
-    staffId: string,
+    userId: string,
     filter: ListIncidentQueryDto,
   ) {
     const em = this.connection.db(ctx);
 
     const staffSites = await em.getRepository(SiteCleaner).find({
-      cleaner: em.getReference(User, staffId),
+      cleaner: { user: em.getReference(User, userId) },
     });
 
     const siteIds = staffSites.map((ss) => ss.site.id);

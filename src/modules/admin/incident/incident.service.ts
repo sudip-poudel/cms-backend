@@ -12,6 +12,9 @@ import { EntityPatcherService } from '@/common/entityPatcher.service';
 import { EventService } from '@/modules/event/event.service';
 import { IncidentUpdatedEvent } from '@/modules/event/payloads/incidentUpdated.event';
 import { IncidentDeletedEvent } from '@/modules/event/payloads/incidentDeleted.event';
+import { UserRequestContext } from '@/common/decorators/ctx.decorator';
+import { UserRole } from '@/entities/types';
+import { SiteManager } from '@/entities';
 
 @Injectable()
 export class AdminIncidentService {
@@ -21,10 +24,24 @@ export class AdminIncidentService {
     private eventService: EventService,
   ) {}
 
-  async findMany(ctx: RequestContext, filter: AdminListIncidentQueryDto) {
+  async findMany(ctx: UserRequestContext, filter: AdminListIncidentQueryDto) {
+    let assignedSiteIds: string[] = [];
+
+    if (ctx.data.type === UserRole.MANAGER) {
+      assignedSiteIds = await this.connection
+        .getRepository(ctx, SiteManager)
+        .find({
+          manager: {
+            user: ctx.data.userId,
+          },
+        })
+        .then((siteManagers) => siteManagers.map((sm) => sm.site.id));
+    }
+
     return this.connection.getRepository(ctx, IncidentReport).findAndCount(
       {
         title: filter.search ? { $like: `%${filter.search}%` } : undefined,
+        ...(assignedSiteIds.length > 0 && { site: { $in: assignedSiteIds } }),
         createdAt: dateFilter(filter.dateFrom, filter.dateTo),
       },
       {

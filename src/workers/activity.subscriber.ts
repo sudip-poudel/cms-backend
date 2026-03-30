@@ -122,7 +122,7 @@ export class ActivitySubscriber {
         from: d.from,
         to: d.to,
       })),
-      description: `${user.fullName} updated job ${job.title}: ${diffText}.`,
+      description: `${user.fullName} updated job ${job.title} changed ${diffText}.`,
       user: user.id,
       customer: job.site?.$.customer.id,
       job: job.id,

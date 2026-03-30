@@ -5,14 +5,28 @@ import { TActivity, UserRole } from '@/entities/types';
 import { Injectable } from '@nestjs/common';
 import { ListActivityQueryDto } from './activity.dto';
 import { UserRequestContext } from '@/common/decorators/ctx.decorator';
+import { SiteManager } from '@/entities';
 
 @Injectable()
 export class AdminActivityService {
   constructor(private connection: ConnectionService) {}
 
   async findMany(ctx: UserRequestContext, filter: ListActivityQueryDto) {
+    let siteIds: string[] = [];
+
     if (ctx.data.type === UserRole.MANAGER) {
-      filter.userId = ctx.data.userId;
+      siteIds = await this.connection
+        .getRepository(ctx, SiteManager)
+        .find({
+          manager: {
+            user: ctx.data.userId,
+          },
+        })
+        .then((siteManagers) => siteManagers.map((sm) => sm.site.id));
+
+      if (filter.siteId && !siteIds.includes(filter.siteId)) {
+        filter.siteId = undefined;
+      }
     }
 
     return this.connection.getRepository(ctx, Activity<TActivity>).findAndCount(
@@ -22,7 +36,7 @@ export class AdminActivityService {
           : undefined,
         type: filter.type ? { $in: filter.type } : undefined,
         customer: filter.customerId,
-        site: filter.siteId,
+        site: filter.siteId ? filter.siteId : { id: { $in: siteIds } },
         job: filter.jobId,
         user: filter.userId,
         createdAt: dateFilter(filter.dateFrom, filter.dateTo),
