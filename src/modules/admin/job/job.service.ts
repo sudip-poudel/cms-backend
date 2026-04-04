@@ -1,5 +1,5 @@
 import { EntityManager, sql } from '@mikro-orm/postgresql';
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   AdminGetJobSummaryQueryDto,
   CreateJobRequestDto,
@@ -40,6 +40,7 @@ import { JobUpdatedEvent } from '@/modules/event/payloads/jobUpdated.event';
 import { JobDeletedEvent } from '@/modules/event/payloads/jobDeleted.event';
 import { JobCreatedEvent } from '@/modules/event/payloads/jobCreated.event';
 import { AuthorizationService } from '../authorization/auhorization.service';
+import { QrCodePayload } from '@/types/common';
 
 @Injectable()
 export class AdminJobService {
@@ -328,13 +329,17 @@ export class AdminJobService {
       throw new EntityNotFoundException('Job Site');
     }
 
-    const payload = decodePayload<string>(
+    const payload = decodePayload<QrCodePayload>(
       data.token,
       this.configService.get('jwtSecret', { infer: true }),
     );
 
-    if (!payload.valid || payload.data !== job.site.unwrap().customer.id) {
-      throw new GeneralException('Invalid QR Token');
+    if (
+      !payload.valid ||
+      payload.data.entityType !== 'site' ||
+      payload.data.entityId !== job.site.id
+    ) {
+      throw new GeneralException('Invalid QR Token', HttpStatus.NOT_ACCEPTABLE);
     }
 
     const staffLocation = {

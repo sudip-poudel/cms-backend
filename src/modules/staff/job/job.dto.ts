@@ -67,10 +67,10 @@ export class ListCustomertJobQuery extends IntersectionType(
 
 export class GetJobChecklistScopeOfWorkDto {
   @IsUUID()
-  id!: string;
+  id: string;
 
   @IsString()
-  name!: string;
+  name: string;
 
   @IsString()
   @Optional()
@@ -79,17 +79,17 @@ export class GetJobChecklistScopeOfWorkDto {
 
 export class GetJobChecklistSowDto {
   @IsUUID()
-  id!: string;
+  id: string;
 
   @IsString()
-  name!: string;
+  name: string;
 
   @IsString()
   @Optional()
   description: string | null;
 
   @EnumProperty(ScopeOfWorkStatus)
-  status!: ScopeOfWorkStatus;
+  status: ScopeOfWorkStatus;
 
   @NestedDto(AssetDto, { isArray: true })
   assets: AssetDto[];
@@ -97,102 +97,102 @@ export class GetJobChecklistSowDto {
 
 export class GetJobChecklistDto {
   @IsUUID()
-  id!: string;
+  id: string;
 
   @IsString()
-  name!: string;
+  name: string;
 
   @EnumProperty(ScopeOfWorkStatus)
-  status!: ScopeOfWorkStatus;
+  status: ScopeOfWorkStatus;
 
   @IsString()
   @Optional()
   remarks: string | null;
 
   @NestedDto(AssetDto, { isArray: true })
-  attachments!: AssetDto[];
+  attachments: AssetDto[];
 }
 
 class GetJobSiteDto {
   @IsUUID()
-  id!: string;
+  id: string;
 
   @IsString()
-  title!: string;
+  title: string;
 
   @NestedDto(LocationDto)
-  address!: LocationDto;
+  address: LocationDto;
 
   @NestedDto(IdNameDto, { optional: true })
-  customer!: IdNameDto | null;
+  customer: IdNameDto | null;
 }
 
 export class GetJobDto {
   @IsUUID()
-  id!: string;
+  id: string;
 
   @IsString()
-  title!: string;
+  title: string;
 
   @IsString()
   @Optional()
   description: string | null;
 
   @IsNumber()
-  jobNumber!: number;
+  jobNumber: number;
 
   @EnumProperty(JobStatus)
-  status!: JobStatus;
+  status: JobStatus;
 
   @IsDateString()
   startAt: string | null;
 
   @IsDateString()
-  createdAt!: string;
+  createdAt: string;
 
   @NestedDto(IdNameDto, { optional: true })
-  assignedStaff!: IdNameDto | null;
+  assignedStaff: IdNameDto | null;
 
   @NestedDto(GetJobSiteDto, { optional: true })
   site?: GetJobSiteDto | null;
 
   @NestedDto(GetJobChecklistDto, { isArray: true })
-  checklists!: GetJobChecklistDto[];
+  checklists: GetJobChecklistDto[];
 }
 
 export class GetJobResponseDto {
   @IsString()
-  message!: string;
+  message: string;
 
   @NestedDto(GetJobDto)
-  data!: GetJobDto;
+  data: GetJobDto;
 }
 
 export class ListJobDto {
   @IsUUID()
-  id!: string;
+  id: string;
 
   @IsString()
-  title!: string;
+  title: string;
 
   @EnumProperty(JobStatus)
-  status!: JobStatus;
+  status: JobStatus;
 
   @IsString()
   @Optional()
   description: string | null;
 
   @IsNumber()
-  jobNumber!: number;
+  jobNumber: number;
 
   @NestedDto(IdNameDto, { optional: true })
-  assignedStaff!: IdNameDto | null;
+  assignedStaff: IdNameDto | null;
 
   @IsDateString()
   startAt: string | null;
 
   @IsDateString()
-  createdAt!: string;
+  createdAt: string;
 
   @NestedDto(GetJobSiteDto, { optional: true })
   site: GetJobSiteDto | null;
@@ -200,27 +200,27 @@ export class ListJobDto {
 
 export class ListJobResponseDto {
   @IsString()
-  message!: string;
+  message: string;
 
   @NestedDto(ListJobDto, { isArray: true })
-  data!: ListJobDto[];
+  data: ListJobDto[];
 
   @NestedDto(PaginationResponseDto)
-  pagination!: PaginationResponseDto;
+  pagination: PaginationResponseDto;
 }
 
 export class StartJobRequestDto {
   @IsUUID()
-  jobId!: string;
+  jobId: string;
 
   @IsNumber()
-  latitude!: number;
+  latitude: number;
 
   @IsNumber()
-  longitude!: number;
+  longitude: number;
 
   @IsDateString()
-  startedAt!: Date;
+  startedAt: Date;
 
   @IsString()
   token: string;

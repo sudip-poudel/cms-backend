@@ -34,6 +34,7 @@ import { AuthorizationService } from '../authorization/auhorization.service';
 import { ConfigService } from '@nestjs/config';
 import { sign } from 'jsonwebtoken';
 import { AppConfig } from '@/configuration/config';
+import { QrCodePayload } from '@/types/common';
 
 @Injectable()
 export class AdminSiteService {
@@ -395,7 +396,7 @@ export class AdminSiteService {
       }
     }
 
-    const payload = {
+    const payload: QrCodePayload = {
       entityId: data.entityId,
       entityType: data.entityType,
     };
