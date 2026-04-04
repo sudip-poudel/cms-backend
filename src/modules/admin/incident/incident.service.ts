@@ -1,4 +1,3 @@
-import { RequestContext } from '@/common/requestContext';
 import { ConnectionService } from '@/connection.service';
 import { IncidentReport } from '@/entities/incident.entity';
 import { Injectable } from '@nestjs/common';
@@ -8,51 +7,51 @@ import {
 } from './incident.dto';
 import { EntityNotFoundException } from '@/common/error/common.errors';
 import { dateFilter } from '@/common/utils/dateFilter';
-import { EntityPatcherService } from '@/common/entityPatcher.service';
+import {
+  EntityDiff,
+  EntityPatcherService,
+} from '@/common/entityPatcher.service';
 import { EventService } from '@/modules/event/event.service';
 import { IncidentUpdatedEvent } from '@/modules/event/payloads/incidentUpdated.event';
 import { IncidentDeletedEvent } from '@/modules/event/payloads/incidentDeleted.event';
 import { UserRequestContext } from '@/common/decorators/ctx.decorator';
-import { UserRole } from '@/entities/types';
-import { SiteManager } from '@/entities';
+import { AuthorizationService } from '../authorization/auhorization.service';
+import { RequestContext } from '@/common/requestContext';
 
 @Injectable()
 export class AdminIncidentService {
   constructor(
     private connection: ConnectionService,
     private entityPatcher: EntityPatcherService,
+    private authorizationService: AuthorizationService,
     private eventService: EventService,
   ) {}
 
-  async findMany(ctx: UserRequestContext, filter: AdminListIncidentQueryDto) {
-    let assignedSiteIds: string[] = [];
-
-    if (ctx.data.type === UserRole.MANAGER) {
-      assignedSiteIds = await this.connection
-        .getRepository(ctx, SiteManager)
-        .find({
-          manager: {
-            user: ctx.data.userId,
-          },
-        })
-        .then((siteManagers) => siteManagers.map((sm) => sm.site.id));
-    }
-
-    return this.connection.getRepository(ctx, IncidentReport).findAndCount(
+  async findMany(
+    ctx: RequestContext,
+    userId: string,
+    filter: AdminListIncidentQueryDto,
+  ) {
+    const where = await this.authorizationService.withSiteScope<IncidentReport>(
+      ctx,
+      userId,
       {
         title: filter.search ? { $like: `%${filter.search}%` } : undefined,
-        ...(assignedSiteIds.length > 0 && { site: { $in: assignedSiteIds } }),
         createdAt: dateFilter(filter.dateFrom, filter.dateTo),
       },
-      {
+      (siteIds) => ({ site: { $in: siteIds } }),
+    );
+
+    return this.connection
+      .getRepository(ctx, IncidentReport)
+      .findAndCount(where, {
         populate: ['reportedBy', 'site'],
         offset: (filter.take || 0) * (filter.page || 0),
         limit: filter.take,
-      },
-    );
+      });
   }
 
-  async findOne(ctx: RequestContext, id: string) {
+  async findOne(ctx: RequestContext, userId: string, id: string) {
     const incident = await this.connection
       .getRepository(ctx, IncidentReport)
       .findOne(
@@ -62,7 +61,14 @@ export class AdminIncidentService {
         },
       );
 
-    if (!incident) {
+    const canAccessSite = incident
+      ? this.authorizationService.canAccessSite(ctx, {
+          userId,
+          siteId: incident.site.id,
+        })
+      : false;
+
+    if (!incident || !canAccessSite) {
       throw new EntityNotFoundException('Incident');
     }
 
@@ -71,13 +77,27 @@ export class AdminIncidentService {
 
   async update(
     ctx: RequestContext,
+    userId: string,
     id: string,
     data: AdminUpdateIncidentRequestDto,
   ) {
     const em = this.connection.db(ctx);
-    const incident = await em.getRepository(IncidentReport).findOne({ id });
 
-    if (!incident) {
+    const incident = await em.getRepository(IncidentReport).findOne(
+      { id },
+      {
+        populate: ['reportedBy'],
+      },
+    );
+
+    const canAccessSite = incident
+      ? await this.authorizationService.canAccessSite(ctx, {
+          userId,
+          siteId: incident.site.id,
+        })
+      : false;
+
+    if (!incident || !canAccessSite) {
       throw new EntityNotFoundException('Incident');
     }
 
@@ -85,26 +105,31 @@ export class AdminIncidentService {
 
     await em.persistAndFlush(incident);
 
-    if (diff.length > 0) {
-      await this.eventService.emit(
-        'incidentUpdated',
-        new IncidentUpdatedEvent({
-          userId: ctx.data.userId,
-          incidentId: incident.id,
-          diff,
-        }),
-      );
-    }
+    await this.eventService.emit(
+      'incidentUpdated',
+      new IncidentUpdatedEvent({
+        userId: ctx.data.userId,
+        incidentId: incident.id,
+        diff: diff as EntityDiff<IncidentReport>[],
+      }),
+    );
 
     return incident;
   }
 
-  async delete(ctx: RequestContext, id: string) {
+  async delete(ctx: UserRequestContext, id: string) {
     const incident = await this.connection
       .getRepository(ctx, IncidentReport)
       .findOne({ id });
 
-    if (!incident) {
+    const canAccessSite = incident
+      ? await this.authorizationService.canAccessSite(ctx, {
+          userId: ctx.data.userId,
+          siteId: incident.site.id,
+        })
+      : false;
+
+    if (!canAccessSite || !incident) {
       throw new EntityNotFoundException('Incident');
     }
 

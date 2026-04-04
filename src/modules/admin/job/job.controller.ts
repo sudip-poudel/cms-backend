@@ -46,7 +46,11 @@ export class AdminJobController {
     @Ctx('user') ctx: UserRequestContext,
     @Query() query: ListJobQueryDto,
   ): Promise<ListJobResponseDto> {
-    const [jobs, total] = await this.jobService.findMany(ctx, query);
+    const [jobs, total] = await this.jobService.findMany(
+      ctx,
+      ctx.data.userId,
+      query,
+    );
 
     return {
       message: SUCCESS.EntityFetched('Jobs'),
@@ -113,7 +117,7 @@ export class AdminJobController {
     if (files && files.length > 0) {
       body.attachments = files;
     }
-    await this.jobService.updateChecklist(param.id, ctx.data.userId, body);
+    await this.jobService.updateChecklist(ctx, param.id, ctx.data.userId, body);
     return {
       message: SUCCESS.EntityUpdated('Checklist Sow'),
       data: { id: param.id },
@@ -121,7 +125,7 @@ export class AdminJobController {
   }
 
   @Patch('/:jobId/:staffId')
-  @Require('admin')
+  @Require('admin', 'manager')
   @ValidateResponse(MessageResponseWithIdDataDto)
   @Transaction()
   async assignStaffToJob(
@@ -130,6 +134,7 @@ export class AdminJobController {
   ): Promise<MessageResponseWithIdDataDto> {
     const job = await this.jobService.assignJob(
       ctx,
+      ctx.data.userId,
       params.jobId,
       params.staffId,
     );
@@ -146,7 +151,7 @@ export class AdminJobController {
     @Ctx('user') ctx: UserRequestContext,
     @Param() param: IdDto,
   ): Promise<GetJobResponseDto> {
-    const job = await this.jobService.findOne(ctx, param.id);
+    const job = await this.jobService.findOne(ctx, ctx.data.userId, param.id);
 
     return {
       message: SUCCESS.EntityFetched('Job'),

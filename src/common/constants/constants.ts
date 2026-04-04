@@ -21,3 +21,5 @@ export const FILTERS = {
 export const ACTIVITY_QUEUE = 'activity-queue';
 
 export const USER_EMAIL_UNIQUE_CONSTRAINT = 'USER_EMAIL_UNIQUE_CONSTRAINT';
+
+export const REQUEST_AUTHZ_CONTEXT_KEY = '___authorization_context___';

@@ -31,7 +31,11 @@ export class AdminSiteController {
     @Ctx('user') ctx: UserRequestContext,
     @Query() query: ListSiteQueryDto,
   ): Promise<ListSiteResponseDto> {
-    const [data, total] = await this.siteService.findMany(ctx, query);
+    const [data, total] = await this.siteService.findMany(
+      ctx,
+      ctx.data.userId,
+      query,
+    );
 
     return {
       message: SUCCESS.EntityFetched('Site'),
@@ -66,6 +70,7 @@ export class AdminSiteController {
   ): Promise<ListSiteCleanersResponseDto> {
     const [data, total] = await this.siteService.siteCleaners(
       ctx,
+      ctx.data.userId,
       param.siteId,
       query,
     );
@@ -88,7 +93,7 @@ export class AdminSiteController {
     @Ctx('user') ctx: UserRequestContext,
     @Param() param: IdDto,
   ): Promise<GetSiteResponseDto> {
-    const site = await this.siteService.findOne(ctx, param.id);
+    const site = await this.siteService.findOne(ctx, ctx.data.userId, param.id);
 
     return {
       message: SUCCESS.EntityFetched('Site'),
@@ -153,7 +158,7 @@ export class AdminSiteController {
     @Param() param: IdDto,
     @Body() body: UpdateSiteRequestDto,
   ): Promise<MessageResponseWithIdDataDto> {
-    await this.siteService.update(ctx, param.id, body);
+    await this.siteService.update(ctx, ctx.data.userId, param.id, body);
 
     return {
       message: SUCCESS.EntityUpdated('Site'),

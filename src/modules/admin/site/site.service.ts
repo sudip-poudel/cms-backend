@@ -18,23 +18,25 @@ import { dateFilter } from '@/common/utils/dateFilter';
 import { Cleaner } from '@/entities/cleaner.entity';
 import { unique } from '@/common/utils/unique';
 import { SiteCustomerUser } from '@/entities/siteCustomerUser.entity';
-import { UserRole } from '@/entities/types';
 import { Manager } from '@/entities/manager.entity';
-import { UserRequestContext } from '@/common/decorators/ctx.decorator';
 import { EventService } from '@/modules/event/event.service';
 import {
   EntityDiff,
   EntityPatcherService,
 } from '@/common/entityPatcher.service';
-import { SiteCreatedEvent } from '@/modules/event/payloads/siteCreated.event';
-import { SiteUpdatedEvent } from '@/modules/event/payloads/siteUpdated.event';
-import { SiteDeletedEvent } from '@/modules/event/payloads/siteDeleted.event';
+import {
+  SiteCreatedEvent,
+  SiteUpdatedEvent,
+  SiteDeletedEvent,
+} from '@/modules/event/payloads';
+import { AuthorizationService } from '../authorization/auhorization.service';
 
 @Injectable()
 export class AdminSiteService {
   constructor(
     private readonly connection: ConnectionService,
     private readonly eventService: EventService,
+    private readonly authZ: AuthorizationService,
     private readonly entityPatcher: EntityPatcherService,
   ) {}
 
@@ -44,11 +46,17 @@ export class AdminSiteService {
     data: CreateSiteRequestDto,
   ) {
     const em = this.connection.db(ctx);
+
     const client = await em.findOne(Customer, {
       id: data.clientId,
     });
 
-    if (!client) {
+    const canAccessCustomer = await this.authZ.canAccessCustomer(ctx, {
+      userId,
+      customerId: data.clientId,
+    });
+
+    if (!client || !canAccessCustomer) {
       throw new EntityNotFoundException('Client');
     }
 
@@ -80,22 +88,18 @@ export class AdminSiteService {
     return site;
   }
 
-  async findOne(ctx: UserRequestContext, id: string) {
+  async findOne(ctx: RequestContext, userId: string, id: string) {
     const em = this.connection.db(ctx);
 
-    const data = ctx.data;
+    const canAccessSite = await this.authZ.canAccessSite(ctx, {
+      userId,
+      siteId: id,
+    });
 
     const site = await em.findOne(
       Site,
       {
         id,
-        ...(data.type === UserRole.MANAGER
-          ? {
-              customer: {
-                managers: { $some: { id: data.managerId } },
-              },
-            }
-          : {}),
       },
       {
         populate: [
@@ -107,68 +111,77 @@ export class AdminSiteService {
         ],
       },
     );
-    if (!site) {
+    if (!site || !canAccessSite) {
       throw new EntityNotFoundException('Site');
     }
 
     return site;
   }
 
-  async findMany(ctx: UserRequestContext, filters: ListSiteQueryDto) {
+  async findMany(
+    ctx: RequestContext,
+    userId: string,
+    filters: ListSiteQueryDto,
+  ) {
     const em = this.connection.db(ctx);
 
-    const data = ctx.data;
-
-    if (data.type === UserRole.MANAGER) {
-      if (filters.clientId) {
-        const assignedCustomer = await this.connection
-          .db(ctx)
-          .getRepository(Customer)
-          .find({
-            managers: { $some: { id: data.managerId } },
-          });
-        filters.clientId = assignedCustomer
-          .map((c) => c.id)
-          .includes(filters.clientId)
-          ? filters.clientId
-          : undefined;
+    if (filters.clientId) {
+      const customerScope = await this.authZ.getCustomerScope(ctx, userId);
+      if (
+        !customerScope.all &&
+        !customerScope.customerIds.includes(filters.clientId)
+      ) {
+        filters.clientId = undefined;
       }
     }
 
-    return em.findAndCount(
-      Site,
+    const where = await this.authZ.withSiteScope<Site>(
+      ctx,
+      userId,
       {
         title: filters.search ? { $ilike: `%${filters.search}%` } : undefined,
-        customer: {
-          id: filters.clientId,
-          ...(data.type === UserRole.MANAGER
-            ? { managers: { $some: { id: data.managerId } } }
-            : undefined),
-        },
         createdAt: dateFilter(filters.dateFrom, filters.dateTo),
+        customer: filters.clientId,
       },
-      {
-        populate: ['location', 'customer', 'createdBy'],
-        limit: filters.take,
-        offset: (filters.page || 0) * (filters.take || 0),
-      },
+      (siteIds) => ({
+        id: { $in: siteIds },
+      }),
     );
+
+    return em.findAndCount(Site, where, {
+      populate: ['location', 'customer', 'createdBy'],
+      limit: filters.take,
+      offset: (filters.page || 0) * (filters.take || 0),
+    });
   }
 
-  async update(ctx: RequestContext, id: string, data: UpdateSiteRequestDto) {
+  async update(
+    ctx: RequestContext,
+    userId: string,
+    id: string,
+    data: UpdateSiteRequestDto,
+  ) {
     const em = this.connection.db(ctx);
-    const site = await em.findOne(
-      Site,
-      { id },
-      {
-        populate: [
-          'location',
-          'siteCleaners',
-          'siteManagers',
-          'siteCustomerUsers',
-        ],
-      },
-    );
+
+    const canAccessSite = await this.authZ.canAccessSite(ctx, {
+      userId,
+      siteId: id,
+    });
+
+    const site = canAccessSite
+      ? await em.findOne(
+          Site,
+          { id },
+          {
+            populate: [
+              'location',
+              'siteCleaners',
+              'siteManagers',
+              'siteCustomerUsers',
+            ],
+          },
+        )
+      : null;
 
     if (!site) {
       throw new EntityNotFoundException('Site');
@@ -328,10 +341,21 @@ export class AdminSiteService {
 
   async siteCleaners(
     ctx: RequestContext,
+    userId: string,
     siteId: string,
     query: ListSiteCleanersQueryDto,
   ) {
     const em = this.connection.db(ctx);
+
+    const canAccessSite = await this.authZ.canAccessSite(ctx, {
+      userId,
+      siteId,
+    });
+
+    if (!canAccessSite) {
+      throw new EntityNotFoundException('Site');
+    }
+
     return em.findAndCount(
       SiteCleaner,
       { site: siteId },

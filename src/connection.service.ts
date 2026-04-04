@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import {
-  EntityManager,
   EntityName,
   EntityRepository,
   GetRepository,
   MikroORM,
 } from '@mikro-orm/core';
 import { RequestContext } from './common/requestContext';
+import { EntityManager } from '@mikro-orm/postgresql';
 
 export const ENTITIY_MANAGER_KEY = Symbol('ENTITY_MANAGER_KEY');
 

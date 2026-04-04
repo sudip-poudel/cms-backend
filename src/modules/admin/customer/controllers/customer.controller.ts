@@ -32,7 +32,11 @@ export class AdminCustomerController {
     @Ctx('user') ctx: UserRequestContext,
     @Query() query: ListCustomersQueryDto,
   ): Promise<ListCustomerResponseDto> {
-    const [customers, total] = await this.customerService.findMany(ctx, query);
+    const [customers, total] = await this.customerService.findMany(
+      ctx,
+      ctx.data.userId,
+      query,
+    );
 
     return {
       message: SUCCESS.EntityFetched('Customer'),
@@ -50,33 +54,37 @@ export class AdminCustomerController {
     };
   }
 
-  /**
-   * Get assigned customer of current manager
-   */
-  @Get('/manager')
-  @Require('manager')
-  @ValidateResponse(ListCustomerResponseDto)
-  async managerCustomers(
-    @Ctx('user') ctx: UserRequestContext,
-    @Query() query: ListCustomersQueryDto,
-  ): Promise<ListCustomerResponseDto> {
-    const [customers, total] = await this.customerService.findMany(ctx, query);
-
-    return {
-      message: SUCCESS.EntityFetched('Customer'),
-
-      data: customers.map((c) => ({
-        id: c.id,
-        name: c.name,
-        createdBy: {
-          id: c.createdBy.id,
-          name: c.createdBy.unwrap().fullName,
-        },
-        email: c.email,
-      })),
-      pagination: getPaginationResponse(customers, total, query),
-    };
-  }
+  // /**
+  //  * Get assigned customer of current manager
+  //  */
+  // @Get('/manager')
+  // @Require('manager')
+  // @ValidateResponse(ListCustomerResponseDto)
+  // async managerCustomers(
+  //   @Ctx('user') ctx: UserRequestContext,
+  //   @Query() query: ListCustomersQueryDto,
+  // ): Promise<ListCustomerResponseDto> {
+  //   const [customers, total] = await this.customerService.findMany(
+  //     ctx,
+  //     ctx.data.userId,
+  //     query,
+  //   );
+  //
+  //   return {
+  //     message: SUCCESS.EntityFetched('Customer'),
+  //
+  //     data: customers.map((c) => ({
+  //       id: c.id,
+  //       name: c.name,
+  //       createdBy: {
+  //         id: c.createdBy.id,
+  //         name: c.createdBy.unwrap().fullName,
+  //       },
+  //       email: c.email,
+  //     })),
+  //     pagination: getPaginationResponse(customers, total, query),
+  //   };
+  // }
 
   @Get('/managers/:customerId')
   @Require('admin', 'manager')
@@ -88,6 +96,7 @@ export class AdminCustomerController {
   ): Promise<ListCustomerManagersResponseDto> {
     const [managers, total] = await this.customerService.findManagers(
       ctx,
+      ctx.data.userId,
       param.customerId,
       query,
     );
@@ -105,6 +114,41 @@ export class AdminCustomerController {
     };
   }
 
+  @Get(':id')
+  @Require('admin', 'manager')
+  @ValidateResponse(GetCustomerResponseDto)
+  async customer(
+    @Ctx('user') ctx: UserRequestContext,
+    @Param() param: IdDto,
+  ): Promise<GetCustomerResponseDto> {
+    const customer = await this.customerService.findOne(
+      ctx,
+      ctx.data.userId,
+      param.id,
+    );
+
+    return {
+      message: SUCCESS.EntityFetched('Customer'),
+      data: {
+        id: customer.id,
+        name: customer.name,
+        email: customer.email,
+        createdBy: {
+          id: customer.createdBy.id,
+          name: customer.createdBy.unwrap().fullName,
+        },
+        sites: customer.sites.map((s) => ({
+          id: s.id,
+          address: s.location.address,
+          name: s.title,
+        })),
+      },
+    };
+  }
+
+  /**
+   * Create a customer.
+   */
   @Post('')
   @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
@@ -126,34 +170,9 @@ export class AdminCustomerController {
     };
   }
 
-  @Get(':id')
-  @Require('admin', 'manager')
-  @ValidateResponse(GetCustomerResponseDto)
-  async customer(
-    @Ctx('user') ctx: UserRequestContext,
-    @Param() param: IdDto,
-  ): Promise<GetCustomerResponseDto> {
-    const customer = await this.customerService.findOne(ctx, param.id);
-
-    return {
-      message: SUCCESS.EntityFetched('Customer'),
-      data: {
-        id: customer.id,
-        name: customer.name,
-        email: customer.email,
-        createdBy: {
-          id: customer.createdBy.id,
-          name: customer.createdBy.unwrap().fullName,
-        },
-        sites: customer.sites.map((s) => ({
-          id: s.id,
-          address: s.location.address,
-          name: s.title,
-        })),
-      },
-    };
-  }
-
+  /**
+   * Update a customer
+   */
   @Patch(':id')
   @Require('admin')
   @ValidateResponse(MessageResponseWithIdDataDto)
@@ -172,6 +191,9 @@ export class AdminCustomerController {
     };
   }
 
+  /**
+   * Delete a customer
+   */
   @Delete(':id')
   @Require('admin')
   @ValidateResponse(MessageResponseDto)

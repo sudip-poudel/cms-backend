@@ -17,38 +17,46 @@ import { UserRequestContext } from '@/common/decorators/ctx.decorator';
 import { UserRole } from '@/entities/types';
 import { EventService } from '@/modules/event/event.service';
 import { EntityPatcherService } from '@/common/entityPatcher.service';
-import { CustomerCreatedEvent } from '@/modules/event/payloads/customerCreated.event';
-import { CustomerUpdatedEvent } from '@/modules/event/payloads/customerUpdated.event';
-import { CustomerDeletedEvent } from '@/modules/event/payloads/customerDeleted.event';
+import {
+  CustomerCreatedEvent,
+  CustomerUpdatedEvent,
+  CustomerDeletedEvent,
+} from '@/modules/event/payloads';
+import { AuthorizationService } from '../../authorization/auhorization.service';
 
 @Injectable()
 export class AdminCustomerService {
   constructor(
     private readonly connection: ConnectionService,
     private readonly eventService: EventService,
+    private readonly authZ: AuthorizationService,
     private readonly entityPatcher: EntityPatcherService,
   ) {}
 
-  async findMany(ctx: UserRequestContext, query: ListCustomersQueryDto) {
-    return this.connection.getRepository(ctx, Customer).findAndCount(
+  async findMany(
+    ctx: UserRequestContext,
+    userId: string,
+    query: ListCustomersQueryDto,
+  ) {
+    const where = await this.authZ.withCustomerScope<Customer>(
+      ctx,
+      userId,
       {
         name: query.search ? { $ilike: `%${query.search}%` } : undefined,
-        managers:
-          ctx.data.type === UserRole.MANAGER
-            ? { $some: { id: ctx.data.managerId } }
-            : undefined,
         createdAt: dateFilter(query.dateFrom, query.dateTo),
       },
-      {
-        populate: ['sites', 'createdBy'],
-        limit: query.take,
-        offset: (query.take || 0) * (query.page || 0),
-      },
+      (customerIds) => ({ id: { $in: customerIds } }),
     );
+
+    return this.connection.getRepository(ctx, Customer).findAndCount(where, {
+      populate: ['sites', 'createdBy'],
+      limit: query.take,
+      offset: (query.take || 0) * (query.page || 0),
+    });
   }
 
   async findManyByManager(
-    ctx: UserRequestContext,
+    ctx: RequestContext,
     managerId: string,
     query: ListCustomersQueryDto,
   ) {
@@ -66,16 +74,16 @@ export class AdminCustomerService {
     );
   }
 
-  async findOne(ctx: UserRequestContext, id: string) {
-    const user = ctx.data;
+  async findOne(ctx: RequestContext, userId: string, id: string) {
+    const customerScope = await this.authZ.getCustomerScope(ctx, userId);
+
+    if (!customerScope.all && !customerScope.customerIds.includes(id)) {
+      throw new EntityNotFoundException('Customer');
+    }
 
     const customer = await this.connection.getRepository(ctx, Customer).findOne(
       {
         id,
-        managers:
-          user.type === UserRole.MANAGER
-            ? { $some: { id: user.managerId } }
-            : undefined,
       },
       { populate: ['sites', 'sites.location', 'createdBy'] },
     );
@@ -88,22 +96,14 @@ export class AdminCustomerService {
 
   async findManagers(
     ctx: RequestContext,
+    userId: string,
     customerId: string,
     query: ListCustomerManagersQueryDto,
   ) {
-    const data = ctx.data;
+    const customerScope = await this.authZ.getCustomerScope(ctx, userId);
 
-    if (data.type === UserRole.MANAGER) {
-      const isAssigned = await this.connection.db(ctx).count(Manager, {
-        id: data.managerId,
-        customers: {
-          $some: { id: customerId },
-        },
-      });
-
-      if (!isAssigned) {
-        return [[] as Loaded<Manager, 'user', '*', never>[], 0] as const;
-      }
+    if (!customerScope.all && !customerScope.customerIds.includes(customerId)) {
+      throw new EntityNotFoundException('Customer');
     }
 
     const managers = await this.connection.db(ctx).findAndCount(
@@ -192,10 +192,9 @@ export class AdminCustomerService {
       throw new EntityNotFoundException('Manager');
     }
 
-    const diff = this.entityPatcher.patchAndGenerateDiff(customer, {
-      name: data.name,
-      email: data.email,
-    });
+    const { managerIds, ...patch } = data;
+
+    const diff = this.entityPatcher.patchAndGenerateDiff(customer, patch);
 
     wrap(customer).assign(
       {
@@ -209,16 +208,14 @@ export class AdminCustomerService {
 
     await this.connection.db(ctx).persistAndFlush(customer);
 
-    if (diff.length > 0) {
-      await this.eventService.emit(
-        'customerUpdated',
-        new CustomerUpdatedEvent({
-          userId: ctx.data.userId,
-          customerId: customer.id,
-          diff,
-        }),
-      );
-    }
+    await this.eventService.emit(
+      'customerUpdated',
+      new CustomerUpdatedEvent({
+        userId: ctx.data.userId,
+        customerId: customer.id,
+        diff,
+      }),
+    );
 
     return customer;
   }
