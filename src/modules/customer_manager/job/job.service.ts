@@ -8,6 +8,7 @@ import { AppConfig } from '@/configuration/config';
 import { sign } from 'jsonwebtoken';
 import { dateFilter } from '@/common/utils/dateFilter';
 import { ConnectionService } from '@/connection.service';
+import { RequestContext } from '@/common/requestContext';
 
 @Injectable()
 export class ManagerJobService {
@@ -16,8 +17,12 @@ export class ManagerJobService {
     private readonly config: ConfigService<AppConfig, true>,
     private readonly connection: ConnectionService,
   ) {}
-  async findMany(customerId: string, filters: ListJobQueryDto) {
-    return this.em.findAndCount(
+  async findMany(
+    ctx: RequestContext,
+    customerId: string,
+    filters: ListJobQueryDto,
+  ) {
+    return this.connection.db(ctx).findAndCount(
       Job,
       {
         site: {
@@ -36,8 +41,8 @@ export class ManagerJobService {
     );
   }
 
-  async findOne(id: string, cutomerId: string) {
-    const job = await this.em.findOne(
+  async findOne(ctx: RequestContext, id: string, cutomerId: string) {
+    const job = await this.connection.db(ctx).findOne(
       Job,
       {
         id,
@@ -58,12 +63,5 @@ export class ManagerJobService {
       throw new EntityNotFoundException('Job');
     }
     return job;
-  }
-
-  generateQrToken(customerId: string) {
-    const secret = this.config.get('jwtSecret', { infer: true });
-    const token = sign(customerId, secret);
-
-    return token;
   }
 }

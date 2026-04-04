@@ -8,7 +8,7 @@ import {
 } from '@/common/dto/pagination.dto';
 import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { IntersectionType, PartialType } from '@nestjs/swagger';
-import { IsNumber, IsString, IsUUID } from 'class-validator';
+import { IsIn, IsNumber, IsString, IsUUID } from 'class-validator';
 
 class CreateSiteLocationDto {
   @IsString()
@@ -181,4 +181,25 @@ export class ListSiteCleanersResponseDto {
 
   @NestedDto(PaginationResponseDto)
   pagination: PaginationResponseDto;
+}
+
+export class GenerateQrTokenRequestDto {
+  @IsIn(['site', 'customer'])
+  entityType: 'site' | 'customer';
+
+  @IsUUID()
+  entityId: string;
+}
+
+class GenerateQrTokenDto {
+  @IsString()
+  token: string;
+}
+
+export class GenerateQrTokenResponseDto {
+  @IsString()
+  message: string;
+
+  @NestedDto(GenerateQrTokenDto)
+  data: GenerateQrTokenDto;
 }

@@ -1,7 +1,11 @@
 import { Body, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { AdminSiteService } from './site.service';
 import { Require } from '@/common/decorators/requiredRole.decorator';
-import { Ctx, UserRequestContext } from '@/common/decorators/ctx.decorator';
+import {
+  Ctx,
+  CustomerRequestContext,
+  UserRequestContext,
+} from '@/common/decorators/ctx.decorator';
 import {
   CreateSiteRequestDto,
   GetSiteResponseDto,
@@ -11,6 +15,8 @@ import {
   ListSiteResponseDto,
   SiteIdDto,
   UpdateSiteRequestDto,
+  GenerateQrTokenResponseDto,
+  GenerateQrTokenRequestDto,
 } from './site.dto';
 import { MessageResponseWithIdDataDto } from '@/common/dto/response.dto';
 import { SUCCESS } from '@/common/constants/successResponse';
@@ -19,6 +25,11 @@ import { ValidateResponse } from '@/common/decorators';
 import { Transaction } from '@/common/decorators/transaction.decorator';
 import { IdDto } from '@/common/dto/idName.dto';
 import { ControllerAdmin } from '@/common/decorators/controller.decorator';
+import { Throws } from '@/common/decorators/throws.decorator';
+import {
+  NotAuthorizedException,
+  ValidationException,
+} from '@/common/error/common.errors';
 
 @ControllerAdmin('site')
 export class AdminSiteController {
@@ -132,7 +143,7 @@ export class AdminSiteController {
   }
 
   @Post('')
-  @Require('admin')
+  @Require('admin', 'manager')
   @Transaction()
   @ValidateResponse(MessageResponseWithIdDataDto)
   async create(
@@ -145,6 +156,24 @@ export class AdminSiteController {
       message: SUCCESS.EntityCreated('Site'),
       data: {
         id: site.id,
+      },
+    };
+  }
+
+  @Post('qr/generate')
+  @Require('admin', 'manager')
+  @ValidateResponse(GenerateQrTokenResponseDto)
+  @Throws(NotAuthorizedException, ValidationException)
+  async generateQr(
+    @Ctx('user') ctx: CustomerRequestContext,
+    @Body() body: GenerateQrTokenRequestDto,
+  ): Promise<GenerateQrTokenResponseDto> {
+    const token = await this.siteService.generateQrToken(ctx, body);
+
+    return {
+      message: SUCCESS.EntityFetched('Qr code'),
+      data: {
+        token,
       },
     };
   }

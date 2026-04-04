@@ -2,6 +2,7 @@ import { assign } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import {
   CreateSiteRequestDto,
+  GenerateQrTokenRequestDto,
   ListSiteCleanersQueryDto,
   ListSiteQueryDto,
   UpdateSiteRequestDto,
@@ -30,12 +31,16 @@ import {
   SiteDeletedEvent,
 } from '@/modules/event/payloads';
 import { AuthorizationService } from '../authorization/auhorization.service';
+import { ConfigService } from '@nestjs/config';
+import { sign } from 'jsonwebtoken';
+import { AppConfig } from '@/configuration/config';
 
 @Injectable()
 export class AdminSiteService {
   constructor(
     private readonly connection: ConnectionService,
     private readonly eventService: EventService,
+    private readonly configService: ConfigService<AppConfig, true>,
     private readonly authZ: AuthorizationService,
     private readonly entityPatcher: EntityPatcherService,
   ) {}
@@ -365,5 +370,38 @@ export class AdminSiteService {
         offset: (query.page || 0) * (query.take || 0),
       },
     );
+  }
+
+  async generateQrToken(ctx: RequestContext, data: GenerateQrTokenRequestDto) {
+    const em = this.connection.db(ctx);
+
+    const secret = this.configService.get('jwtSecret', { infer: true });
+
+    if (data.entityType === 'customer') {
+      const customerExist = await em.getRepository(Customer).findOne({
+        id: data.entityId,
+      });
+      if (!customerExist) {
+        throw new EntityNotFoundException('Customer');
+      }
+    }
+
+    if (data.entityType === 'site') {
+      const siteExist = await em.getRepository(Site).findOne({
+        id: data.entityId,
+      });
+      if (!siteExist) {
+        throw new EntityNotFoundException('Site');
+      }
+    }
+
+    const payload = {
+      entityId: data.entityId,
+      entityType: data.entityType,
+    };
+
+    const token = sign(payload, secret);
+
+    return token;
   }
 }

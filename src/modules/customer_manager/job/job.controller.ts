@@ -17,7 +17,6 @@ import {
 } from '@/modules/admin/job/job.dto';
 import { Get, Param, Query } from '@nestjs/common';
 import { ManagerJobService } from './job.service';
-import { ManagerGenerateQrTokenResponseDto } from './job.dto';
 
 @ControllerManager('job')
 export class ManagerJobController {
@@ -32,6 +31,7 @@ export class ManagerJobController {
     @Query() query: ListJobQueryDto,
   ): Promise<ListJobResponseDto> {
     const [jobs, total] = await this.jobService.findMany(
+      ctx,
       ctx.data.customerId,
       query,
     );
@@ -70,23 +70,6 @@ export class ManagerJobController {
     };
   }
 
-  @Get('qr/generate')
-  @Require('customer')
-  @ValidateResponse(ManagerGenerateQrTokenResponseDto)
-  @Throws(NotAuthorizedException, ValidationException)
-  generateQr(
-    @Ctx('customer') ctx: CustomerRequestContext,
-  ): ManagerGenerateQrTokenResponseDto {
-    const token = this.jobService.generateQrToken(ctx.data.customerId);
-
-    return {
-      message: SUCCESS.EntityFetched('Qr code'),
-      data: {
-        token,
-      },
-    };
-  }
-
   @Get('/:id')
   @Require('customer')
   @ValidateResponse(GetJobResponseDto)
@@ -95,7 +78,11 @@ export class ManagerJobController {
     @Ctx('customer') ctx: CustomerRequestContext,
     @Param() param: IdDto,
   ): Promise<GetJobResponseDto> {
-    const job = await this.jobService.findOne(param.id, ctx.data.customerId);
+    const job = await this.jobService.findOne(
+      ctx,
+      param.id,
+      ctx.data.customerId,
+    );
 
     return {
       message: SUCCESS.EntityFetched('Job'),
