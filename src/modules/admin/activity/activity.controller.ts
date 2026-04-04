@@ -25,7 +25,11 @@ export class AdminActivityController {
     @Ctx('user') ctx: UserRequestContext,
     @Query() query: ListActivityQueryDto,
   ): Promise<ListActivityResponseDto> {
-    const [activities, total] = await this.activityService.findMany(ctx, query);
+    const [activities, total] = await this.activityService.findMany(
+      ctx,
+      ctx.data.userId,
+      query,
+    );
 
     return {
       message: SUCCESS.EntityFetched('Activities'),

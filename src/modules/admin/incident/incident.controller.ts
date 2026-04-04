@@ -35,7 +35,11 @@ export class AdminIncidentConroller {
     @Ctx('user') ctx: UserRequestContext,
     @Query() query: AdminListIncidentQueryDto,
   ): Promise<AdminListIncidentResponseDto> {
-    const [incidents, total] = await this.incidentService.findMany(ctx, query);
+    const [incidents, total] = await this.incidentService.findMany(
+      ctx,
+      ctx.data.userId,
+      query,
+    );
     return {
       message: SUCCESS.EntityFetched('Incident Reports'),
       data: incidents.map((c) => ({
@@ -70,7 +74,11 @@ export class AdminIncidentConroller {
     @Ctx('user') ctx: UserRequestContext,
     @Param() param: IdDto,
   ): Promise<GetIncidentResponseDto> {
-    const incident = await this.incidentService.findOne(ctx, param.id);
+    const incident = await this.incidentService.findOne(
+      ctx,
+      ctx.data.userId,
+      param.id,
+    );
 
     return {
       message: SUCCESS.EntityFetched('Incident Report'),
@@ -106,7 +114,7 @@ export class AdminIncidentConroller {
     @Param() param: IdDto,
     @Body() body: AdminUpdateIncidentRequestDto,
   ): Promise<MessageResponseWithIdDataDto> {
-    await this.incidentService.update(ctx, param.id, body);
+    await this.incidentService.update(ctx, ctx.data.userId, param.id, body);
 
     return {
       message: SUCCESS.EntityUpdated('Incident Report'),

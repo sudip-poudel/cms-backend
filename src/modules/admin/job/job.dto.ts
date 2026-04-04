@@ -72,6 +72,10 @@ export class ListJobQueryDto extends IntersectionType(
   @Optional()
   customerId?: string;
 
+  @IsUUID()
+  @Optional()
+  siteId?: string;
+
   @FormDataProperty('json')
   @IsIn(Object.values(JobStatus), { each: true })
   @Optional()

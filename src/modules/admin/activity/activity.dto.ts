@@ -9,7 +9,7 @@ import { SearchParamDTO } from '@/common/dto/searchParam.dto';
 import { ActivityDiff } from '@/entities/activity.entity';
 import { TActivity } from '@/entities/types';
 import { IntersectionType } from '@nestjs/swagger';
-import { IsArray, IsDate, IsIn, IsString, IsUUID } from 'class-validator';
+import { IsDate, IsIn, IsString, IsUUID } from 'class-validator';
 
 const ACTIVITY_TYPES: TActivity[] = [
   'jobCreated',

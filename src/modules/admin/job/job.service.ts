@@ -27,8 +27,6 @@ import { AssetService } from '../../asset/asset.service';
 import { JobStatus, ScopeOfWorkStatus } from '@/entities/types';
 import { dateFilter } from '@/common/utils/dateFilter';
 import { locationDistance } from '@/common/utils/locationDistance';
-import { Customer } from '@/entities/customer.entity';
-import { UserRole } from '@/entities/types/user';
 import { ConnectionService } from '@/connection.service';
 import { RequestContext } from '@/common/requestContext';
 import { AppConfig } from '@/configuration/config';
@@ -36,73 +34,68 @@ import { ConfigService } from '@nestjs/config';
 import { decodePayload } from '@/common/utils/jwt';
 import { UpdateChecklistSowRequestDto } from '../user/dto/user.dto';
 import { EntityPatcherService } from '@/common/entityPatcher.service';
-import { UserRequestContext } from '@/common/decorators/ctx.decorator';
 import { EventService } from '@/modules/event/event.service';
 import { JobAssignedEvent } from '@/modules/event/payloads/jobAssigned.event';
 import { JobUpdatedEvent } from '@/modules/event/payloads/jobUpdated.event';
 import { JobDeletedEvent } from '@/modules/event/payloads/jobDeleted.event';
 import { JobCreatedEvent } from '@/modules/event/payloads/jobCreated.event';
+import { AuthorizationService } from '../authorization/auhorization.service';
 
 @Injectable()
 export class AdminJobService {
   constructor(
-    private readonly em: EntityManager,
     private connection: ConnectionService,
     private configService: ConfigService<AppConfig, true>,
     private assetService: AssetService,
     private eventService: EventService,
+    private authZ: AuthorizationService,
     private entityPatcher: EntityPatcherService,
   ) {}
 
-  async create(
-    ctx: UserRequestContext,
-    userId: string,
-    data: CreateJobRequestDto,
-  ) {
-    const userData = ctx.data;
+  async create(ctx: RequestContext, userId: string, data: CreateJobRequestDto) {
+    const em = this.connection.db(ctx);
 
     const sowIds = unique(data.checklists.map((s) => s.sowId));
 
-    const sows = await this.em.find(ScopeOfWork, { id: { $in: sowIds } });
+    const sows = await em.find(ScopeOfWork, { id: { $in: sowIds } });
 
     if (sowIds.length !== sows.length) {
       throw new EntityNotFoundException('Scope of Work');
     }
 
-    const customer = await this.em.findOne(Customer, {
-      id: data.customerId,
-      ...(userData.type === UserRole.MANAGER
-        ? { managers: { $some: { id: userData.managerId } } }
-        : {}),
-    });
-    if (!customer) {
-      throw new EntityNotFoundException('Client');
-    }
-
-    const site = await this.em.findOne(Site, {
+    const site = await em.findOne(Site, {
       id: data.siteId,
-      customer,
+      customer: {
+        id: data.customerId,
+      },
     });
 
-    if (!site) {
+    const canAccessSite = site
+      ? await this.authZ.canAccessSite(ctx, {
+          userId,
+          siteId: site.id,
+        })
+      : false;
+
+    if (!canAccessSite || !site) {
       throw new EntityNotFoundException('Site');
     }
 
-    const job = this.em.create(Job, {
+    const job = em.create(Job, {
       title: data.title,
       description: data.description,
       site,
       checklists: data.checklists.map((c) => ({
-        scopeOfWork: this.em.getReference(ScopeOfWork, c.sowId),
+        scopeOfWork: em.getReference(ScopeOfWork, c.sowId),
         remarks: c.remarks,
         attachments: [],
       })),
       startAt: data.startAt,
-      createdBy: this.em.getReference(User, userId),
+      createdBy: em.getReference(User, userId),
     });
 
     if (data.jobRequestId) {
-      const jobRequest = await this.em.findOne(JobRequest, {
+      const jobRequest = await em.findOne(JobRequest, {
         id: data.jobRequestId,
       });
       if (!jobRequest) {
@@ -110,9 +103,9 @@ export class AdminJobService {
       }
       jobRequest.isApproved = true;
 
-      this.em.persist(jobRequest);
+      em.persist(jobRequest);
     }
-    await this.em.persistAndFlush(job);
+    await em.persistAndFlush(job);
 
     await this.eventService.emit(
       'jobCreated',
@@ -125,31 +118,42 @@ export class AdminJobService {
     return job;
   }
 
-  async findMany(ctx: UserRequestContext, filters: ListJobQueryDto) {
-    const user = ctx.data;
+  async findMany(
+    ctx: RequestContext,
+    userId: string,
+    filters: ListJobQueryDto,
+  ) {
+    const em = this.connection.db(ctx);
 
-    if (user.type === UserRole.MANAGER) {
-      const assignedCustomers = await this.em.find(Customer, {
-        managers: { $some: { id: user.managerId } },
-      });
+    const siteScope = await this.authZ.getSiteScope(ctx, userId);
 
-      if (filters.customerId) {
-        filters.customerId = assignedCustomers
-          .map((c) => c.id)
-          .includes(filters.customerId)
-          ? filters.customerId
-          : undefined;
+    if (filters.customerId) {
+      const customerScope = await this.authZ.getCustomerScope(ctx, userId);
+      if (
+        !customerScope.all &&
+        !customerScope.customerIds.includes(filters.customerId)
+      ) {
+        filters.customerId = undefined;
       }
     }
 
-    return this.em.findAndCount(
+    if (filters.siteId) {
+      if (!siteScope.all && !siteScope.siteIds.includes(filters.siteId)) {
+        filters.siteId = undefined;
+      }
+    }
+
+    return em.findAndCount(
       Job,
       {
         site: {
-          customer:
-            user.type === UserRole.MANAGER
-              ? { managers: { $some: { id: user.managerId } } }
-              : filters.customerId,
+          id: filters.siteId
+            ? filters.siteId
+            : siteScope.all
+              ? undefined
+              : { $in: siteScope.siteIds },
+
+          customer: filters.customerId ? filters.customerId : undefined,
         },
         assignedTo: filters.staffId,
         title: filters.search ? { $like: `%${filters.search}%` } : undefined,
@@ -165,30 +169,28 @@ export class AdminJobService {
     );
   }
 
-  async findOne(ctx: UserRequestContext, id: string) {
-    const data = ctx.data;
+  async findOne(ctx: RequestContext, userId: string, id: string) {
+    const em = this.connection.db(ctx);
 
-    const job = await this.em.findOne(
-      Job,
+    const where = await this.authZ.withSiteScope<Job>(
+      ctx,
+      userId,
       {
         id,
-        ...(data.type === UserRole.MANAGER
-          ? {
-              site: {
-                customer: { managers: { $some: { id: data.managerId } } },
-              },
-            }
-          : {}),
       },
-      {
-        populate: [
-          'site.customer',
-          'site.location',
-          'checklists.attachments',
-          'assignedTo',
-        ],
-      },
+      (siteIds) => ({
+        site: { id: { $in: siteIds } },
+      }),
     );
+
+    const job = await em.findOne(Job, where, {
+      populate: [
+        'site.customer',
+        'site.location',
+        'checklists.attachments',
+        'assignedTo',
+      ],
+    });
     if (!job) {
       throw new EntityNotFoundException('Job');
     }
@@ -196,16 +198,19 @@ export class AdminJobService {
   }
 
   async updateChecklist(
+    ctx: RequestContext,
     id: string,
     staffId: string,
     data: UpdateChecklistSowRequestDto,
   ) {
-    const checklistSow = await this.em.findOne(
+    const em = this.connection.db(ctx);
+
+    const checklistSow = await em.findOne(
       Checklist,
       {
         id,
         job: {
-          assignedTo: this.em.getReference(User, staffId),
+          assignedTo: em.getReference(User, staffId),
           status: JobStatus.IN_PROGRESS,
         },
       },
@@ -233,12 +238,18 @@ export class AdminJobService {
       checklistSow.attachments.add(assets);
     }
 
-    await this.em.persistAndFlush(checklistSow);
+    await em.persistAndFlush(checklistSow);
     return checklistSow;
   }
 
-  async assignJob(ctx: RequestContext, jobId: string, staffId: string) {
+  async assignJob(
+    ctx: RequestContext,
+    userId: string,
+    jobId: string,
+    staffId: string,
+  ) {
     const em = this.connection.db(ctx);
+
     const job = await em.findOne(
       Job,
       { id: jobId },
@@ -254,6 +265,17 @@ export class AdminJobService {
     //   id: staffId,
     //   role: UserRole.CLEANER,
     // });
+
+    const canAccessSite = job.site
+      ? await this.authZ.canAccessSite(ctx, {
+          userId,
+          siteId: job.site.id,
+        })
+      : false;
+
+    if (!canAccessSite) {
+      throw new EntityNotFoundException('Job');
+    }
 
     const siteCleaner = await em.findOne(SiteCleaner, {
       cleaner: {
@@ -280,12 +302,18 @@ export class AdminJobService {
     return job;
   }
 
-  async startJob(staffId: string, data: StartJobRequestDto) {
-    const job = await this.em.findOne(
+  async startJob(
+    ctx: RequestContext,
+    staffId: string,
+    data: StartJobRequestDto,
+  ) {
+    const em = this.connection.db(ctx);
+
+    const job = await em.findOne(
       Job,
       {
         id: data.jobId,
-        assignedTo: this.em.getReference(User, staffId),
+        assignedTo: em.getReference(User, staffId),
         status: JobStatus.SCHEDULED,
         startAt: dateFilter(undefined, data.startedAt),
       },
@@ -330,7 +358,7 @@ export class AdminJobService {
 
     job.status = JobStatus.IN_PROGRESS;
 
-    await this.em.persistAndFlush(job);
+    await em.persistAndFlush(job);
     return job;
   }
 
@@ -356,12 +384,14 @@ export class AdminJobService {
     }
   }
 
-  async completeJob(staffId: string, jobId: string) {
-    const job = await this.em.findOne(
+  async completeJob(ctx: RequestContext, staffId: string, jobId: string) {
+    const em = this.connection.db(ctx);
+
+    const job = await em.findOne(
       Job,
       {
         id: jobId,
-        assignedTo: this.em.getReference(User, staffId),
+        assignedTo: em.getReference(User, staffId),
         status: JobStatus.IN_PROGRESS,
       },
       {
@@ -389,14 +419,16 @@ export class AdminJobService {
     }
     job.status = JobStatus.COMPLETED;
 
-    await this.em.persistAndFlush(job);
+    await em.persistAndFlush(job);
   }
 
-  async summary(_ctx: RequestContext, filters?: AdminGetJobSummaryQueryDto) {
+  async summary(ctx: RequestContext, filters?: AdminGetJobSummaryQueryDto) {
+    const em = this.connection.db(ctx);
+
     const jobByStatus: {
       status: JobStatus;
       count: string;
-    }[] = await this.em
+    }[] = await em
       .createQueryBuilder(Job, 'j')
       .select('status')
       .where({

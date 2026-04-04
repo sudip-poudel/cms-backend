@@ -1,52 +1,58 @@
 import { dateFilter } from '@/common/utils/dateFilter';
 import { ConnectionService } from '@/connection.service';
 import { Activity } from '@/entities/activity.entity';
-import { TActivity, UserRole } from '@/entities/types';
+import { TActivity } from '@/entities/types';
 import { Injectable } from '@nestjs/common';
 import { ListActivityQueryDto } from './activity.dto';
-import { UserRequestContext } from '@/common/decorators/ctx.decorator';
-import { SiteManager } from '@/entities';
+import { AuthorizationService } from '../authorization/auhorization.service';
+import { RequestContext } from '@/common/requestContext';
 
 @Injectable()
 export class AdminActivityService {
-  constructor(private connection: ConnectionService) {}
+  constructor(
+    private connection: ConnectionService,
+    private authZ: AuthorizationService,
+  ) {}
 
-  async findMany(ctx: UserRequestContext, filter: ListActivityQueryDto) {
-    let siteIds: string[] = [];
+  async findMany(
+    ctx: RequestContext,
+    userId: string,
+    filter: ListActivityQueryDto,
+  ) {
+    const customerScope = await this.authZ.getCustomerScope(ctx, userId);
 
-    if (ctx.data.type === UserRole.MANAGER) {
-      siteIds = await this.connection
-        .getRepository(ctx, SiteManager)
-        .find({
-          manager: {
-            user: ctx.data.userId,
-          },
-        })
-        .then((siteManagers) => siteManagers.map((sm) => sm.site.id));
-
-      if (filter.siteId && !siteIds.includes(filter.siteId)) {
+    if (filter.siteId) {
+      if (
+        !customerScope.all &&
+        !customerScope.customerIds.includes(filter.siteId)
+      ) {
         filter.siteId = undefined;
       }
     }
 
-    return this.connection.getRepository(ctx, Activity<TActivity>).findAndCount(
+    const where = await this.authZ.withCustomerScope<Activity<TActivity>>(
+      ctx,
+      userId,
       {
         description: filter.search
           ? { $ilike: `%${filter.search}%` }
           : undefined,
         type: filter.type ? { $in: filter.type } : undefined,
-        customer: filter.customerId,
-        site: filter.siteId ? filter.siteId : { id: { $in: siteIds } },
+        site: filter.siteId,
         job: filter.jobId,
         user: filter.userId,
         createdAt: dateFilter(filter.dateFrom, filter.dateTo),
       },
-      {
+      (customerIds) => ({ customer: { $in: customerIds } }),
+    );
+
+    return this.connection
+      .getRepository(ctx, Activity<TActivity>)
+      .findAndCount(where, {
         populate: ['user', 'customer'],
         orderBy: { createdAt: 'DESC' },
         limit: filter.take,
         offset: (filter.take || 0) * (filter.page || 0),
-      },
-    );
+      });
   }
 }

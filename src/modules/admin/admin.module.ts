@@ -20,6 +20,5 @@ import { ActivityModule } from './activity/activity.module';
     ActivityModule,
   ],
   controllers: [],
-  providers: [],
 })
 export class AdminModule {}

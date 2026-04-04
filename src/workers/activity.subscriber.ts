@@ -578,7 +578,7 @@ export class ActivitySubscriber {
       user: user.id,
       customer: incident.site?.$.customer.id,
       job: null,
-      site: incident.site?.id ?? null,
+      site: incident.site.id,
       incident: incident.id,
     });
 
